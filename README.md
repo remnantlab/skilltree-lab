@@ -14,18 +14,18 @@ Six shapes:
 
 | Shape | Looks like |
 |---|---|
+| `ring` | a hub, arms fanning out like wedges, bridges in the gaps between arms |
 | `branch` | a root splitting downwards, tier by tier |
 | `grid` | skills on a sparse grid, prerequisites mostly straight down, several starts (Diablo II, WoW talents) |
 | `zigzag` | chains swinging left and right, side by side, never joined |
 | `spine` | a straight trunk with side branches that can fork again |
 | `constellation` | star figures scattered over the sky, each with its own first star (Grim Dawn) |
-| `ring` | a hub, arms fanning out like wedges, bridges in the gaps between arms |
 
-| branch | grid | zigzag |
+| ring | branch | grid |
 |---|---|---|
-| ![branch](docs/branch.svg) | ![grid](docs/grid.svg) | ![zigzag](docs/zigzag.svg) |
-| **spine** | **constellation** | **ring** |
-| ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) | ![ring](docs/ring.svg) |
+| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| **zigzag** | **spine** | **constellation** |
+| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
 
 It makes a skeleton, not a finished tree: generate one, then move, add, link and take away nodes by hand in
 `skilltree edit` until it reads right. Skill names, effects and balance are yours to fill in.
@@ -63,7 +63,7 @@ Distances are in node widths.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `shape` | | `branch`, `grid`, `zigzag`, `spine`, `constellation` or `ring` |
+| `shape` | `"ring"` | `branch`, `grid`, `zigzag`, `spine`, `constellation` or `ring` |
 | `seed` | `0` | same seed, same tree |
 
 ### Join lines (every shape but `zigzag` and `ring`)
@@ -112,6 +112,21 @@ In the editor:
 Labels come from the shape alone, so hand fixes never rename a node, but a new seed or a changed count does. Saving
 from the editor writes `made_with`, a fingerprint of the settings that decide the labels; change the seed, counts
 or shape afterwards and `skilltree gen` warns that the hand fixes may now point at other nodes.
+
+### ring
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `arms` | `5` | arms out of the hub; a letter (`"e"`) or a range (`[4, 6]`) works too |
+| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | nodes across an arm, tier by tier; a range in a tier (`[6, 9]`) is picked per arm by the seed |
+| `bridge_tiers` | `[1, 1, 2, 3]` | nodes across a bridge, tier by tier (`[]`: no bridges); ranges are picked per bridge |
+| `bridge_from` | `2` | the arm tier a bridge starts beside |
+| `arm_spread` | `0.55` | share of its slice an arm takes; the rest is the bridge's gap |
+| `bridge_width` | `0.8` | share of the gap a bridge may fill |
+| `first_radius` | `1.5` | distance from the hub to the first tier |
+| `tier_gap` | `1.0` | least distance between tiers (a crowded tier moves further out) |
+| `node_gap` | `1.0` | distance between nodes across a tier |
+| `radii` | | every arm tier's distance by hand, e.g. `[1.5, 4, 6, 8]` |
 
 ### branch
 
@@ -184,21 +199,6 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `fan` | `0` | `0`: figures scattered, each its own start; else one start in the middle with at most 2 figures, one star gap away, spread over this many degrees |
 | `figure` | | a constellation (Sky & Telescope / IAU chart lines) by its IAU abbreviation (`"ori"`, `"uma"`), `"random"`, a drawn one `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, or a list of these; replaces `arms` and `stars`. A figure keeps exactly its own lines (no joins): it starts at the first line tip drawn, numbers run along the lines in the order they were drawn (for a drawn figure, the order `lines` lists them), and a part drawn apart (Serpens) gets its own start. An asterism by name (`"big_dipper"`, `"summer_triangle"`; `skilltree figures` lists them), or any strokes of a figure, `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori` lists them) |
 | `star_gap` | `1.0` | distance between linked stars |
-
-### ring
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `arms` | `5` | arms out of the hub |
-| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | nodes across an arm, tier by tier |
-| `bridge_tiers` | `[1, 1, 2, 3]` | nodes across a bridge, tier by tier (`[]`: no bridges) |
-| `bridge_from` | `2` | the arm tier a bridge starts beside |
-| `arm_spread` | `0.55` | share of its slice an arm takes; the rest is the bridge's gap |
-| `bridge_width` | `0.8` | share of the gap a bridge may fill |
-| `first_radius` | `1.5` | distance from the hub to the first tier |
-| `tier_gap` | `1.0` | least distance between tiers (a crowded tier moves further out) |
-| `node_gap` | `1.0` | distance between nodes across a tier |
-| `radii` | | every arm tier's distance by hand, e.g. `[1.5, 4, 6, 8]` |
 
 ## Several trees in one file
 

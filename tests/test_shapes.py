@@ -567,6 +567,21 @@ def test_readme_settings_match_the_code(readme):
     root = pathlib.Path(__file__).parent.parent
     code = set(re.findall(r'(?:seen|p)\.get\("(\w+)"', (root / "skilltree_lab/shapes.py").read_text(encoding="utf-8")))
     s = (root / readme).read_text(encoding="utf-8")
-    part = s[s.index("| `shape` |"):s.index("| `radii` |") + 200]
+    start = s.index("| `shape` |")
+    part = s[start:s.index("\n## ", start)]   # every settings table, up to the next top section
     doc = set(re.findall(r"^\| `(\w+)` \|", part, re.M))
     assert doc == code | {"shape", "seed"}, (sorted(doc - code), sorted(code - doc))
+
+
+def test_ring_ranges_follow_the_seed_and_letters_count_arms():
+    p = {"arms": [4, 7], "arm_tiers": [3, [4, 6], [5, 9]], "bridge_tiers": [1, [1, 3]]}
+    seen = {len(build("ring", p, seed=s).nodes) for s in range(8)}
+    assert len(seen) > 1                                              # different seeds, different rings
+    assert build("ring", p, seed=3).edges == build("ring", p, seed=3).edges
+    assert len(build("ring", {"arms": "c", "bridge_tiers": []}).starts) == 1
+    assert sum(1 for n in build("ring", {"arms": "c", "bridge_tiers": []}).nodes if n.tier == 1) == 3 * 3
+
+
+def test_shape_defaults_to_ring():
+    from skilltree_lab.shapes import build_file
+    assert build_file({"arms": 3}).shape == "ring"

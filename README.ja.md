@@ -14,18 +14,18 @@
 
 | 形 | 見た目 |
 |---|---|
+| `ring` | 中心から腕が扇形に広がり、腕の間のすき間に橋が架かります |
 | `branch` | 根から段ごとに分かれて下へ伸びる木 |
 | `grid` | まばらな格子に並ぶスキル。前提はほぼ真上から下りてきて、開始ノードが複数あります (Diablo II、WoW のタレント) |
 | `zigzag` | 左右に振れながら並んで下りる鎖。鎖同士はつなぎません |
 | `spine` | まっすぐな幹に枝が付き、枝はさらに分かれることもあります |
 | `constellation` | 空に散らばる星座。星座ごとに最初の星があります (Grim Dawn) |
-| `ring` | 中心から腕が扇形に広がり、腕の間のすき間に橋が架かります |
 
-| branch | grid | zigzag |
+| ring | branch | grid |
 |---|---|---|
-| ![branch](docs/branch.svg) | ![grid](docs/grid.svg) | ![zigzag](docs/zigzag.svg) |
-| **spine** | **constellation** | **ring** |
-| ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) | ![ring](docs/ring.svg) |
+| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| **zigzag** | **spine** | **constellation** |
+| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
 
 完成したツリーではなく、骨組みを作る道具です。生成したあと `skilltree edit` でノードを動かし、足し、
 つなぎ、消して、手で仕上げてください。スキルの名前、効果、バランスはご自身で埋めます。
@@ -63,7 +63,7 @@ skilltree trace drawing.png                     # 試験機能: 描いた星座�
 
 | 設定 | 既定 | 意味 |
 |---|---|---|
-| `shape` | | `branch`、`grid`、`zigzag`、`spine`、`constellation`、`ring` のどれか |
+| `shape` | `"ring"` | `branch`、`grid`、`zigzag`、`spine`、`constellation`、`ring` のどれか |
 | `seed` | `0` | 同じシードなら同じツリー |
 
 ### 合流線 (`zigzag` と `ring` 以外のすべての形)
@@ -112,6 +112,21 @@ skilltree trace drawing.png                     # 試験機能: 描いた星座�
 番号は形だけで決まるので、手直ししてもノードの番号は変わりません。ただしシードや数を変えると変わります。
 エディタから保存すると、番号を決める設定の指紋 `made_with` が書かれます。そのあとシード、数、形を変えると、
 手直しが別のノードを指しているかもしれないと `skilltree gen` が警告します。
+
+### ring
+
+| 設定 | 既定 | 意味 |
+|---|---|---|
+| `arms` | `5` | 中心から出る腕。文字 (`"e"`) や範囲 (`[4, 6]`) も使えます |
+| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | 腕の横方向のノード数を段ごとに。段に範囲 (`[6, 9]`) を書くと腕ごとにシードで選ばれます |
+| `bridge_tiers` | `[1, 1, 2, 3]` | 橋の横方向のノード数を段ごとに (`[]`: 橋なし)。範囲は橋ごとに選ばれます |
+| `bridge_from` | `2` | 橋が始まる腕の段 |
+| `arm_spread` | `0.55` | 自分の扇のうち腕が使う割合。残りが橋のすき間です |
+| `bridge_width` | `0.8` | すき間のうち橋が使える割合 |
+| `first_radius` | `1.5` | 中心から最初の段までの距離 |
+| `tier_gap` | `1.0` | 段の最小の間隔 (混んだ段はさらに外へ) |
+| `node_gap` | `1.0` | 同じ段のノードの間隔 |
+| `radii` | | 腕の各段の距離を手で: 例 `[1.5, 4, 6, 8]` |
 
 ### branch
 
@@ -184,21 +199,6 @@ skilltree trace drawing.png                     # 試験機能: 描いた星座�
 | `fan` | `0` | `0`: 星座がばらばらで、それぞれ自分の開始ノード。それ以外は中央に開始ノードが1つあり、星座は最大2つ、星1つ分離れて、この角度に広がります |
 | `figure` | | 星座 (Sky & Telescope / IAU 星図の線) の IAU 略号 (`"ori"`、`"uma"`)、`"random"`、自分で描いたもの `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`、またはそれらの一覧。`arms` と `stars` の代わりになります。星座は自分の線だけを保ちます (合流なし)。最初に引いた線の端から始まり、番号は線を引いた順に付きます (描いた星座は `lines` に書いた順)。離れて描かれた部分 (へび座) は自分の開始ノードを持ちます。星群を名前で (`"big_dipper"`、`"summer_triangle"`。`skilltree figures` で一覧)、または星座の画を選んで `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori` で一覧) |
 | `star_gap` | `1.0` | つながった星の間隔 |
-
-### ring
-
-| 設定 | 既定 | 意味 |
-|---|---|---|
-| `arms` | `5` | 中心から出る腕 |
-| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | 腕の横方向のノード数を段ごとに |
-| `bridge_tiers` | `[1, 1, 2, 3]` | 橋の横方向のノード数を段ごとに (`[]`: 橋なし) |
-| `bridge_from` | `2` | 橋が始まる腕の段 |
-| `arm_spread` | `0.55` | 自分の扇のうち腕が使う割合。残りが橋のすき間です |
-| `bridge_width` | `0.8` | すき間のうち橋が使える割合 |
-| `first_radius` | `1.5` | 中心から最初の段までの距離 |
-| `tier_gap` | `1.0` | 段の最小の間隔 (混んだ段はさらに外へ) |
-| `node_gap` | `1.0` | 同じ段のノードの間隔 |
-| `radii` | | 腕の各段の距離を手で: 例 `[1.5, 4, 6, 8]` |
 
 ## 1つのファイルに複数のツリー
 

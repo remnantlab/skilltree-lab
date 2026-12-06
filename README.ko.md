@@ -14,18 +14,18 @@
 
 | 모양 | 생김새 |
 |---|---|
+| `ring` | 중심에서 팔이 부채꼴로 퍼지고, 팔 사이 빈 곳에 다리가 놓임 |
 | `branch` | 뿌리에서 단마다 갈라져 내려가는 나무 |
 | `grid` | 듬성듬성한 격자 위의 스킬. 선행 조건은 대부분 위에서 곧게 내려오고, 시작 칸이 여러 개 (디아블로 2, WoW 특성) |
 | `zigzag` | 좌우로 꺾이며 나란히 내려가는 사슬 (줄끼리 잇지 않음) |
 | `spine` | 곧은 줄기에 곁가지가 붙고, 곁가지도 다시 갈라질 수 있음 |
 | `constellation` | 하늘에 흩어진 별자리 묶음, 별자리마다 시작 별이 따로 있음 (Grim Dawn) |
-| `ring` | 중심에서 팔이 부채꼴로 퍼지고, 팔 사이 빈 곳에 다리가 놓임 |
 
-| branch | grid | zigzag |
+| ring | branch | grid |
 |---|---|---|
-| ![branch](docs/branch.svg) | ![grid](docs/grid.svg) | ![zigzag](docs/zigzag.svg) |
-| **spine** | **constellation** | **ring** |
-| ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) | ![ring](docs/ring.svg) |
+| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| **zigzag** | **spine** | **constellation** |
+| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
 
 완성된 트리가 아니라 뼈대를 만들어 주는 도구입니다. 만든 다음 `skilltree edit`에서 칸을 옮기고, 더하고, 잇고,
 지우며 손으로 다듬어 씁니다. 스킬 이름, 효과, 밸런스는 직접 채웁니다.
@@ -63,7 +63,7 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 
 | 설정 | 기본값 | 뜻 |
 |---|---|---|
-| `shape` | | `branch`, `grid`, `zigzag`, `spine`, `constellation`, `ring` 중 하나 |
+| `shape` | `"ring"` | `branch`, `grid`, `zigzag`, `spine`, `constellation`, `ring` 중 하나 |
 | `seed` | `0` | 시드가 같으면 같은 트리 |
 
 ### 합류 선 (`zigzag`, `ring` 제외 모든 모양)
@@ -111,6 +111,21 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 번호는 모양만으로 정해지므로 손질해도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라집니다. 편집
 화면에서 저장하면 번호를 정하는 설정의 지문인 `made_with`가 함께 적히고, 그 뒤에 시드나 칸 수, 모양을 바꾸면
 `skilltree gen`이 손질한 내용이 다른 칸을 가리킬 수 있다고 경고합니다.
+
+### ring
+
+| 설정 | 기본값 | 뜻 |
+|---|---|---|
+| `arms` | `5` | 중심에서 나가는 팔 수. 글자(`"e"`)나 범위(`[4, 6]`)도 됩니다 |
+| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | 팔의 단마다 칸 수. 단에 범위(`[6, 9]`)를 적으면 팔마다 시드로 고릅니다 |
+| `bridge_tiers` | `[1, 1, 2, 3]` | 다리의 단마다 칸 수 (`[]`이면 다리 없음). 범위는 다리마다 고릅니다 |
+| `bridge_from` | `2` | 다리가 시작되는 팔의 단 |
+| `arm_spread` | `0.55` | 팔이 자기 몫의 각도 중 차지하는 비율. 나머지가 다리 자리입니다 |
+| `bridge_width` | `0.8` | 다리가 빈 곳 중 채울 수 있는 비율 |
+| `first_radius` | `1.5` | 중심에서 첫 단까지 거리 |
+| `tier_gap` | `1.0` | 단 사이 최소 거리 (칸이 많은 단은 더 바깥으로 밀려납니다) |
+| `node_gap` | `1.0` | 같은 단 칸 사이 간격 |
+| `radii` | | 팔의 단마다 거리를 직접 정합니다. 예: `[1.5, 4, 6, 8]` |
 
 ### branch
 
@@ -183,21 +198,6 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 | `fan` | `0` | `0`이면 별자리가 흩어지고 각자 시작 칸, 아니면 가운데 시작 칸 하나에 별자리 최대 2개가 별 간격만큼 떨어져 이 각도만큼 퍼집니다 |
 | `figure` | | 별자리(IAU 도표의 Sky & Telescope 선)의 IAU 약자(`"ori"`, `"uma"`), `"random"`, 직접 그린 별자리 `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, 또는 이것들의 목록. `arms`와 `stars` 대신 씁니다. 별자리는 원래 선만 그대로 씁니다(합류 없음). 처음 그은 선 끝 별에서 시작하고, 번호는 선을 그은 순서를 따라 붙습니다(직접 그린 별자리는 `lines`에 적은 순서). 떨어져 그려진 부분(뱀자리 등)은 따로 시작 칸을 가집니다. 성군을 이름으로(`"big_dipper"` 북두칠성, `"summer_triangle"` 여름의 대삼각형 등, `skilltree figures`로 목록을 봅니다), 또는 별자리의 획을 골라 `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori`로 획 목록을 봅니다) |
 | `star_gap` | `1.0` | 이어진 별 사이 거리 |
-
-### ring
-
-| 설정 | 기본값 | 뜻 |
-|---|---|---|
-| `arms` | `5` | 중심에서 나가는 팔 수 |
-| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | 팔의 단마다 칸 수 |
-| `bridge_tiers` | `[1, 1, 2, 3]` | 다리의 단마다 칸 수 (`[]`이면 다리 없음) |
-| `bridge_from` | `2` | 다리가 시작되는 팔의 단 |
-| `arm_spread` | `0.55` | 팔이 자기 몫의 각도 중 차지하는 비율. 나머지가 다리 자리입니다 |
-| `bridge_width` | `0.8` | 다리가 빈 곳 중 채울 수 있는 비율 |
-| `first_radius` | `1.5` | 중심에서 첫 단까지 거리 |
-| `tier_gap` | `1.0` | 단 사이 최소 거리 (칸이 많은 단은 더 바깥으로 밀려납니다) |
-| `node_gap` | `1.0` | 같은 단 칸 사이 간격 |
-| `radii` | | 팔의 단마다 거리를 직접 정합니다. 예: `[1.5, 4, 6, 8]` |
 
 ## 한 파일에 여러 트리
 

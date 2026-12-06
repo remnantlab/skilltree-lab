@@ -13,18 +13,18 @@
 
 | 形状 | 样子 |
 |---|---|
+| `ring` | 从中心呈扇形伸出的臂，臂之间的空隙里架着桥 |
 | `branch` | 从根开始逐层分叉、向下生长的树 |
 | `grid` | 稀疏网格上的技能，前置几乎都从正上方下来，有多个起点 (Diablo II、WoW 天赋) |
 | `zigzag` | 左右摆动、并排向下的链，链与链之间不相连 |
 | `spine` | 一根笔直的主干，挂着分支，分支还可以再分叉 |
 | `constellation` | 散布在天空中的星座，每个星座有自己的第一颗星 (Grim Dawn) |
-| `ring` | 从中心呈扇形伸出的臂，臂之间的空隙里架着桥 |
 
-| branch | grid | zigzag |
+| ring | branch | grid |
 |---|---|---|
-| ![branch](docs/branch.svg) | ![grid](docs/grid.svg) | ![zigzag](docs/zigzag.svg) |
-| **spine** | **constellation** | **ring** |
-| ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) | ![ring](docs/ring.svg) |
+| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| **zigzag** | **spine** | **constellation** |
+| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
 
 这是生成骨架的工具，不是成品技能树。生成之后用 `skilltree edit` 移动、添加、连接、删除节点，
 手工完成。技能的名称、效果和平衡由你自己填写。
@@ -62,7 +62,7 @@ skilltree trace drawing.png                     # 实验功能：把手绘的星
 
 | 设置 | 默认 | 含义 |
 |---|---|---|
-| `shape` | | `branch`、`grid`、`zigzag`、`spine`、`constellation`、`ring` 之一 |
+| `shape` | `"ring"` | `branch`、`grid`、`zigzag`、`spine`、`constellation`、`ring` 之一 |
 | `seed` | `0` | 种子相同，树就相同 |
 
 ### 汇合线 (除 `zigzag` 和 `ring` 之外的所有形状)
@@ -111,6 +111,21 @@ skilltree trace drawing.png                     # 实验功能：把手绘的星
 编号只由形状决定，所以手工修改不会改变节点编号；但改变种子或数量会改变编号。
 从编辑器保存时会写入决定编号的设置的指纹 `made_with`。之后若改了种子、数量或形状，
 `skilltree gen` 会警告手工修改可能指向了别的节点。
+
+### ring
+
+| 设置 | 默认 | 含义 |
+|---|---|---|
+| `arms` | `5` | 从中心出发的臂，也可以写字母 (`"e"`) 或范围 (`[4, 6]`) |
+| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | 按层设置臂的横向节点数，某层写范围 (`[6, 9]`) 时按种子为每条臂选取 |
+| `bridge_tiers` | `[1, 1, 2, 3]` | 按层设置桥的横向节点数 (`[]`：没有桥)，范围按每座桥选取 |
+| `bridge_from` | `2` | 桥开始的臂层 |
+| `arm_spread` | `0.55` | 臂占自己扇区的比例，剩下的是桥的空隙 |
+| `bridge_width` | `0.8` | 桥可以使用的空隙比例 |
+| `first_radius` | `1.5` | 中心到第一层的距离 |
+| `tier_gap` | `1.0` | 层的最小间距 (拥挤的层再往外放) |
+| `node_gap` | `1.0` | 同一层节点的间距 |
+| `radii` | | 手工指定臂每层的距离，例如 `[1.5, 4, 6, 8]` |
 
 ### branch
 
@@ -183,21 +198,6 @@ skilltree trace drawing.png                     # 实验功能：把手绘的星
 | `fan` | `0` | `0`：星座分散，各有自己的起点。其他值为中央一个起点，星座最多两个、相隔一颗星，按这个角度展开 |
 | `figure` | | 星座 (Sky & Telescope / IAU 星图连线) 的 IAU 缩写 (`"ori"`、`"uma"`)、`"random"`、自己画的 `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`，或它们的列表。代替 `arms` 和 `stars`。星座只保留自己的线 (无汇合)，从第一条线的端点开始，按画线顺序编号 (自画星座按 `lines` 中的顺序)。分开画的部分 (巨蛇座) 有自己的起点。星群用名字 (`"big_dipper"`、`"summer_triangle"`，见 `skilltree figures`)，或选取星座的笔画 `{name = "ori", strokes = [1, 4]}` (见 `skilltree figures ori`) |
 | `star_gap` | `1.0` | 相连星之间的间距 |
-
-### ring
-
-| 设置 | 默认 | 含义 |
-|---|---|---|
-| `arms` | `5` | 从中心出发的臂 |
-| `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | 按层设置臂的横向节点数 |
-| `bridge_tiers` | `[1, 1, 2, 3]` | 按层设置桥的横向节点数 (`[]`：没有桥) |
-| `bridge_from` | `2` | 桥开始的臂层 |
-| `arm_spread` | `0.55` | 臂占自己扇区的比例，剩下的是桥的空隙 |
-| `bridge_width` | `0.8` | 桥可以使用的空隙比例 |
-| `first_radius` | `1.5` | 中心到第一层的距离 |
-| `tier_gap` | `1.0` | 层的最小间距 (拥挤的层再往外放) |
-| `node_gap` | `1.0` | 同一层节点的间距 |
-| `radii` | | 手工指定臂每层的距离，例如 `[1.5, 4, 6, 8]` |
 
 ## 一个文件里放多棵树
 

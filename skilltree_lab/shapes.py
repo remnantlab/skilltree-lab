@@ -468,9 +468,11 @@ def constellation(p: dict, rng: random.Random) -> Tree:
 
 def ring(p: dict, rng: random.Random) -> Tree:
     """A hub with arms fanning out like wedges, and bridges filling the gaps between neighbouring arms."""
-    arms = p.get("arms", 5)
-    arm_tiers = p.get("arm_tiers", [3, 6, 6, 9, 9, 9])     # nodes across an arm, tier by tier
+    a_v = p.get("arms", 5)
+    arms = rng.randint(*_range(a_v)) if isinstance(a_v, list) else _arms(a_v)
+    arm_tiers = p.get("arm_tiers", [3, 6, 6, 9, 9, 9])     # nodes across an arm, tier by tier; [6, 9] picks per arm
     bridge_tiers = p.get("bridge_tiers", [1, 1, 2, 3])     # nodes across a bridge, tier by tier ([] for none)
+    width = lambda v: _range(v)[1]                         # the most a tier can hold sets its radius
     hang = min(p.get("bridge_from", 2), len(arm_tiers))    # the arm tier a bridge starts beside
     spread = p.get("arm_spread", 0.55)                     # share of an arm's slice the arm itself takes
     slice_ = 2 * math.pi / arms
@@ -493,13 +495,13 @@ def ring(p: dict, rng: random.Random) -> Tree:
     # each tier goes out far enough for its row to fit its wedge one unit apart, and at least one unit past the last
     arm_w, bridge_w = slice_ * spread, slice_ * (1 - spread) * p.get("bridge_width", 0.8)
     radii: list[float] = []
-    for n in arm_tiers:
+    for n in map(width, arm_tiers):
         if fixed:
             radii.append(float(fixed[min(len(radii), len(fixed) - 1)]))
         else:
             radii.append(max(radii[-1] + gap_r if radii else first, (n - 1) * gap_n / arm_w))
     b_radii: list[float] = []
-    for j, n in enumerate(bridge_tiers):
+    for j, n in enumerate(map(width, bridge_tiers)):
         k = hang + j                                       # sits between arm tiers k-1 and k
         base = (radii[k - 1] + radii[k]) / 2 if k < len(radii) else radii[-1] + gap_r * (k - len(radii) + 1.5)
         b_radii.append(max(base, b_radii[-1] + gap_r if b_radii else 0, (n - 1) * gap_n / bridge_w))
@@ -509,7 +511,7 @@ def ring(p: dict, rng: random.Random) -> Tree:
         mid = a * slice_ - math.pi / 2
         rows, prev = [], [hub]
         for k, n in enumerate(arm_tiers):
-            row = [t.add(x, y) for x, y in fan(n, radii[k], mid, arm_w)]
+            row = [t.add(x, y) for x, y in fan(rng.randint(*_range(n)), radii[k], mid, arm_w)]
             join(prev, row)
             rows.append(row)
             prev = row
@@ -520,7 +522,7 @@ def ring(p: dict, rng: random.Random) -> Tree:
             mid = (a + 0.5) * slice_ - math.pi / 2
             prev = None
             for j, n in enumerate(bridge_tiers):
-                row = [t.add(x, y) for x, y in fan(n, b_radii[j], mid, bridge_w)]
+                row = [t.add(x, y) for x, y in fan(rng.randint(*_range(n)), b_radii[j], mid, bridge_w)]
                 if prev is None:                           # the first bridge node touches both arms' facing edges
                     for nid in row:
                         t.link(arm_rows[a][hang - 1][-1], nid)
@@ -873,7 +875,7 @@ def hand_remove(t: Tree, remove: list, cut: list) -> None:
     t.nodes = keep
 
 
-SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
+SHAPES = {"ring": ring, "branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation}  # ring is the main one and the default
 
 
 # settings that name nodes by label, or only change how they look: neither moves a label, so a stamp leaves them out
@@ -970,7 +972,7 @@ def build_file(cfg: dict) -> Tree:
     links = [["fire.a3", "ice.b2"]]. Labels of a tree in a block carry its name: fire.a3."""
     cfg = dict(cfg)
     if "tree" not in cfg:
-        shape, seed = cfg.pop("shape", None), cfg.pop("seed", 0)
+        shape, seed = cfg.pop("shape", "ring"), cfg.pop("seed", 0)
         if not shape:
             raise ValueError(f"no shape (one of {', '.join(SHAPES)})")
         return build(shape, cfg, seed)
@@ -987,7 +989,7 @@ def build_file(cfg: dict) -> Tree:
             raise ValueError(f"tree {name}: the name is used twice")
         if not (isinstance(at, list) and len(at) == 2):
             raise ValueError(f"tree {name}: at = [x, y]")
-        shape, seed = tc.pop("shape", None), tc.pop("seed", 0)
+        shape, seed = tc.pop("shape", "ring"), tc.pop("seed", 0)
         if not shape:
             raise ValueError(f"tree {name}: no shape (one of {', '.join(SHAPES)})")
         try:

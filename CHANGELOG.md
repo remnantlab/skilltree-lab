@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `ring` is the main shape and the default when `shape` is left out.
+- `ring` takes a range for `arms` and for any tier of `arm_tiers` or `bridge_tiers`, picked by the seed,
+  and `arms` as a letter, as the other shapes already did.
+- Godot and Unity examples that draw `tree.json`.
+
 ## 0.1.0
 
 First release.
