@@ -313,3 +313,19 @@ def test_asterisms_by_name():
     assert {"big_dipper", "summer_triangle", "little_dipper"} <= set(asterism_names())
     t = build("constellation", {"figure": "summer_triangle"})
     assert len(t.nodes) == 3 and len(t.edges) == 3
+
+
+def test_move_shift_place_by_label():
+    base = build("branch", {"arms": 2, "tiers": 3, "children": 2})
+    by = {n.label: n for n in base.nodes}
+    t = build("branch", {"arms": 2, "tiers": 3, "children": 2,
+                         "move": {"a1": [0.5, 0]}, "shift": {"b1": [2, 0]}, "place": {"a7": [9, 9]}})
+    nb = {n.label: n for n in t.nodes}
+    assert (nb["a1"].x, nb["a1"].y) == (by["a1"].x + 0.5, by["a1"].y)
+    assert nb["a2"].x == by["a2"].x                              # move leaves the children where they were
+    assert all(nb[k].x == by[k].x + 2 for k in by if k.startswith("b"))   # shift takes b1's whole arm
+    assert (nb["a7"].x, nb["a7"].y) == (9.0, 9.0)
+    t = build("branch", {"arms": 2, "tiers": 3, "children": 2, "place": {"a1": [by["b1"].x, by["b1"].y]}})
+    assert any("sits on another" in w for w in t.warnings)
+    with pytest.raises(ValueError, match="no such node"):
+        build("branch", {"move": {"zz1": [1, 0]}})

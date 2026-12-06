@@ -702,6 +702,51 @@ def hand_nodes(t: Tree, grow: list, meet: list) -> None:
         put(x, y, [a, b], next_label(prefix))
 
 
+def hand_moves(t: Tree, move: dict, shift: dict, place: dict) -> None:
+    """Fix positions by label, after the shape: move = {a3 = [0.5, -0.2]} nudges one node,
+    shift = {b2 = [1, 0]} nudges a node with everything hanging off it, place = {c1 = [4, 2]} puts one
+    node at a spot. Distances are node widths, y grows downward."""
+    if not (move or shift or place):
+        return
+    by = {n.label: n for n in t.nodes}
+    kids: dict[int, list[int]] = {}
+    seen_in: set[int] = set()
+    for a, b in t.edges:
+        if b not in seen_in:
+            seen_in.add(b)
+            kids.setdefault(a, []).append(b)
+
+    def node(label: str, xy) -> Node:
+        if label not in by:
+            raise ValueError(f"{label!r}: no such node (labels look like 0, a1, b3)")
+        if not (isinstance(xy, list) and len(xy) == 2):
+            raise ValueError(f"{label} = {xy!r}: give [x, y]")
+        return by[label]
+
+    for label, (dx, dy) in shift.items():
+        todo = [node(label, [dx, dy]).id]
+        while todo:
+            n = t.nodes[todo.pop()]
+            n.x, n.y = n.x + dx, n.y + dy
+            todo += kids.get(n.id, [])
+    for label, (dx, dy) in move.items():
+        n = node(label, [dx, dy])
+        n.x, n.y = n.x + dx, n.y + dy
+    for label, (x, y) in place.items():
+        n = node(label, [x, y])
+        n.x, n.y = float(x), float(y)
+    moved = set(move) | set(place) | set(shift)
+    for n in t.nodes:
+        if n.label in moved and any((m.x - n.x) ** 2 + (m.y - n.y) ** 2 < 0.25 for m in t.nodes if m is not n):
+            t.warnings.append(f"{n.label} now sits on another node")
+    pos = {n.id: (n.x, n.y) for n in t.nodes}
+    for i, (a, b) in enumerate(t.edges):
+        for c, d in t.edges[i + 1:]:
+            if not {a, b} & {c, d} and _cross(pos[a], pos[b], pos[c], pos[d]) and \
+                    {t.nodes[x].label for x in (a, b, c, d)} & moved:
+                t.warnings.append(f"{t.nodes[a].label}-{t.nodes[b].label} now crosses {t.nodes[c].label}-{t.nodes[d].label}")
+
+
 def hand_joins(t: Tree, add: list, drop: list) -> None:
     """joins = [["a3", "b2"]] adds a line; no_joins = [["a2", "a5"]] takes away one a join made."""
     if not add and not drop:
@@ -757,6 +802,7 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
         if chance:
             add_merges(t, chance, seen.get("merge_from", 2), seen.get("merge_reach", 2.0), rng)
     hand_nodes(t, seen.get("grow", []), seen.get("meet", []))
+    hand_moves(t, seen.get("move", {}), seen.get("shift", {}), seen.get("place", {}))
     hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word

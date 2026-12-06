@@ -57,12 +57,15 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 | `joins` | `[]` | joins by hand, by label: `[["a3", "b2"]]`; a crossing line gives a warning |
 | `no_joins` | `[]` | joins to take away, by label: `[["a2", "a5"]]`; a node's own line cannot go |
 | `grow` | `[]` | nodes added by hand: `[{at = "b5", nodes = 2, side = "left"}]`; side is `out` (default), `left` or `right` as seen when the line runs down; new nodes count on in that arm (`b13`, `b14`) |
+| `move` | `{}` | nudge nodes by label: `{a3 = [0.5, -0.2]}`, in node widths, y down |
+| `shift` | `{}` | nudge a node with everything hanging off it: `{b2 = [1, 0]}` |
+| `place` | `{}` | put a node at a spot: `{c1 = [4, 2]}` |
 | `meet` | `[]` | one node two others lead to: `[["c5", "b12"]]`; it takes both letters (`bc1`), so two arms may meet here on purpose |
 
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
 each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
 Within a letter, nodes count `a1`, `a2`, `a3`... outward. A node a join reaches reads `a3 (+b2)`.
-Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
+Generate a shape, then fix what looks off by hand with `move`, `shift`, `place`, `grow`, `meet` and `joins`; a moved node that lands on another or makes lines cross gives a warning. Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
 or a changed count does: set the shape first, then the hand joins.
 
 ### branch
