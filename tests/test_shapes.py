@@ -243,3 +243,42 @@ def test_grow_and_meet():
     assert (by["a3"], by["a8"]) in t.edges and (by["a7"], by["ab1"]) in t.edges and (by["b7"], by["ab1"]) in t.edges
     with pytest.raises(ValueError, match="side is out"):
         build("branch", {"grow": [{"at": "a1", "side": "up"}]})
+
+
+def test_real_and_drawn_figures():
+    from skilltree_gen.figures import real_names
+    assert len(real_names()) == 88
+    t = build("constellation", {"figure": "ori"})
+    assert t.starts == [0] and len(t.nodes) > 10
+    assert build("constellation", {"figure": "random"}, 1).nodes
+    t = build("constellation", {"figure": ["uma", "cas"], "fan": 360})
+    assert t.starts == [0] and sum(1 for a, _ in t.edges if a == 0) == 2
+    drawn = {"stars": [[0, 0], [1, 0], [2, 0.5], [1, 1]], "lines": [[0, 1], [1, 2], [2, 3], [3, 1]]}
+    t = build("constellation", {"figure": drawn})
+    assert len(t.nodes) == 4 and len(t.edges) == 4               # the loop's closing line kept
+    with pytest.raises(ValueError, match="not a constellation"):
+        build("constellation", {"figure": "xyz"})
+
+
+def test_trace_reads_a_drawing(tmp_path):
+    Image = pytest.importorskip("PIL.Image")
+    from PIL import ImageDraw
+    from skilltree_gen.figures import trace
+    im = Image.new("L", (300, 200), 0)
+    d = ImageDraw.Draw(im)
+    pts = [(40, 40), (150, 60), (260, 40), (150, 160)]
+    for a, b in [(0, 1), (1, 2), (1, 3)]:
+        d.line([pts[a], pts[b]], fill=255, width=3)
+    for x, y in pts:
+        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=255)
+    im.save(tmp_path / "f.png")
+    fig = trace(str(tmp_path / "f.png"))
+    assert len(fig["stars"]) == 4 and len(fig["lines"]) == 3
+
+
+def test_grid_lines_jump_few_empty_rows():
+    for seed in range(30):
+        t = build("grid", {"rows": 7, "skip": 1}, seed)
+        for a, b in t.edges:
+            if t.nodes[a].x == t.nodes[b].x:
+                assert t.nodes[b].y - t.nodes[a].y <= 2      # one empty row at most

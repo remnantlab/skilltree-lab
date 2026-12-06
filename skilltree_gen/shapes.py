@@ -12,6 +12,8 @@ import random
 from collections import deque
 from dataclasses import dataclass, field
 
+from . import figures
+
 
 @dataclass
 class Node:
@@ -295,6 +297,7 @@ def grid(p: dict, rng: random.Random) -> Tree:
     """Diablo II-style: skills on a sparse grid, prerequisites mostly straight down, several starts."""
     cols, rows = p.get("columns", 3), p.get("rows", 6)
     per_row = _range(p.get("per_row", [1, 2]))    # skills in one row
+    skip = p.get("skip", 1)                        # most empty rows a line straight down may jump
     capstone = _coin(p.get("capstone", False), rng)
     sx, sy = p.get("spacing_x", 1.5), p.get("spacing_y", 1.0)
     t = Tree("grid", starts=[])
@@ -311,7 +314,7 @@ def grid(p: dict, rng: random.Random) -> Tree:
         for c in picked:
             nid = t.add((c - (cols - 1) / 2) * sx, r * sy)
             cell[r, c] = nid
-            above = [rr for rr in range(r - 1, -1, -1) if (rr, c) in cell]
+            above = [rr for rr in range(r - 1, max(-1, r - 2 - skip), -1) if (rr, c) in cell]
             if above:                              # straight down from the nearest skill in the column
                 t.link(cell[above[0], c], nid)
             for side in (-1, 1) if not above else ():  # else a diagonal from the row just above, never crossing
@@ -332,9 +335,33 @@ def grid(p: dict, rng: random.Random) -> Tree:
     return t
 
 
+def _spread(pts: list[tuple[float, float]], least: float) -> list[tuple[float, float]]:
+    """Nudge stars apart until none sit closer than `least`; real figures pack some stars tight."""
+    pts = [list(q) for q in pts]
+    for _ in range(200):
+        moved = False
+        for i in range(len(pts)):
+            for j in range(i + 1, len(pts)):
+                dx, dy = pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]
+                d = math.hypot(dx, dy)
+                if d < least:
+                    if d < 1e-9:
+                        dx, dy, d = 1.0, 0.0, 1.0
+                    push = (least - d) / 2 + 1e-6
+                    pts[i][0] -= dx / d * push
+                    pts[i][1] -= dy / d * push
+                    pts[j][0] += dx / d * push
+                    pts[j][1] += dy / d * push
+                    moved = True
+        if not moved:
+            break
+    return [(x, y) for x, y in pts]
+
+
 def constellation(p: dict, rng: random.Random) -> Tree:
     """Star figures scattered over the sky, each a wandering chain from its own first star."""
-    groups = _arms(p.get("arms", 5))
+    figs = figures.pick(p["figure"], rng) if p.get("figure") is not None else None   # real or drawn figures
+    groups = len(figs) if figs else _arms(p.get("arms", 5))
     stars = p.get("stars", [4, 7])                  # stars in one figure; or per arm {a = 9}
     fork = p.get("fork", 0.3)                       # chance a star starts a short side chain
     bend = p.get("bend", 60)                        # most degrees a chain turns at one star
@@ -355,6 +382,47 @@ def constellation(p: dict, rng: random.Random) -> Tree:
 
     def free(x: float, y: float, d: float) -> bool:
         return all((n.x - x) ** 2 + (n.y - y) ** 2 >= d * d for n in t.nodes)
+
+    if figs:
+        cursor = 0.0
+        for g, (pts, lines, s0) in enumerate(figs):
+            lengths = sorted(math.dist(pts[a], pts[b]) for a, b in lines)
+            k = gap / lengths[len(lengths) // 2] if lengths else 1.0   # a typical line is one star gap
+            pts = _spread([((x - pts[s0][0]) * k, (y - pts[s0][1]) * k) for x, y in pts], 0.7 * gap)
+            if fan:   # turn the figure to lie outward along its direction, its start one gap from 0
+                cx, cy = sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)
+                turn = dirs[g] - math.atan2(cy, cx) if (cx, cy) != (0, 0) else 0.0
+                c, sn = math.cos(turn), math.sin(turn)
+                ox, oy = gap * math.cos(dirs[g]), gap * math.sin(dirs[g])
+                pts = [(x * c - y * sn + ox, x * sn + y * c + oy) for x, y in pts]
+            else:     # side by side, tops level
+                left, top = min(x for x, _ in pts), min(y for _, y in pts)
+                pts = [(x - left + cursor, y - top) for x, y in pts]
+                cursor = max(x for x, _ in pts) + room * 0.6
+            near: dict[int, list[int]] = {i: [] for i in range(len(pts))}
+            for a, b in lines:
+                near[a].append(b)
+                near[b].append(a)
+            ids = {s0: t.add(*pts[s0], hub if fan else None)}
+            if not fan:
+                t.starts.append(ids[s0])
+            todo = deque([s0])
+            while len(ids) < len(pts):
+                while todo:
+                    a = todo.popleft()
+                    for b in near[a]:
+                        if b not in ids:
+                            ids[b] = t.add(*pts[b], ids[a])
+                            todo.append(b)
+                if len(ids) < len(pts):   # a piece the figure draws apart: hang it off the nearest star
+                    a, b = min(((a, b) for a in ids for b in near if b not in ids),
+                               key=lambda ab: math.dist(pts[ab[0]], pts[ab[1]]))
+                    ids[b] = t.add(*pts[b], ids[a])
+                    todo.append(b)
+            for a, b in lines:   # lines that close a loop
+                if (ids[a], ids[b]) not in t.edges and (ids[b], ids[a]) not in t.edges:
+                    t.link(ids[a], ids[b])
+        return t
 
     for g in range(groups):
         lo, hi = _range(_per_arm(stars, g, [4, 7]))

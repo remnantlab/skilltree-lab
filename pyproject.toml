@@ -5,6 +5,9 @@ description = "Lay out and fill skill trees from a shape and a table"
 requires-python = ">=3.11"
 license = "MIT"
 
+[project.optional-dependencies]
+trace = ["pillow"]
+
 [project.scripts]
 skilltree = "skilltree_gen.cli:main"
 

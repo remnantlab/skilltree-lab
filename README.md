@@ -21,6 +21,8 @@ Six shapes:
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree shapes
+skilltree figures                               # the 88 constellations figure = can name
+skilltree trace drawing.png                     # trial: a drawn figure as TOML (pip install skilltree-gen[trace])
 ```
 
 `tree.json` holds every node (`id`, `x`, `y`, `tier`) and edge, for any engine
@@ -84,6 +86,7 @@ or a changed count does: set the shape first, then the hand joins.
 | `columns` | `3` | columns |
 | `rows` | `6` | rows |
 | `per_row` | `[1, 2]` | skills in each row; emptier columns are picked first |
+| `skip` | `1` | most empty rows a line straight down may jump |
 | `diagonal` | `0.25` | chance a skill also needs the one up-left or up-right; lines never cross |
 | `capstone` | `false` | one last node every skill of the last row leads to; `true`, `false` or a chance |
 | `spacing_x` | `1.5` | distance between columns |
@@ -132,6 +135,7 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `bend` | `60` | most degrees a chain turns at one star |
 | `room` | `5.0` | sky each figure gets |
 | `fan` | `0` | `0`: figures scattered, each its own start; else one start in the middle with at most 2 figures, one star gap away, spread over this many degrees |
+| `figure` | | a real constellation by its IAU abbreviation (`"ori"`, `"uma"`), `"random"`, a drawn one `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, or a list of these; replaces `arms` and `stars` |
 | `star_gap` | `1.0` | distance between linked stars |
 
 ### ring
@@ -149,6 +153,15 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `node_gap` | `1.0` | distance between nodes across a tier |
 | `radii` | | every arm tier's distance by hand, e.g. `[1.5, 4, 6, 8]` |
 
+## Drawn figures from a picture (trial)
+
+`skilltree trace drawing.png` reads round stars joined by thinner lines, light on dark or dark on light,
+and prints a `[figure]` block to paste into a config. Stars are what survives shaving `--erode` pixels
+(default 5) off every edge, so lines must be thinner than that and stars wider. Check the result: a
+line that bends or a star touching another is easily misread.
+
 ## License
 
-MIT
+MIT. The real constellation lines (`skilltree_gen/data/constellations.lines.json`) come from
+[d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD-3-Clause; see
+`skilltree_gen/data/LICENSE.d3-celestial`. Tight stars are nudged apart so no two nodes overlap.

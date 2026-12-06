@@ -7,6 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from .figures import as_toml, real_names, trace
 from .shapes import SHAPES, build
 from .svg import render
 
@@ -18,11 +19,22 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("config", help="a .toml file: shape = \"branch\", seed, and the shape's counts")
     g.add_argument("-o", "--out", default=".", help="output folder (default: here)")
     sub.add_parser("shapes", help="list the shapes")
+    sub.add_parser("figures", help="list the real constellations figure = can name")
+    tr = sub.add_parser("trace", help="trial: read a drawn figure from a picture and print it as TOML")
+    tr.add_argument("picture")
+    tr.add_argument("--erode", type=int, default=5, help="pixels shaved to tell stars from lines (default 5)")
     a = ap.parse_args(argv)
 
     if a.cmd == "shapes":
         for name, fn in SHAPES.items():
             print(f"{name:8} {fn.__doc__.splitlines()[0]}")
+        return 0
+
+    if a.cmd == "figures":
+        print(" ".join(real_names()))
+        return 0
+    if a.cmd == "trace":
+        print(as_toml(trace(a.picture, a.erode)), end="")
         return 0
 
     cfg = tomllib.loads(Path(a.config).read_text(encoding="utf-8"))

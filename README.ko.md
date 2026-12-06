@@ -21,6 +21,8 @@
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree shapes
+skilltree figures                               # figure = 로 고를 수 있는 별자리 88개
+skilltree trace drawing.png                     # 시험 기능: 그린 별자리를 TOML로 (pip install skilltree-gen[trace])
 ```
 
 `tree.json`에는 모든 칸(`id`, `x`, `y`, `tier`)과 연결선이 들어 있어서 어느 엔진에서든
@@ -84,6 +86,7 @@ skilltree shapes
 | `columns` | `3` | 열 수 |
 | `rows` | `6` | 줄 수 |
 | `per_row` | `[1, 2]` | 줄마다 놓이는 스킬 수. 빈 열부터 고릅니다 |
+| `skip` | `1` | 곧게 내려가는 선이 건너뛸 수 있는 빈 줄 수 |
 | `diagonal` | `0.25` | 왼쪽 위나 오른쪽 위 스킬도 선행 조건이 될 확률. 선은 엇갈리지 않습니다 |
 | `capstone` | `false` | 마지막 줄의 모든 스킬이 이어지는 끝 칸 하나. `true`, `false`, 또는 확률 |
 | `spacing_x` | `1.5` | 열 사이 간격 |
@@ -132,6 +135,7 @@ skilltree shapes
 | `bend` | `60` | 별 하나에서 꺾이는 최대 각도 |
 | `room` | `5.0` | 별자리 하나가 차지하는 하늘 넓이 |
 | `fan` | `0` | `0`이면 별자리가 흩어지고 각자 시작 칸, 아니면 가운데 시작 칸 하나에 별자리 최대 2개가 별 간격만큼 떨어져 이 각도만큼 퍼집니다 |
+| `figure` | | 진짜 별자리의 IAU 약자(`"ori"`, `"uma"`), `"random"`, 직접 그린 별자리 `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, 또는 이것들의 목록. `arms`와 `stars` 대신 씁니다 |
 | `star_gap` | `1.0` | 이어진 별 사이 거리 |
 
 ### ring
@@ -149,6 +153,14 @@ skilltree shapes
 | `node_gap` | `1.0` | 같은 단 칸 사이 간격 |
 | `radii` | | 팔의 단마다 거리를 직접 정합니다. 예: `[1.5, 4, 6, 8]` |
 
+## 그림에서 별자리 읽기 (시험 기능)
+
+`skilltree trace drawing.png`는 둥근 별과 그보다 가는 선으로 그린 그림(어두운 바탕에 밝게, 또는 밝은 바탕에 어둡게)을
+읽어서 설정 파일에 붙여 넣을 `[figure]` 블록을 출력합니다. 가장자리에서 `--erode` 픽셀(기본 5)을 깎아도 남는 것을
+별로 보므로, 선은 그보다 가늘고 별은 그보다 굵어야 합니다. 휘어진 선이나 서로 닿은 별은 잘못 읽기 쉬우니 결과를 꼭 확인하세요.
+
 ## 라이선스
 
-MIT
+MIT. 진짜 별자리 선(`skilltree_gen/data/constellations.lines.json`)은
+[d3-celestial](https://github.com/ofrohn/d3-celestial)(© 2015 Olaf Frohn, BSD-3-Clause)에서 가져왔습니다.
+`skilltree_gen/data/LICENSE.d3-celestial`을 보세요. 너무 붙은 별은 칸이 겹치지 않도록 조금씩 벌려 놓습니다.
