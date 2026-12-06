@@ -1,8 +1,8 @@
 # skilltree-lab
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo-dark.png"><img src="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
 
-[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文**
+[English](https://github.com/remnantlab/skilltree-lab/blob/main/README.md) · [한국어](https://github.com/remnantlab/skilltree-lab/blob/main/README.ko.md) · [日本語](https://github.com/remnantlab/skilltree-lab/blob/main/README.ja.md) · **简体中文**
 
 > **开发中。** skilltree-lab 尚未完成，设置、文件格式和编辑器在不同版本之间可能会变化。
 
@@ -22,9 +22,9 @@
 
 | ring | branch | grid |
 |---|---|---|
-| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| ![ring](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/ring.svg) | ![branch](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/branch.svg) | ![grid](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/grid.svg) |
 | **zigzag** | **spine** | **constellation** |
-| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
+| ![zigzag](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/zigzag.svg) | ![spine](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/spine.svg) | ![constellation](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/constellation.svg) |
 
 这是生成骨架的工具，不是成品技能树。生成之后用 `skilltree edit` 移动、添加、连接、删除节点，
 手工完成。技能的名称、效果和平衡由你自己填写。
@@ -47,8 +47,8 @@ skilltree trace drawing.png                     # 实验功能：把手绘的星
 ## 在游戏引擎中
 
 `tree.json` 是普通的 JSON，任何引擎都能读取。有两个用它画树的小例子：
-[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4，挂在 Node2D 上) 和
-[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity，使用 LineRenderer)。
+[`examples/godot/skill_tree.gd`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/godot/skill_tree.gd) (Godot 4，挂在 Node2D 上) 和
+[`examples/unity/SkillTreeView.cs`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/unity/SkillTreeView.cs) (Unity，使用 LineRenderer)。
 它们把节点放在 `x`、`y` 乘以格子大小的位置，按 `shape` 和 `ratio` 画出图形，并从 `needs` 中的每个节点
 画一条线。图标、名称和解锁规则由你的游戏来加。
 
@@ -213,7 +213,7 @@ Add tree 在点击处放一棵新树 (选择名字和形状，设置为默认值
 只有一棵树的文件加入第二棵时，会按块的形式保存，第一棵树的名字为文件名。
 请参阅 `examples/trees.toml`。
 
-![trees](docs/trees.svg)
+![trees](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/trees.svg)
 
 编辑器中用 Add 创建的新节点命名为 `n1`、`n2`…，按离起点由近到远沿着连线编号。
 即使按其他顺序画出也会重新编号，所以从起点连成 `n3-n1-n2` 会变成 `n1-n2-n3`。

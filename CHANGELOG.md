@@ -1,15 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- `ring` is the main shape and the default when `shape` is left out.
-- `ring` takes a range for `arms` and for any tier of `arm_tiers` or `bridge_tiers`, picked by the seed,
-  and `arms` as a letter, as the other shapes already did.
-- `ring` bridges: `bridges` makes each gap's bridge a chance, `bridge_from` takes a range per bridge,
-  and `bridge_ties` ties a bridge to both arms in several places. A first bridge row of two or more nodes
-  no longer crosses its own lines.
-- Godot and Unity examples that draw `tree.json`.
-
 ## 0.1.0
 
 First release.
@@ -27,3 +17,7 @@ First release.
   warnings as you go. Saving writes the hand fixes into the file with `made_with`, so a later change of seed
   or counts is caught.
 - `skilltree trace` (trial): read a drawn figure from a picture.
+- `ring` is the main shape and the default when `shape` is left out. Its counts take ranges picked by the
+  seed; bridges come by chance (`bridges`), from any arm tier (`bridge_from`), tied to both arms in one place
+  or several (`bridge_ties`).
+- Godot and Unity examples that draw `tree.json`.

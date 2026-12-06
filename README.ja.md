@@ -1,8 +1,8 @@
 # skilltree-lab
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo-dark.png"><img src="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
 
-[English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-CN.md)
+[English](https://github.com/remnantlab/skilltree-lab/blob/main/README.md) · [한국어](https://github.com/remnantlab/skilltree-lab/blob/main/README.ko.md) · **日本語** · [简体中文](https://github.com/remnantlab/skilltree-lab/blob/main/README.zh-CN.md)
 
 > **開発中です。** skilltree-lab はまだ完成していません。設定、ファイル形式、エディタはバージョンごとに変わることがあります。
 
@@ -23,9 +23,9 @@
 
 | ring | branch | grid |
 |---|---|---|
-| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| ![ring](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/ring.svg) | ![branch](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/branch.svg) | ![grid](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/grid.svg) |
 | **zigzag** | **spine** | **constellation** |
-| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
+| ![zigzag](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/zigzag.svg) | ![spine](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/spine.svg) | ![constellation](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/constellation.svg) |
 
 完成したツリーではなく、骨組みを作る道具です。生成したあと `skilltree edit` でノードを動かし、足し、
 つなぎ、消して、手で仕上げてください。スキルの名前、効果、バランスはご自身で埋めます。
@@ -48,8 +48,8 @@ skilltree trace drawing.png                     # 試験機能: 描いた星座�
 ## ゲームエンジンで
 
 `tree.json` はただの JSON なので、どのエンジンでも読めます。これからツリーを描く小さな例が2つあります:
-[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4、Node2D に付けます) と
-[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity、LineRenderer を使います)。
+[`examples/godot/skill_tree.gd`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/godot/skill_tree.gd) (Godot 4、Node2D に付けます) と
+[`examples/unity/SkillTreeView.cs`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/unity/SkillTreeView.cs) (Unity、LineRenderer を使います)。
 ノードを `x`、`y` にセルの大きさを掛けた位置に置き、`shape` と `ratio` で図形を描き、`needs` のノードごとに
 線を引きます。アイコン、名前、習得の規則はゲーム側で付けてください。
 
@@ -216,7 +216,7 @@ Remove tree はツリーを link ごと消します。横の一覧でツリー�
 ツリーが1つのファイルに2つ目が加わると、ブロックの形で保存され、最初のツリーの名前はファイル名になります。
 `examples/trees.toml` をご覧ください。
 
-![trees](docs/trees.svg)
+![trees](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/trees.svg)
 
 エディタの Add で作った新しいノードは `n1`、`n2`… と名付けられ、開始ノードに近いものから線に沿って番号が
 付きます。別の順で描いても番号を付け直すので、開始ノードから `n3-n1-n2` とつながれば `n1-n2-n3` になります。

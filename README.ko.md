@@ -1,8 +1,8 @@
 # skilltree-lab
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo-dark.png"><img src="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
 
-[English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+[English](https://github.com/remnantlab/skilltree-lab/blob/main/README.md) · **한국어** · [日本語](https://github.com/remnantlab/skilltree-lab/blob/main/README.ja.md) · [简体中文](https://github.com/remnantlab/skilltree-lab/blob/main/README.zh-CN.md)
 
 > **아직 만드는 중입니다.** skilltree-lab은 완성 단계가 아닙니다. 설정, 파일 형식, 편집기는 버전마다 바뀔 수 있습니다.
 
@@ -23,9 +23,9 @@
 
 | ring | branch | grid |
 |---|---|---|
-| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| ![ring](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/ring.svg) | ![branch](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/branch.svg) | ![grid](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/grid.svg) |
 | **zigzag** | **spine** | **constellation** |
-| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
+| ![zigzag](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/zigzag.svg) | ![spine](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/spine.svg) | ![constellation](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/constellation.svg) |
 
 완성된 트리가 아니라 뼈대를 만들어 주는 도구입니다. 만든 다음 `skilltree edit`에서 칸을 옮기고, 더하고, 잇고,
 지우며 손으로 다듬어 씁니다. 스킬 이름, 효과, 밸런스는 직접 채웁니다.
@@ -47,8 +47,8 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 ## 게임 엔진에서
 
 `tree.json`은 그냥 JSON이라 어느 엔진에서나 읽을 수 있습니다. 이 파일로 트리를 그리는 작은 예제가 둘 있습니다:
-[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4, Node2D에 붙임)와
-[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity, LineRenderer 사용).
+[`examples/godot/skill_tree.gd`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/godot/skill_tree.gd) (Godot 4, Node2D에 붙임)와
+[`examples/unity/SkillTreeView.cs`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/unity/SkillTreeView.cs) (Unity, LineRenderer 사용).
 노드를 `x`, `y`에 칸 크기를 곱한 자리에 놓고, `shape`와 `ratio`로 모양을 그리고, `needs`의 노드마다
 선을 긋습니다. 아이콘, 이름, 배우기 규칙은 게임 쪽에서 붙입니다.
 
@@ -213,7 +213,7 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 트리 하나를 그 links와 함께 지웁니다. 옆 목록에서 트리 이름을 누르면 이름을 바꿉니다. 트리 하나짜리 파일에 트리가 더해지면 블록 형태로 저장되고, 처음 트리의
 이름은 파일 이름이 됩니다. `examples/trees.toml`을 보세요.
 
-![trees](docs/trees.svg)
+![trees](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/trees.svg)
 
 편집 화면의 Add로 만든 새 칸은 `n1`, `n2`…로 이름이 붙고, 시작 칸에서 가까운 것부터 선을 따라 번호가 매겨집니다.
 다른 순서로 그려도 번호를 다시 매기므로, 시작 칸에서 `n3-n1-n2`로 이어지면 `n1-n2-n3`이 됩니다.

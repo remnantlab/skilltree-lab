@@ -1,8 +1,8 @@
 # skilltree-lab
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo-dark.png"><img src="https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
 
-**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+**English** · [한국어](https://github.com/remnantlab/skilltree-lab/blob/main/README.ko.md) · [日本語](https://github.com/remnantlab/skilltree-lab/blob/main/README.ja.md) · [简体中文](https://github.com/remnantlab/skilltree-lab/blob/main/README.zh-CN.md)
 
 > **Work in progress.** skilltree-lab is not finished yet: settings, file formats and the editor may still change between versions.
 
@@ -23,9 +23,9 @@ Six shapes:
 
 | ring | branch | grid |
 |---|---|---|
-| ![ring](docs/ring.svg) | ![branch](docs/branch.svg) | ![grid](docs/grid.svg) |
+| ![ring](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/ring.svg) | ![branch](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/branch.svg) | ![grid](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/grid.svg) |
 | **zigzag** | **spine** | **constellation** |
-| ![zigzag](docs/zigzag.svg) | ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) |
+| ![zigzag](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/zigzag.svg) | ![spine](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/spine.svg) | ![constellation](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/constellation.svg) |
 
 It makes a skeleton, not a finished tree: generate one, then move, add, link and take away nodes by hand in
 `skilltree edit` until it reads right. Skill names, effects and balance are yours to fill in.
@@ -47,8 +47,8 @@ the nearest start (`starts` in the JSON). A misspelt setting is an error, not si
 ## In a game engine
 
 `tree.json` is plain JSON, so any engine can read it. Two small examples draw a tree from it:
-[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4, on a Node2D) and
-[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity, with LineRenderer).
+[`examples/godot/skill_tree.gd`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/godot/skill_tree.gd) (Godot 4, on a Node2D) and
+[`examples/unity/SkillTreeView.cs`](https://github.com/remnantlab/skilltree-lab/blob/main/examples/unity/SkillTreeView.cs) (Unity, with LineRenderer).
 Each places a node at `x`, `y` times a cell size, draws its mark from `shape` and `ratio`, and a line
 from every node in `needs`. Icons, names and unlocking are left to your game.
 
@@ -214,7 +214,7 @@ click; Import brings in the trees of another file, one tree or many, to the righ
 whole tree away with its links; click a tree's name in the side panel to rename it. A file of one tree that gets a second is saved as blocks, the first named after the
 file. See `examples/trees.toml`.
 
-![trees](docs/trees.svg)
+![trees](https://raw.githubusercontent.com/remnantlab/skilltree-lab/main/docs/trees.svg)
 
 New nodes from the editor's Add are named `n1`, `n2`… and numbered outward along their lines, nearest the start
 first; drawing them in another order renumbers them, so `n3-n1-n2` out from the start becomes `n1-n2-n3`.
