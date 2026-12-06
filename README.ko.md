@@ -17,6 +17,15 @@
 | `constellation` | 하늘에 흩어진 별자리 묶음, 별자리마다 시작 별이 따로 있음 (Grim Dawn) |
 | `ring` | 중심에서 팔이 부채꼴로 퍼지고, 팔 사이 빈 곳에 다리가 놓임 |
 
+| branch | grid | zigzag |
+|---|---|---|
+| ![branch](docs/branch.svg) | ![grid](docs/grid.svg) | ![zigzag](docs/zigzag.svg) |
+| **spine** | **constellation** | **ring** |
+| ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) | ![ring](docs/ring.svg) |
+
+완성된 트리가 아니라 뼈대를 만들어 주는 도구입니다. 만든 다음 `skilltree edit`에서 칸을 옮기고, 더하고, 잇고,
+지우며 손으로 다듬어 씁니다. 스킬 이름, 효과, 밸런스는 직접 채웁니다.
+
 ```
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
@@ -26,8 +35,9 @@ skilltree figures                               # figure = 로 고를 수 있는
 skilltree trace drawing.png                     # 시험 기능: 그린 별자리를 TOML로 (pip install skilltree-gen[trace])
 ```
 
-`tree.json`에는 모든 칸(`id`, `x`, `y`, `tier`)과 연결선이 들어 있어서 어느 엔진에서든
-읽을 수 있습니다. `tree.svg`는 미리 보기 그림입니다. 칸의 단(tier)은 가장 가까운 시작
+`tree.json`에는 모든 칸(`id`, `x`, `y`, `tier`, `label`, `shape`, `ratio`, `cost`, `needs`, `need_all`)과
+연결선이 들어 있어서 어느 엔진에서든 읽을 수 있습니다. `needs`는 그 칸으로 선이 들어오는 칸들이고, 기본은 그중
+하나만 찍으면 되며 `need_all`이 true면 모두 찍어야 합니다. `tree.svg`는 미리 보기 그림입니다. 칸의 단(tier)은 가장 가까운 시작
 칸(JSON의 `starts`)에서 몇 걸음 떨어졌는지입니다. 설정 이름을 잘못 쓰면 조용히 무시하지 않고 오류로 알려 줍니다.
 
 ## 설정
@@ -66,14 +76,28 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 | `cut` | `[]` | 어떤 선이든 지웁니다: `[["a7", "a11"]]` |
 | `node_shape` | `"circle"` | 모든 칸의 도형입니다: `circle`(원), `square`(정사각형), `triangle`(삼각형), `diamond`(마름모), `pentagon`, `hexagon`, `octagon`, 또는 변의 수(`7`) |
 | `node_ratio` | `[1, 1]` | 도형의 가로 대 세로 비율입니다. 정사각형에 `[2, 1]`을 주면 옆으로 긴 직사각형, 원은 타원이 됩니다 |
+| `cost` | `1` | 칸을 찍는 데 드는 점수. 숫자 하나 또는 단마다 목록(`[1, 1, 2, 3]`, 마지막 값이 이어짐) |
+| `node_costs` | `{}` | 번호로 일부 칸의 점수: `{a5 = 4}` |
+| `need_all` | `[]` | 들어오는 선을 모두 찍어야 열리는 칸: `["bc1"]` |
 | `node_shapes` | `{}` | 번호로 일부 칸만 다른 도형을 줍니다: `{"0" = "hexagon", a3 = "square", b5 = {shape = "diamond", ratio = [1, 2]}}`. `tree.json`에 `shape`, `ratio`로 들어갑니다 |
 | `meet` | `[]` | 두 칸이 함께 이어지는 칸 하나: `[["c5", "b12"]]`. 두 글자를 다 받아 `bc1`처럼 불립니다. 팔끼리 일부러 만나게 할 때 씁니다 |
 
 모든 칸에는 번호가 있고, 미리보기와 `tree.json`에 나옵니다. 시작 칸이 하나면 시작 칸이 `0`이고,
 거기서 나가는 선마다 글자가 붙습니다. 시작 칸이 여럿이면 시작 칸마다 글자가 붙고, 시작 칸 자신은 `a0`, `b0`…입니다.
 한 글자 안에서는 바깥으로 갈수록 `a1`, `a2`, `a3`…으로 셉니다. 합류가 들어온 칸은 `a3 (+b2)`처럼 보입니다.
-모양을 만든 다음 어색한 곳은 `skilltree edit`(칸을 끌면 그 칸만 움직이고 선이 따라옵니다. Connect를 누르고 두 칸을 누르면 합류, 같은 두 칸을 다시 누르면 지워집니다. Add를 누르고 빈 곳을 누르면 새 칸, Delete를 누르고 칸이나 선을 누르면 지워집니다. 시작 칸까지 이어지지 않은 칸은 회색이 되고 tree.json에서 tier가 -1입니다. 경고는 바로 보입니다)에서 고치거나, `move`, `shift`, `place`, `grow`, `meet`, `joins`로 손봅니다. 옮긴 칸이 다른 칸에 겹치거나 선이 엇갈리면 경고를 냅니다. 번호는 모양만으로 정해지므로 합류를 넣거나 빼도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라지므로,
-모양을 먼저 정한 다음 직접 합류를 넣으세요.
+모양을 만든 다음 어색한 곳은 `skilltree edit`에서 고치거나 위 설정을 직접 적어 손봅니다. 편집 화면에서는:
+
+- 칸을 끌면 그 칸만 움직이고 선이 따라옵니다. Shift를 누르고 끌면 매달린 칸까지 함께 옮깁니다(`shift`)
+- 칸을 누르면 도형과 비율을 고르는 패널이 열립니다(`node_shapes`)
+- Add를 누르고 빈 곳을 누르면 새 칸, Connect를 누르고 두 칸을 누르면 선(칸의 첫 선은 제 선으로 회색, 그다음부터는
+  합류로 주황), 같은 두 칸을 다시 누르면 지워집니다. Delete를 누르고 칸이나 선을 누르면 지워집니다
+- 휠로 확대·축소, 빈 곳을 끌면 화면 이동, Fit은 전체 보기입니다. Undo, Reset, Save(Ctrl+Z, Ctrl+S)
+- 경고는 바로 보입니다: 칸 겹침, 선 엇갈림, 칸 위를 지나는 선, 트리 겹침, 그리고 시작 칸까지 이어지지 않은 칸
+  (회색이 되고 tree.json에서 tier가 -1)
+
+번호는 모양만으로 정해지므로 손질해도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라집니다. 편집
+화면에서 저장하면 번호를 정하는 설정의 지문인 `made_with`가 함께 적히고, 그 뒤에 시드나 칸 수, 모양을 바꾸면
+`skilltree gen`이 손질한 내용이 다른 칸을 가리킬 수 있다고 경고합니다.
 
 ### branch
 
@@ -171,7 +195,7 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 씁니다. `skilltree edit`는 모든 트리를 한 화면에 엽니다. 서로 다른 트리의 두 칸을 Connect로 이으면 `links`에
 들어가고, Move tree로 트리 하나를 통째로 끌어 옮깁니다. Add tree는 누른 자리에 새 트리(이름과 모양을 고르고 설정은
 기본값)를 놓고, Import는 다른 파일의 트리(하나든 여럿이든)를 지금 열린 것의 오른쪽에 들여오며, Remove tree는
-트리 하나를 그 links와 함께 지웁니다. 트리 하나짜리 파일에 트리가 더해지면 블록 형태로 저장되고, 처음 트리의
+트리 하나를 그 links와 함께 지웁니다. 옆 목록에서 트리 이름을 누르면 이름을 바꿉니다. 트리 하나짜리 파일에 트리가 더해지면 블록 형태로 저장되고, 처음 트리의
 이름은 파일 이름이 됩니다. `examples/trees.toml`을 보세요.
 
 편집 화면의 Add로 만든 새 칸은 `n1`, `n2`…로 이름이 붙고, 시작 칸에서 가까운 것부터 선을 따라 번호가 매겨집니다.

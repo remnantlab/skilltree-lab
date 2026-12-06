@@ -13,11 +13,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
 
-from .shapes import SHAPES, build_file
+from .shapes import BY_LABEL, LOOKS, SHAPES, build_file, stamp
 from .svg import UNIT, colour, mark
 
-KEYS = ("move", "place", "joins", "add", "remove", "cut")      # what the page edits; everything else is left alone
-DICTS = ("move", "place", "add")
+KEYS = ("move", "place", "joins", "add", "remove", "cut", "shift", "node_shapes")   # what the page edits; the rest stays
+DICTS = ("move", "place", "add", "shift", "node_shapes")
 _BARE = re.compile(r"^[A-Za-z0-9_-]+$")
 _NEW = re.compile(r"^n(\d+)$")                                 # the names the page gives new nodes
 
@@ -56,8 +56,18 @@ def parse(text: str, stem: str) -> dict:
     return {"trees": out, "links": links}
 
 
+def _fill(hand: dict) -> None:
+    """Every key in place, so a page or a test that leaves an empty one out reads the same."""
+    hand.setdefault("links", [])
+    for h in hand["trees"]:
+        for k in KEYS:
+            h.setdefault(k, {} if k in DICTS else [])
+        h.setdefault("at", [0, 0])
+
+
 def merged(cfg: dict, hand: dict) -> dict:
     """The settings the page stands for: the file's trees it kept, the trees it added, with its hand fixes."""
+    _fill(hand)
     def put(dst: dict, h: dict, keys) -> None:
         for k in keys:
             if h.get(k):
@@ -91,7 +101,7 @@ def merged(cfg: dict, hand: dict) -> dict:
 
 def _named(settings: dict) -> set[str]:
     """Labels a tree's other settings name, which renumbering cannot follow."""
-    out = set(settings.get("node_shapes", {})) | set(settings.get("shift", {}))
+    out = set(settings.get("node_costs", {})) | set(settings.get("need_all", []))
     out |= {g.get("at") for g in settings.get("grow", []) if isinstance(g, dict)}
     out |= {lb for pair in settings.get("meet", []) for lb in pair}
     return out
@@ -110,13 +120,15 @@ def renumber(hand: dict, t, settings: list[dict]) -> bool:
         names = {old: f"n{i}" for i, old in enumerate(new, 1)}
         taken = {lb[len(pre):] for lb in tier if lb.startswith(pre)} - set(h["add"])   # arm n of a 14-arm shape
         if all(a == b for a, b in names.items()) or taken & set(names.values()) or \
-                _named(settings[hand["trees"].index(h)]) & set(names):   # node_shapes = {n3 = ...} would go astray
+                _named(settings[hand["trees"].index(h)]) & set(names):   # node_costs = {n3 = ...} would go astray
             continue
         changed = True
         r = lambda lb: names.get(lb, lb)
         h["add"] = {r(k): v for k, v in h["add"].items()}
         h["move"] = {r(k): v for k, v in h["move"].items()}
         h["place"] = {r(k): v for k, v in h["place"].items()}
+        h["shift"] = {r(k): v for k, v in h["shift"].items()}
+        h["node_shapes"] = {r(k): v for k, v in h["node_shapes"].items()}
         h["joins"] = [[r(a), r(b)] for a, b in h["joins"]]
         h["cut"] = [[r(a), r(b)] for a, b in h["cut"]]
         if pre:
@@ -179,13 +191,15 @@ def _rewrite(seg: list[str], values: dict) -> list[str]:
 def write_back(text: str, hand: dict) -> str:
     """The file with the page's lines in place of its own; every other line stays as it was. Trees the page took
     away lose their block, trees it added get one, and a file of one tree that got a second becomes blocks."""
+    _fill(hand)
     lines = text.splitlines()
     heads = [i for i, ln in enumerate(lines) if re.match(r"\s*\[", ln)]
     blocks = [i for i in heads if re.match(r"\s*\[\[tree\]\]\s*(#.*)?$", lines[i])]
     if not hand["multi"]:   # one tree: its keys must come before any [table]
         end = heads[0] if heads else len(lines)
         h = hand["trees"][0]
-        return "\n".join(_rewrite(lines[:end], {k: h[k] for k in KEYS}) + lines[end:]) + "\n"
+        return "\n".join(_rewrite(lines[:end], {**{k: h[k] for k in KEYS}, "made_with": h.get("made_with")})
+                         + lines[end:]) + "\n"
     if blocks != heads:
         raise ValueError("a file of [[tree]] blocks may hold no other [table]; write it inline to save from the editor")
     if blocks:
@@ -200,6 +214,8 @@ def write_back(text: str, hand: dict) -> str:
             head, body = src[h["src"]]
             if not blocks:
                 body = [f"name = {json.dumps(h['name'])}"] + body
+            else:   # a renamed tree: its name line changes where it stands
+                body = [f"name = {json.dumps(h['name'])}" if re.match(r"\s*name\s*=", ln) else ln for ln in body]
         else:
             head = "[[tree]]"
             body = [f"name = {json.dumps(h['name'])}"] + [f"{k if _BARE.match(k) else json.dumps(k)} = {_value(v)}"
@@ -207,8 +223,16 @@ def write_back(text: str, hand: dict) -> str:
         at = h["at"] if any(h["at"]) else None    # at = [0, 0] is the default: no line for it
         if out and out[-1].strip():
             out.append("")
-        out += [head] + _rewrite(body, {**{k: h[k] for k in KEYS}, "at": at})
+        out += [head] + _rewrite(body, {**{k: h[k] for k in KEYS}, "at": at, "made_with": h.get("made_with")})
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+def stamp_trees(cfg: dict, hand: dict) -> None:
+    """made_with for every tree that has hand fixes, from the settings that decide its labels; none for the rest."""
+    m = merged(cfg, hand)
+    for h, tc in zip(hand["trees"], m.get("tree", [m])):
+        fixed = any(h.get(k) for k in KEYS) or any(tc.get(k) for k in BY_LABEL - {"made_with"})
+        h["made_with"] = stamp(tc) if fixed else None
 
 
 def version(text: str) -> str:
@@ -251,7 +275,8 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
                     text = path.read_text(encoding="utf-8")
                     cfg = tomllib.loads(text)
                     hand = hand_of(cfg)
-                    return self.send(200, {"file": path.name, "stem": path.stem, "shapes": list(SHAPES), "version": version(text),
+                    return self.send(200, {"file": path.name, "stem": path.stem, "shapes": list(SHAPES), "looks": list(LOOKS),
+                                           "version": version(text),
                                            "tree": tree_data(cfg, hand), "hand": hand})
                 except (ValueError, tomllib.TOMLDecodeError) as e:
                     return self.send(200, {"error": str(e)})
@@ -272,6 +297,7 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
                 cfg, hand = tomllib.loads(text), req["hand"]
                 tree = tree_data(cfg, hand)          # may renumber new nodes in hand
                 if req.get("save"):
+                    stamp_trees(cfg, hand)
                     text = write_back(text, hand)
                     path.write_text(text, encoding="utf-8")
                 self.send(200, {"tree": tree, "hand": hand, "saved": bool(req.get("save")), "version": version(text)})

@@ -491,7 +491,7 @@ def test_editor_adds_imports_and_removes_trees():
 
 def test_review_fixes_renumber_ratio_and_line_warnings():
     from skilltree_gen.editor import tree_data
-    cfg = {"shape": "branch", "tiers": 2, "arms": 2, "node_shapes": {"n2": "square"}}
+    cfg = {"shape": "branch", "tiers": 2, "arms": 2, "node_costs": {"n2": 3}}
     hand = _hand(add={"n1": [-2, 1], "n2": [-1, 0]}, joins=[["n2", "n1"], ["0", "n2"]])
     tree_data(cfg, hand)
     assert set(hand["trees"][0]["add"]) == {"n1", "n2"} and hand["trees"][0]["joins"][1] == ["0", "n2"]  # left alone
@@ -499,3 +499,47 @@ def test_review_fixes_renumber_ratio_and_line_warnings():
         build("branch", {"node_ratio": ["2", "1"]})
     t = build("branch", {"tiers": 4, "children": [[2], [1, 2], [1, 2], [1]], "joins": [["a8", "b4"]]}, 4)
     assert any("runs over a9" in w for w in t.warnings)          # the join drawn straight along the bottom row
+
+
+def test_costs_needs_stamp_and_overlap():
+    from skilltree_gen.shapes import build_file, stamp
+    t = build("branch", {"tiers": 3, "arms": 2, "cost": [0, 1, 2], "node_costs": {"a2": 5}, "need_all": ["b2"]})
+    by = {n.label: n for n in t.nodes}
+    assert (by["0"].cost, by["a1"].cost, by["a2"].cost, by["b3"].cost) == (0, 1, 5, 2) and by["b2"].need_all
+    for bad in ({"cost": -1}, {"cost": []}, {"node_costs": {"zz": 1}}, {"need_all": ["zz"]}):
+        with pytest.raises(ValueError):
+            build("branch", {"tiers": 2, **bad})
+    base = {"shape": "branch", "tiers": 3, "arms": 2}
+    good = {**base, "move": {"a1": [1, 0]}, "made_with": stamp(base)}
+    assert not build_file(good).warnings
+    assert stamp({**base, "node_shape": "square", "cost": 3}) == stamp(base)        # looks and costs keep the labels
+    assert any("made_with" in w for w in build_file({**good, "tiers": 4}).warnings)
+    t = build_file({"tree": [{"name": "a", **base}, {"name": "b", **base, "at": [0.2, 0]}]})
+    assert any(w.startswith("trees a and b overlap") for w in t.warnings)
+
+
+def test_cli_writes_cost_and_needs(tmp_path):
+    import json as _j
+    from skilltree_gen.cli import main
+    f = tmp_path / "t.toml"
+    f.write_text('shape = "branch"\ntiers = 2\narms = 2\njoins = [["a1", "b2"]]\nneed_all = ["b2"]\n', encoding="utf-8")
+    main(["gen", str(f), "-o", str(tmp_path)])
+    nodes = {n["label"]: n for n in _j.loads((tmp_path / "tree.json").read_text(encoding="utf-8"))["nodes"]}
+    assert sorted(nodes["b2"]["needs"]) == ["a1", "b1"] and nodes["b2"]["need_all"] and nodes["0"]["needs"] == []
+
+
+def test_editor_rename_shift_shapes_and_made_with():
+    import tomllib
+    from skilltree_gen.editor import hand_of, stamp_trees, write_back
+    text = 'links = [["fire.a1", "ice.0"]]\n\n[[tree]]\nname = "fire"\nshape = "branch"\ntiers = 2\n\n[[tree]]\nname = "ice"\nat = [9, 0]\nshape = "spine"\n'
+    cfg = tomllib.loads(text)
+    hand = hand_of(cfg)
+    hand["trees"][0].update(name="flame", shift={"b1": [1, 0]}, node_shapes={"a1": "square"})
+    hand["links"] = [["flame.a1", "ice.0"]]
+    stamp_trees(cfg, hand)
+    out = write_back(text, hand)
+    saved = tomllib.loads(out)
+    fire = saved["tree"][0]
+    assert fire["name"] == "flame" and out.count("name = ") == 2 and fire["shift"] == {"b1": [1, 0]}
+    assert fire["node_shapes"] == {"a1": "square"} and len(fire["made_with"]) == 8
+    assert "made_with" not in saved["tree"][1]                      # no hand fixes, no stamp

@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -v
+      - run: skilltree gen examples/trees.toml -o out/trees
+      - name: The wheel carries the editor page and the figure data
+        run: |
+          pip install build
+          python -m build --wheel
+          python -c "import zipfile,glob; n=zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist(); need={'skilltree_gen/editor.html','skilltree_gen/data/snt.lines.json','skilltree_gen/data/NOTICE'}; assert need <= set(n), need - set(n); assert any(x.endswith('licenses/LICENSE') for x in n), n"

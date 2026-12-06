@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 311 492" width="311" height="492"><rect width="100%" height="100%" fill="#0c0c0e"/>
+<line x1="149.1" y1="40.0" x2="88.1" y2="88.0" stroke="#55555f" stroke-width="3"/>
+<line x1="88.1" y1="88.0" x2="41.6" y2="144.9" stroke="#55555f" stroke-width="3"/>
+<line x1="41.6" y1="144.9" x2="114.6" y2="201.0" stroke="#55555f" stroke-width="3"/>
+<line x1="114.6" y1="201.0" x2="45.9" y2="257.9" stroke="#55555f" stroke-width="3"/>
+<line x1="45.9" y1="257.9" x2="94.0" y2="313.5" stroke="#55555f" stroke-width="3"/>
+<line x1="94.0" y1="313.5" x2="53.2" y2="354.5" stroke="#55555f" stroke-width="3"/>
+<line x1="53.2" y1="354.5" x2="113.6" y2="394.8" stroke="#55555f" stroke-width="3"/>
+<line x1="113.6" y1="394.8" x2="40.0" y2="452.1" stroke="#55555f" stroke-width="3"/>
+<line x1="149.1" y1="40.0" x2="208.2" y2="88.0" stroke="#55555f" stroke-width="3"/>
+<line x1="208.2" y1="88.0" x2="268.9" y2="127.8" stroke="#55555f" stroke-width="3"/>
+<line x1="268.9" y1="127.8" x2="192.7" y2="172.6" stroke="#55555f" stroke-width="3"/>
+<line x1="192.7" y1="172.6" x2="250.9" y2="217.7" stroke="#55555f" stroke-width="3"/>
+<line x1="250.9" y1="217.7" x2="204.6" y2="268.4" stroke="#55555f" stroke-width="3"/>
+<line x1="204.6" y1="268.4" x2="255.2" y2="317.5" stroke="#55555f" stroke-width="3"/>
+<line x1="255.2" y1="317.5" x2="209.4" y2="365.9" stroke="#55555f" stroke-width="3"/>
+<line x1="209.4" y1="365.9" x2="271.1" y2="421.9" stroke="#55555f" stroke-width="3"/>
+<ellipse cx="149.1" cy="40.0" rx="9.0" ry="9.0" fill="#e8e8ec"><title>#0 tier 0</title></ellipse>
+<text x="160.1" y="31.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">0</text>
+<ellipse cx="88.1" cy="88.0" rx="9.0" ry="9.0" fill="rgb(127,188,255)"><title>#1 tier 1</title></ellipse>
+<text x="99.1" y="79.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">a1</text>
+<ellipse cx="41.6" cy="144.9" rx="9.0" ry="9.0" fill="rgb(115,177,255)"><title>#2 tier 2</title></ellipse>
+<text x="52.6" y="135.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">a2</text>
+<ellipse cx="114.6" cy="201.0" rx="9.0" ry="9.0" fill="rgb(102,166,255)"><title>#3 tier 3</title></ellipse>
+<text x="125.6" y="192.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">a3</text>
+<ellipse cx="45.9" cy="257.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#4 tier 4</title></ellipse>
+<text x="56.9" y="248.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">a4</text>
+<ellipse cx="94.0" cy="313.5" rx="9.0" ry="9.0" fill="rgb(77,143,255)"><title>#5 tier 5</title></ellipse>
+<text x="105.0" y="304.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">a5</text>
+<ellipse cx="53.2" cy="354.5" rx="9.0" ry="9.0" fill="rgb(65,132,255)"><title>#6 tier 6</title></ellipse>
+<text x="64.2" y="345.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">a6</text>
+<ellipse cx="113.6" cy="394.8" rx="9.0" ry="9.0" fill="rgb(52,121,255)"><title>#7 tier 7</title></ellipse>
+<text x="124.6" y="385.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">a7</text>
+<ellipse cx="40.0" cy="452.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#8 tier 8</title></ellipse>
+<text x="51.0" y="443.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">a8</text>
+<ellipse cx="208.2" cy="88.0" rx="9.0" ry="9.0" fill="rgb(127,188,255)"><title>#9 tier 1</title></ellipse>
+<text x="219.2" y="79.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b1</text>
+<ellipse cx="268.9" cy="127.8" rx="9.0" ry="9.0" fill="rgb(115,177,255)"><title>#10 tier 2</title></ellipse>
+<text x="279.9" y="118.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">b2</text>
+<ellipse cx="192.7" cy="172.6" rx="9.0" ry="9.0" fill="rgb(102,166,255)"><title>#11 tier 3</title></ellipse>
+<text x="203.7" y="163.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">b3</text>
+<ellipse cx="250.9" cy="217.7" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#12 tier 4</title></ellipse>
+<text x="261.9" y="208.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">b4</text>
+<ellipse cx="204.6" cy="268.4" rx="9.0" ry="9.0" fill="rgb(77,143,255)"><title>#13 tier 5</title></ellipse>
+<text x="215.6" y="259.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">b5</text>
+<ellipse cx="255.2" cy="317.5" rx="9.0" ry="9.0" fill="rgb(65,132,255)"><title>#14 tier 6</title></ellipse>
+<text x="266.2" y="308.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">b6</text>
+<ellipse cx="209.4" cy="365.9" rx="9.0" ry="9.0" fill="rgb(52,121,255)"><title>#15 tier 7</title></ellipse>
+<text x="220.4" y="356.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">b7</text>
+<ellipse cx="271.1" cy="421.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#16 tier 8</title></ellipse>
+<text x="282.1" y="412.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">b8</text>
+</svg>

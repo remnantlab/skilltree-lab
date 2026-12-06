@@ -7,6 +7,8 @@ shape the same way: steps from the start node.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import random
 import re
@@ -25,6 +27,8 @@ class Node:
     label: str = ""   # a1, b3...: fixed by the shape, not by joins, so joins can be named by it
     look: str = "circle"                 # the mark drawn for the node: circle, square, triangle... or "5" for 5 sides
     ratio: tuple[float, float] = (1, 1)  # its width to height: [2, 1] makes a square a wide rectangle
+    cost: float = 1                      # points to take it
+    need_all: bool = False               # every node with a line into it first, not just one
 
 
 @dataclass
@@ -872,6 +876,41 @@ def hand_remove(t: Tree, remove: list, cut: list) -> None:
 SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
+# settings that name nodes by label, or only change how they look: neither moves a label, so a stamp leaves them out
+BY_LABEL = {"grow", "meet", "move", "shift", "place", "joins", "no_joins", "add", "remove", "cut",
+            "node_shapes", "node_costs", "need_all", "made_with"}
+LOOK_ONLY = {"node_shape", "node_ratio", "cost"}
+
+
+def stamp(settings: dict) -> str:
+    """A short fingerprint of the settings that decide the labels (shape, seed, counts...). The editor writes it as
+    made_with beside the hand fixes, so a later change of seed or counts, which renames nodes, is caught."""
+    keep = {k: v for k, v in settings.items() if k not in BY_LABEL | LOOK_ONLY | {"name", "at"}}
+    keep.setdefault("seed", 0)
+    return hashlib.sha1(json.dumps(keep, sort_keys=True).encode("utf-8")).hexdigest()[:8]
+
+
+def hand_costs(t: Tree, cost, per: dict, every: list) -> None:
+    """cost = 1, or a list by tier ([1, 1, 2, 3]: the last goes on); node_costs = {a3 = 5} for some;
+    need_all = ["bc1"]: nodes that want every line into them taken first (by default one is enough)."""
+    tiers = cost if isinstance(cost, list) else [cost]
+    if not tiers or not all(isinstance(c, (int, float)) and c >= 0 for c in tiers):
+        raise ValueError("cost: a number of 0 or more, or a list of them by tier")
+    by = {n.label: n for n in t.nodes}
+    for n in t.nodes:
+        n.cost = tiers[min(max(n.tier, 0), len(tiers) - 1)]
+    for label, c in per.items():
+        if label not in by:
+            raise ValueError(f"node_costs {label}: no such node (labels look like 0, a1, b3)")
+        if not isinstance(c, (int, float)) or c < 0:
+            raise ValueError(f"node_costs {label}: a number of 0 or more")
+        by[label].cost = c
+    for label in every:
+        if label not in by:
+            raise ValueError(f"need_all {label}: no such node (labels look like 0, a1, b3)")
+        by[label].need_all = True
+
+
 def build(shape: str, params: dict, seed: int = 0) -> Tree:
     if shape not in SHAPES:
         raise ValueError(f"unknown shape {shape!r}; one of {', '.join(SHAPES)}")
@@ -893,12 +932,18 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
     hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
     hand_looks(t, seen.get("node_shape", "circle"), seen.get("node_ratio", [1, 1]), seen.get("node_shapes", {}))
     hand_remove(t, seen.get("remove", []), seen.get("cut", []))
+    cost, node_costs, need_all = seen.get("cost", 1), seen.get("node_costs", {}), seen.get("need_all", [])
+    made = seen.get("made_with")
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word
         raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")
     t.set_tiers(strict=False)   # only hand edits can leave a node loose: the shape itself was checked above
     t.warnings += [f"{n.label} has no way to a start (tier -1)" for n in t.nodes if n.tier < 0]
     own_lines_first(t)
+    hand_costs(t, cost, node_costs, need_all)
+    if made is not None and made != stamp({"shape": shape, "seed": seed, **params}):
+        t.warnings.append("seed, counts or shape settings changed since the hand fixes were made (made_with): "
+                          "labels may now name other nodes; check the picture, then save from skilltree edit")
     return t
 
 
@@ -952,6 +997,12 @@ def build_file(cfg: dict) -> Tree:
         out.edges += [(a + base, b + base) for a, b in t.edges]
         out.starts += [s + base for s in t.starts]
         out.warnings += [f"{name}: {w}" for w in t.warnings]
+    for i, n in enumerate(out.nodes):      # trees standing on each other
+        tn = n.label.split(".")[0]
+        hit = next((m for m in out.nodes[i + 1:] if m.label.split(".")[0] != tn
+                    and (m.x - n.x) ** 2 + (m.y - n.y) ** 2 < 0.25), None)
+        if hit and not any(w.startswith(f"trees {tn} and {hit.label.split('.')[0]}") for w in out.warnings):
+            out.warnings.append(f"trees {tn} and {hit.label.split('.')[0]} overlap ({n.label} on {hit.label}); move one with at")
     by = {n.label: n.id for n in out.nodes}
     for pair in links:
         if len(pair) != 2 or any(x not in by for x in pair):

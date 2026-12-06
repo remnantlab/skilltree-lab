@@ -15,6 +15,8 @@
   svg { flex: 1; min-width: 0; touch-action: none; user-select: none; }
   #side { width: 300px; border-left: 1px solid #2a2a30; padding: 8px; overflow: auto; font: 12px monospace; white-space: pre-wrap; }
   #side h3 { font: bold 12px sans-serif; margin: 10px 0 4px; color: #e8e8ec; }
+  #side h3.tree { cursor: pointer; } #side input, #side select { background: #0c0c0e; color: #e8e8ec; border: 1px solid #3a3a44; font: inherit; }
+  g.n.sel > :not(text):not(.ring) { stroke: #ffffff; stroke-width: 2; }
   .warn { color: #ffcc66; } .err { color: #ff6b6b; }
   g.n { cursor: grab; } g.n.picked circle.ring { display: inline; }
   circle.ring { display: none; fill: none; stroke: #ff9a3c; stroke-width: 2; }
@@ -34,6 +36,7 @@
   <button id="save" title="write the hand fixes into the file (Ctrl+S)">Save</button>
   <button id="undo" title="Ctrl+Z">Undo</button>
   <button id="reset" title="back to what the file holds">Reset</button>
+  <button id="fit" title="the whole picture in view (wheel: zoom, drag empty space: pan)">Fit</button>
   <button id="add" class="mode" aria-pressed="false" title="click an empty spot: a new node there (Esc to stop)">Add</button>
   <button id="connect" class="mode" aria-pressed="false" title="click one node, then another: a line between them; the same two again take it away (Esc to stop)">Connect</button>
   <button id="delete" class="mode" aria-pressed="false" title="click a node or a line to take it away (Esc to stop)">Delete</button>
@@ -59,7 +62,8 @@
 const $ = id => document.getElementById(id);
 const svg = $("view");
 const clone = v => JSON.parse(JSON.stringify(v));
-let file, stem, ver, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
+let file, stem, ver, looks, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
+let sel = null, pan = null, zoomed = false;   // the picked node's label; a pan in progress; the user zoomed or panned
 
 const U = () => tree.unit;
 const byId = id => tree.nodes.find(n => n.id === id);
@@ -79,6 +83,7 @@ function fit() {
 
 // widen the view only when a node (with its label) would fall outside it, so the picture does not jump while working
 function fitIfOut() {
+  if (zoomed) return;                         // the user chose the view: leave it
   const [x0, y0, w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
   if (tree.nodes.some(n => n.x * U() < x0 + 20 || n.y * U() < y0 + 20 || n.x * U() > x0 + w - 40 || n.y * U() > y0 + h - 20)) fit();
 }
@@ -91,7 +96,7 @@ function draw() {
            `<line class="hit" data-a="${a}" data-b="${b}" ${xy}/>`;   // a wide, unseen line that is easy to click
   });
   const nodes = tree.nodes.map(n =>
-    `<g class="n${first === n.id ? " picked" : ""}" data-id="${n.id}" transform="translate(${n.x * U()},${n.y * U()})">` +
+    `<g class="n${first === n.id ? " picked" : ""}${sel === n.label ? " sel" : ""}" data-id="${n.id}" transform="translate(${n.x * U()},${n.y * U()})">` +
     `<circle class="ring" r="15"/>${n.mark}<text x="11" y="-9" font-size="11" fill="#c8c8d0">${esc(n.label)}</text></g>`);
   svg.innerHTML = lines.join("") + nodes.join("");
 }
@@ -105,14 +110,51 @@ function toml(v) {
 function side(error) {
   const empty = v => (Array.isArray(v) ? !v.length : !Object.keys(v).length);
   let html = "";
-  for (const h of hand.trees) {
-    const keys = ["at", "add", "move", "place", "joins", "cut", "remove"].filter(k => k in h && !empty(h[k]) && !(k === "at" && !h.at[0] && !h.at[1]));
-    html += `<h3>${esc(h.name ?? file)}</h3>` + (esc(keys.map(k => `${k} = ${toml(h[k])}`).join("\n")) || "(no hand fixes)");
+  const n = sel && tree.nodes.find(m => m.label === sel);
+  if (n) {
+    const ns = H(n).node_shapes[n.local], look = typeof ns === "object" ? ns.shape : ns, ratio = (typeof ns === "object" && ns.ratio) || [1, 1];
+    html += `<h3>Node ${esc(n.label)}</h3><label>shape <select id="nshape"><option value="">tree default</option>` +
+      looks.map(l => `<option${l === look ? " selected" : ""}>${l}</option>`).join("") + `</select></label>\n` +
+      `<label>ratio <input id="nw" size="3" value="${ratio[0]}"> : <input id="nh" size="3" value="${ratio[1]}"></label> <button id="napply">Apply</button>`;
   }
+  hand.trees.forEach((h, i) => {
+    const keys = ["at", "add", "move", "shift", "place", "joins", "cut", "remove", "node_shapes"].filter(k => k in h && !empty(h[k]) && !(k === "at" && !h.at[0] && !h.at[1]));
+    const head = hand.multi ? `<h3 class="tree" data-i="${i}" title="click to rename">${esc(h.name)} ✎</h3>` : `<h3>${esc(file)}</h3>`;
+    html += head + (esc(keys.map(k => `${k} = ${toml(h[k])}`).join("\n")) || "(no hand fixes)");
+  });
   if (hand.multi) html += `<h3>links</h3>` + (hand.links.length ? esc(toml(hand.links)) : "(none)");
   html += `<h3>Warnings</h3>` + (tree.warnings.length ? tree.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("") : "(none)");
   if (error) html += `<h3>Error</h3><div class="err">${esc(error)}</div>`;
   $("side").innerHTML = html;
+  for (const el of document.querySelectorAll("#side h3.tree")) el.onclick = () => rename(+el.dataset.i);
+  if (n) $("napply").onclick = () => {
+    const look = $("nshape").value, w = +$("nw").value, hgt = +$("nh").value;
+    change(() => {
+      const shapes = H(n).node_shapes;
+      if (!look) delete shapes[n.local];
+      else shapes[n.local] = w === hgt ? look : { shape: look, ratio: [w, hgt] };
+    });
+  };
+}
+
+function rename(i) {
+  const old = hand.trees[i].name, want = prompt(`New name for the tree ${old}`, old);
+  if (!want || want === old) return;
+  if (!/^[A-Za-z0-9_-]+$/.test(want)) { side("a tree name is letters, digits, _ or -"); return; }
+  if (hand.trees.some(t => t.name === want)) { side(`a tree is already called ${want}`); return; }
+  change(h => {
+    h.trees[i].name = want;
+    h.links = h.links.map(p => p.map(l => (l.startsWith(old + ".") ? want + l.slice(old.length) : l)));
+    if (sel && sel.startsWith(old + ".")) sel = want + sel.slice(old.length);
+  });
+}
+
+// the nodes hanging off n by their own lines (grey), n first: what Shift-drag carries along
+function subtree(n) {
+  const out = [n.id];
+  for (let i = 0; i < out.length; i++)
+    for (const [a, b, join] of tree.edges) if (a === out[i] && !join && !out.includes(b)) out.push(b);
+  return out;
 }
 
 async function post(body) {
@@ -135,7 +177,7 @@ async function change(fn) {
 async function load() {
   const r = await (await fetch("/state")).json();
   if (r.error) { $("side").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
-  file = r.file; stem = r.stem; ver = r.version; hand = r.hand; tree = r.tree; undo = []; dirty = false;
+  file = r.file; stem = r.stem; ver = r.version; looks = r.looks; sel = null; zoomed = false; hand = r.hand; tree = r.tree; undo = []; dirty = false;
   $("tshape").innerHTML = r.shapes.map(s => `<option>${s}</option>`).join("");
   fit(); draw(); side(); bar(); status("");
 }
@@ -206,7 +248,7 @@ function point(e) {
 // forget a node everywhere the page wrote it down
 function drop(h, n) {
   const l = n.local;
-  delete h.add[l]; delete h.move[l]; delete h.place[l];
+  delete h.add[l]; delete h.move[l]; delete h.place[l]; delete h.shift[l]; delete h.node_shapes[l];
   h.joins = h.joins.filter(p => !p.includes(l));
   h.cut = h.cut.filter(p => !p.includes(l));
   hand.links = hand.links.filter(p => !p.includes(n.label));
@@ -259,7 +301,14 @@ svg.addEventListener("pointerdown", e => {
     }
     return;
   }
-  if (!g) return;
+  if (!g) {
+    if (!mode) {                                             // drag empty space: pan
+      const [x, y, w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
+      pan = { cx: e.clientX, cy: e.clientY, x, y, w, h };
+      svg.setPointerCapture(e.pointerId);
+    }
+    return;
+  }
   const n = byId(+g.dataset.id);
   if (mode === "connect") {
     if (first === null) { first = n.id; draw(); return; }
@@ -271,13 +320,20 @@ svg.addEventListener("pointerdown", e => {
     });
     return;
   }
-  const ids = mode === "movetree" ? tree.nodes.filter(m => m.tree === n.tree).map(m => m.id) : [n.id];
+  const ids = mode === "movetree" ? tree.nodes.filter(m => m.tree === n.tree).map(m => m.id)
+            : e.shiftKey ? subtree(n) : [n.id];
   const [px, py] = point(e);
-  drag = { n, ids, px, py, from: ids.map(id => [byId(id).x, byId(id).y]) };
+  drag = { n, ids, px, py, from: ids.map(id => [byId(id).x, byId(id).y]), carry: e.shiftKey && mode !== "movetree" };
   svg.setPointerCapture(e.pointerId);
 });
 
 svg.addEventListener("pointermove", e => {
+  if (pan) {
+    const k = pan.w / svg.clientWidth;
+    svg.setAttribute("viewBox", `${pan.x - (e.clientX - pan.cx) * k} ${pan.y - (e.clientY - pan.cy) * k} ${pan.w} ${pan.h}`);
+    zoomed = true;
+    return;
+  }
   if (!drag) return;
   const [px, py] = point(e), dx = (px - drag.px) / U(), dy = (py - drag.py) / U();
   drag.ids.forEach((id, i) => {
@@ -290,13 +346,20 @@ svg.addEventListener("pointermove", e => {
 });
 
 svg.addEventListener("pointerup", () => {
+  if (pan) { pan = null; return; }
   if (!drag) return;
-  const { n, ids, from } = drag; drag = null;
+  const { n, ids, from, carry } = drag; drag = null;
   const dx = r2(n.x - from[0][0]), dy = r2(n.y - from[0][1]);
-  if (!dx && !dy) return;
+  if (!dx && !dy) {                                         // a click, not a drag: pick the node for the panel
+    if (!mode) { sel = n.label; draw(); side(); }
+    return;
+  }
   change(() => {
     const h = H(n), [ax, ay] = at(n.tree), l = n.local;
-    if (ids.length > 1) h.at = [r2(h.at[0] + dx), r2(h.at[1] + dy)];          // the whole tree
+    if (carry) {                                              // Shift: the node with everything hanging off it
+      const [sx, sy] = h.shift[l] || [0, 0];
+      h.shift[l] = [r2(sx + dx), r2(sy + dy)];
+    } else if (ids.length > 1) h.at = [r2(h.at[0] + dx), r2(h.at[1] + dy)];          // the whole tree
     else if (l in h.add) h.add[l] = [r2(n.x - ax), r2(n.y - ay)];            // a new node just stands somewhere else
     else if (l in h.place) h.place[l] = [r2(n.x - ax), r2(n.y - ay)];        // a placed node keeps being placed
     else {
@@ -327,6 +390,14 @@ async function back() {
   dirty = true; draw(); side(r.error); status(undo.length ? "not saved" : "");
 }
 
+svg.addEventListener("wheel", e => {                       // zoom around the pointer
+  e.preventDefault();
+  const [x, y, w, h] = svg.getAttribute("viewBox").split(" ").map(Number), [px, py] = point(e), f = e.deltaY > 0 ? 1.15 : 1 / 1.15;
+  svg.setAttribute("viewBox", `${px - (px - x) * f} ${py - (py - y) * f} ${w * f} ${h * f}`);
+  zoomed = true;
+}, { passive: false });
+
+$("fit").onclick = () => { zoomed = false; fit(); };
 $("save").onclick = save;
 $("undo").onclick = back;
 $("reset").onclick = load;

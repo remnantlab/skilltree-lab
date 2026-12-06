@@ -17,6 +17,15 @@ Six shapes:
 | `constellation` | star figures scattered over the sky, each with its own first star (Grim Dawn) |
 | `ring` | a hub, arms fanning out like wedges, bridges in the gaps between arms |
 
+| branch | grid | zigzag |
+|---|---|---|
+| ![branch](docs/branch.svg) | ![grid](docs/grid.svg) | ![zigzag](docs/zigzag.svg) |
+| **spine** | **constellation** | **ring** |
+| ![spine](docs/spine.svg) | ![constellation](docs/constellation.svg) | ![ring](docs/ring.svg) |
+
+It makes a skeleton, not a finished tree: generate one, then move, add, link and take away nodes by hand in
+`skilltree edit` until it reads right. Skill names, effects and balance are yours to fill in.
+
 ```
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
@@ -26,8 +35,9 @@ skilltree figures                               # the 88 constellations figure =
 skilltree trace drawing.png                     # trial: a drawn figure as TOML (pip install skilltree-gen[trace])
 ```
 
-`tree.json` holds every node (`id`, `x`, `y`, `tier`) and edge, for any engine
-to read. `tree.svg` is a preview. A node's tier is how many steps it is from
+`tree.json` holds every node (`id`, `x`, `y`, `tier`, `label`, `shape`, `ratio`, `cost`, `needs`, `need_all`)
+and edge, for any engine to read. `needs` lists the nodes with a line into it; by default one of them is enough
+to take it, all of them when `need_all` is true. `tree.svg` is a preview. A node's tier is how many steps it is from
 the nearest start (`starts` in the JSON). A misspelt setting is an error, not silently ignored.
 
 ## Settings
@@ -66,14 +76,29 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 | `cut` | `[]` | take away any line: `[["a7", "a11"]]` |
 | `node_shape` | `"circle"` | the mark every node gets: `circle`, `square`, `triangle`, `diamond`, `pentagon`, `hexagon`, `octagon`, or a number of sides (`7`) |
 | `node_ratio` | `[1, 1]` | the mark's width to height: a square with `[2, 1]` is a wide rectangle, a circle an oval |
+| `cost` | `1` | points to take a node: one number, or a list by tier (`[1, 1, 2, 3]`, the last goes on) |
+| `node_costs` | `{}` | a cost for some nodes by label: `{a5 = 4}` |
+| `need_all` | `[]` | nodes that want every line into them taken first: `["bc1"]` |
 | `node_shapes` | `{}` | a mark for some nodes by label: `{"0" = "hexagon", a3 = "square", b5 = {shape = "diamond", ratio = [1, 2]}}`. Both go into `tree.json` as `shape` and `ratio` |
 | `meet` | `[]` | one node two others lead to: `[["c5", "b12"]]`; it takes both letters (`bc1`), so two arms may meet here on purpose |
 
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
 each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
 Within a letter, nodes count `a1`, `a2`, `a3`... outward. A node a join reaches reads `a3 (+b2)`.
-Generate a shape, then fix what looks off by hand, in `skilltree edit` (drag a node: only it moves and its lines follow; Connect, then two nodes: a join, the same two again take it away; Add, then an empty spot: a new node; Delete, then a node or a line; a node left without a way to a start turns grey and gets tier -1 in tree.json; warnings show as you go) or by writing `move`, `shift`, `place`, `grow`, `meet` and `joins`; a moved node that lands on another or makes lines cross gives a warning. Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
-or a changed count does: set the shape first, then the hand joins.
+Generate a shape, then fix what looks off by hand, in `skilltree edit` or by writing the settings above.
+In the editor:
+
+- drag a node: only it moves and its lines follow; Shift-drag: it moves with everything hanging off it (`shift`)
+- click a node: a panel for its shape and ratio (`node_shapes`)
+- Add, then an empty spot: a new node; Connect, then two nodes: a line (a node's first line is its own, grey; any
+  more are joins, orange), the same two again take it away; Delete, then a node or a line
+- the wheel zooms, dragging empty space pans, Fit shows it all; Undo, Reset and Save (Ctrl+Z, Ctrl+S)
+- warnings show as you go: a node on another, lines crossing, a line over a node, trees overlapping, and a node left
+  without a way to a start, which turns grey and gets tier -1 in tree.json
+
+Labels come from the shape alone, so hand fixes never rename a node, but a new seed or a changed count does. Saving
+from the editor writes `made_with`, a fingerprint of the settings that decide the labels; change the seed, counts
+or shape afterwards and `skilltree gen` warns that the hand fixes may now point at other nodes.
 
 ### branch
 
@@ -171,7 +196,7 @@ labels (`a3`). `links = [["fire.b3", "ice.a2"]]`, before the first block, draws 
 tree use its `joins`. `skilltree edit` opens every tree at once: Connect across two trees writes `links`, and
 Move tree drags a whole tree. Add tree puts a new tree (a name and a shape, default settings) where you
 click; Import brings in the trees of another file, one tree or many, to the right of what is open; Remove tree takes a
-whole tree away with its links. A file of one tree that gets a second is saved as blocks, the first named after the
+whole tree away with its links; click a tree's name in the side panel to rename it. A file of one tree that gets a second is saved as blocks, the first named after the
 file. See `examples/trees.toml`.
 
 New nodes from the editor's Add are named `n1`, `n2`… and numbered outward along their lines, nearest the start

@@ -4,9 +4,11 @@ version = "0.0.1"
 description = "Lay out and fill skill trees from a shape and a table"
 requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE", "skilltree_gen/data/NOTICE", "skilltree_gen/data/LICENSE.d3-celestial"]
 
 [project.optional-dependencies]
 trace = ["pillow"]
+dev = ["pytest", "pillow"]
 
 [project.scripts]
 skilltree = "skilltree_gen.cli:main"

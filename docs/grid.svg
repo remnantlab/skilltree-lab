@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 320" width="224" height="320"><rect width="100%" height="100%" fill="#0c0c0e"/>
+<line x1="112.0" y1="40.0" x2="184.0" y2="88.0" stroke="#55555f" stroke-width="3"/>
+<line x1="112.0" y1="40.0" x2="112.0" y2="136.0" stroke="#55555f" stroke-width="3"/>
+<line x1="184.0" y1="88.0" x2="184.0" y2="136.0" stroke="#55555f" stroke-width="3"/>
+<line x1="112.0" y1="136.0" x2="112.0" y2="184.0" stroke="#55555f" stroke-width="3"/>
+<line x1="112.0" y1="184.0" x2="40.0" y2="232.0" stroke="#55555f" stroke-width="3"/>
+<line x1="112.0" y1="184.0" x2="112.0" y2="280.0" stroke="#55555f" stroke-width="3"/>
+<ellipse cx="40.0" cy="40.0" rx="9.0" ry="9.0" fill="#e8e8ec"><title>#0 tier 0</title></ellipse>
+<text x="51.0" y="31.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">a0</text>
+<ellipse cx="112.0" cy="40.0" rx="9.0" ry="9.0" fill="#e8e8ec"><title>#1 tier 0</title></ellipse>
+<text x="123.0" y="31.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b0</text>
+<ellipse cx="184.0" cy="88.0" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#2 tier 1</title></ellipse>
+<text x="195.0" y="79.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b1</text>
+<ellipse cx="112.0" cy="136.0" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#3 tier 1</title></ellipse>
+<text x="123.0" y="127.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b2</text>
+<ellipse cx="184.0" cy="136.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#4 tier 2</title></ellipse>
+<text x="195.0" y="127.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b3</text>
+<ellipse cx="112.0" cy="184.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#5 tier 2</title></ellipse>
+<text x="123.0" y="175.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b4</text>
+<ellipse cx="40.0" cy="232.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#6 tier 3</title></ellipse>
+<text x="51.0" y="223.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b5</text>
+<ellipse cx="112.0" cy="280.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#7 tier 3</title></ellipse>
+<text x="123.0" y="271.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b6</text>
+<ellipse cx="184.0" cy="280.0" rx="9.0" ry="9.0" fill="#e8e8ec"><title>#8 tier 0</title></ellipse>
+<text x="195.0" y="271.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">c0</text>
+</svg>

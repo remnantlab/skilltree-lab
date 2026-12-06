@@ -1,0 +1,744 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1383 1359" width="1383" height="1359"><rect width="100%" height="100%" fill="#0c0c0e"/>
+<line x1="691.5" y1="691.6" x2="644.4" y2="560.9" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="691.5" y2="552.7" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="738.5" y2="560.9" stroke="#55555f" stroke-width="3"/>
+<line x1="644.4" y1="560.9" x2="573.8" y2="364.9" stroke="#55555f" stroke-width="3"/>
+<line x1="644.4" y1="560.9" x2="620.0" y2="351.8" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="552.7" x2="667.5" y2="345.2" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="552.7" x2="715.5" y2="345.2" stroke="#55555f" stroke-width="3"/>
+<line x1="738.5" y1="560.9" x2="763.0" y2="351.8" stroke="#55555f" stroke-width="3"/>
+<line x1="738.5" y1="560.9" x2="809.1" y2="364.9" stroke="#55555f" stroke-width="3"/>
+<line x1="573.8" y1="364.9" x2="573.3" y2="314.4" stroke="#55555f" stroke-width="3"/>
+<line x1="620.0" y1="351.8" x2="619.9" y2="302.9" stroke="#55555f" stroke-width="3"/>
+<line x1="667.5" y1="345.2" x2="667.5" y2="297.1" stroke="#55555f" stroke-width="3"/>
+<line x1="715.5" y1="345.2" x2="715.5" y2="297.1" stroke="#55555f" stroke-width="3"/>
+<line x1="763.0" y1="351.8" x2="763.1" y2="302.9" stroke="#55555f" stroke-width="3"/>
+<line x1="809.1" y1="364.9" x2="809.6" y2="314.4" stroke="#55555f" stroke-width="3"/>
+<line x1="573.3" y1="314.4" x2="503.3" y2="168.8" stroke="#55555f" stroke-width="3"/>
+<line x1="573.3" y1="314.4" x2="549.1" y2="154.6" stroke="#55555f" stroke-width="3"/>
+<line x1="619.9" y1="302.9" x2="595.9" y2="144.3" stroke="#55555f" stroke-width="3"/>
+<line x1="667.5" y1="297.1" x2="643.5" y2="138.1" stroke="#55555f" stroke-width="3"/>
+<line x1="667.5" y1="297.1" x2="691.5" y2="136.0" stroke="#55555f" stroke-width="3"/>
+<line x1="715.5" y1="297.1" x2="739.4" y2="138.1" stroke="#55555f" stroke-width="3"/>
+<line x1="763.1" y1="302.9" x2="787.0" y2="144.3" stroke="#55555f" stroke-width="3"/>
+<line x1="763.1" y1="302.9" x2="833.9" y2="154.6" stroke="#55555f" stroke-width="3"/>
+<line x1="809.6" y1="314.4" x2="879.7" y2="168.8" stroke="#55555f" stroke-width="3"/>
+<line x1="503.3" y1="168.8" x2="502.7" y2="118.3" stroke="#55555f" stroke-width="3"/>
+<line x1="549.1" y1="154.6" x2="548.8" y2="105.1" stroke="#55555f" stroke-width="3"/>
+<line x1="595.9" y1="144.3" x2="595.9" y2="95.6" stroke="#55555f" stroke-width="3"/>
+<line x1="643.5" y1="138.1" x2="643.5" y2="89.9" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="136.0" x2="691.5" y2="88.0" stroke="#55555f" stroke-width="3"/>
+<line x1="739.4" y1="138.1" x2="739.4" y2="89.9" stroke="#55555f" stroke-width="3"/>
+<line x1="787.0" y1="144.3" x2="787.1" y2="95.6" stroke="#55555f" stroke-width="3"/>
+<line x1="833.9" y1="154.6" x2="834.1" y2="105.1" stroke="#55555f" stroke-width="3"/>
+<line x1="879.7" y1="168.8" x2="880.3" y2="118.3" stroke="#55555f" stroke-width="3"/>
+<line x1="502.7" y1="118.3" x2="502.2" y2="68.1" stroke="#55555f" stroke-width="3"/>
+<line x1="548.8" y1="105.1" x2="548.6" y2="55.8" stroke="#55555f" stroke-width="3"/>
+<line x1="595.9" y1="95.6" x2="595.8" y2="47.1" stroke="#55555f" stroke-width="3"/>
+<line x1="643.5" y1="89.9" x2="643.5" y2="41.8" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="88.0" x2="691.5" y2="40.0" stroke="#55555f" stroke-width="3"/>
+<line x1="739.4" y1="89.9" x2="739.4" y2="41.8" stroke="#55555f" stroke-width="3"/>
+<line x1="787.1" y1="95.6" x2="787.1" y2="47.1" stroke="#55555f" stroke-width="3"/>
+<line x1="834.1" y1="105.1" x2="834.3" y2="55.8" stroke="#55555f" stroke-width="3"/>
+<line x1="880.3" y1="118.3" x2="880.7" y2="68.1" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="801.2" y2="606.5" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="823.6" y2="648.7" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="830.3" y2="696.0" stroke="#55555f" stroke-width="3"/>
+<line x1="801.2" y1="606.5" x2="965.9" y2="478.8" stroke="#55555f" stroke-width="3"/>
+<line x1="801.2" y1="606.5" x2="992.6" y2="518.6" stroke="#55555f" stroke-width="3"/>
+<line x1="823.6" y1="648.7" x2="1013.5" y2="561.7" stroke="#55555f" stroke-width="3"/>
+<line x1="823.6" y1="648.7" x2="1028.3" y2="607.4" stroke="#55555f" stroke-width="3"/>
+<line x1="830.3" y1="696.0" x2="1036.7" y2="654.6" stroke="#55555f" stroke-width="3"/>
+<line x1="830.3" y1="696.0" x2="1038.5" y2="702.5" stroke="#55555f" stroke-width="3"/>
+<line x1="965.9" y1="478.8" x2="1013.7" y2="462.7" stroke="#55555f" stroke-width="3"/>
+<line x1="992.6" y1="518.6" x2="1039.0" y2="503.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1013.5" y1="561.7" x2="1059.3" y2="546.9" stroke="#55555f" stroke-width="3"/>
+<line x1="1028.3" y1="607.4" x2="1074.1" y2="592.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1036.7" y1="654.6" x2="1083.3" y2="639.6" stroke="#55555f" stroke-width="3"/>
+<line x1="1038.5" y1="702.5" x2="1086.7" y2="687.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1013.7" y1="462.7" x2="1130.5" y2="351.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1013.7" y1="462.7" x2="1158.2" y2="390.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1039.0" y1="503.4" x2="1182.5" y2="431.6" stroke="#55555f" stroke-width="3"/>
+<line x1="1059.3" y1="546.9" x2="1203.1" y2="475.0" stroke="#55555f" stroke-width="3"/>
+<line x1="1059.3" y1="546.9" x2="1219.9" y2="519.9" stroke="#55555f" stroke-width="3"/>
+<line x1="1074.1" y1="592.5" x2="1232.7" y2="566.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1083.3" y1="639.6" x2="1241.5" y2="613.3" stroke="#55555f" stroke-width="3"/>
+<line x1="1083.3" y1="639.6" x2="1246.2" y2="661.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1086.7" y1="687.4" x2="1246.8" y2="709.0" stroke="#55555f" stroke-width="3"/>
+<line x1="1130.5" y1="351.1" x2="1178.4" y2="334.9" stroke="#55555f" stroke-width="3"/>
+<line x1="1158.2" y1="390.2" x2="1205.2" y2="374.7" stroke="#55555f" stroke-width="3"/>
+<line x1="1182.5" y1="431.6" x2="1228.7" y2="416.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1203.1" y1="475.0" x2="1248.9" y2="460.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1219.9" y1="519.9" x2="1265.5" y2="505.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1232.7" y1="566.1" x2="1278.5" y2="551.3" stroke="#55555f" stroke-width="3"/>
+<line x1="1241.5" y1="613.3" x2="1287.8" y2="598.3" stroke="#55555f" stroke-width="3"/>
+<line x1="1246.2" y1="661.1" x2="1293.3" y2="646.0" stroke="#55555f" stroke-width="3"/>
+<line x1="1246.8" y1="709.0" x2="1295.1" y2="694.0" stroke="#55555f" stroke-width="3"/>
+<line x1="1178.4" y1="334.9" x2="1226.0" y2="318.9" stroke="#55555f" stroke-width="3"/>
+<line x1="1205.2" y1="374.7" x2="1252.0" y2="359.3" stroke="#55555f" stroke-width="3"/>
+<line x1="1228.7" y1="416.5" x2="1274.9" y2="401.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1248.9" y1="460.1" x2="1294.7" y2="445.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1265.5" y1="505.1" x2="1311.2" y2="490.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1278.5" y1="551.3" x2="1324.3" y2="536.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1287.8" y1="598.3" x2="1334.0" y2="583.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1293.3" y1="646.0" x2="1340.2" y2="631.0" stroke="#55555f" stroke-width="3"/>
+<line x1="1295.1" y1="694.0" x2="1342.9" y2="678.9" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="806.4" y2="769.7" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="773.1" y2="804.0" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="730.2" y2="825.0" stroke="#55555f" stroke-width="3"/>
+<line x1="806.4" y1="769.7" x2="978.7" y2="886.8" stroke="#55555f" stroke-width="3"/>
+<line x1="806.4" y1="769.7" x2="949.0" y2="924.5" stroke="#55555f" stroke-width="3"/>
+<line x1="773.1" y1="804.0" x2="914.5" y2="957.8" stroke="#55555f" stroke-width="3"/>
+<line x1="773.1" y1="804.0" x2="875.7" y2="985.9" stroke="#55555f" stroke-width="3"/>
+<line x1="730.2" y1="825.0" x2="833.4" y2="1008.5" stroke="#55555f" stroke-width="3"/>
+<line x1="730.2" y1="825.0" x2="788.4" y2="1025.1" stroke="#55555f" stroke-width="3"/>
+<line x1="978.7" y1="886.8" x2="1008.8" y2="927.3" stroke="#55555f" stroke-width="3"/>
+<line x1="949.0" y1="924.5" x2="977.9" y2="964.0" stroke="#55555f" stroke-width="3"/>
+<line x1="914.5" y1="957.8" x2="942.8" y2="996.7" stroke="#55555f" stroke-width="3"/>
+<line x1="875.7" y1="985.9" x2="904.0" y2="1024.9" stroke="#55555f" stroke-width="3"/>
+<line x1="833.4" y1="1008.5" x2="862.0" y2="1048.2" stroke="#55555f" stroke-width="3"/>
+<line x1="788.4" y1="1025.1" x2="817.6" y2="1066.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1008.8" y1="927.3" x2="1151.0" y2="1003.9" stroke="#55555f" stroke-width="3"/>
+<line x1="1008.8" y1="927.3" x2="1122.3" y2="1042.4" stroke="#55555f" stroke-width="3"/>
+<line x1="977.9" y1="964.0" x2="1090.5" y2="1078.2" stroke="#55555f" stroke-width="3"/>
+<line x1="942.8" y1="996.7" x2="1055.6" y2="1111.2" stroke="#55555f" stroke-width="3"/>
+<line x1="942.8" y1="996.7" x2="1018.0" y2="1141.1" stroke="#55555f" stroke-width="3"/>
+<line x1="904.0" y1="1024.9" x2="978.0" y2="1167.6" stroke="#55555f" stroke-width="3"/>
+<line x1="862.0" y1="1048.2" x2="935.9" y2="1190.5" stroke="#55555f" stroke-width="3"/>
+<line x1="862.0" y1="1048.2" x2="891.9" y2="1209.8" stroke="#55555f" stroke-width="3"/>
+<line x1="817.6" y1="1066.2" x2="846.5" y2="1225.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1151.0" y1="1003.9" x2="1181.2" y2="1044.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1122.3" y1="1042.4" x2="1151.6" y2="1082.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1090.5" y1="1078.2" x2="1119.1" y2="1117.6" stroke="#55555f" stroke-width="3"/>
+<line x1="1055.6" y1="1111.2" x2="1083.9" y2="1150.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1018.0" y1="1141.1" x2="1046.3" y2="1179.9" stroke="#55555f" stroke-width="3"/>
+<line x1="978.0" y1="1167.6" x2="1006.3" y2="1206.6" stroke="#55555f" stroke-width="3"/>
+<line x1="935.9" y1="1190.5" x2="964.4" y2="1229.9" stroke="#55555f" stroke-width="3"/>
+<line x1="891.9" y1="1209.8" x2="920.8" y2="1249.9" stroke="#55555f" stroke-width="3"/>
+<line x1="846.5" y1="1225.1" x2="875.7" y2="1266.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1181.2" y1="1044.5" x2="1211.1" y2="1084.8" stroke="#55555f" stroke-width="3"/>
+<line x1="1151.6" y1="1082.2" x2="1180.7" y2="1122.0" stroke="#55555f" stroke-width="3"/>
+<line x1="1119.1" y1="1117.6" x2="1147.7" y2="1156.8" stroke="#55555f" stroke-width="3"/>
+<line x1="1083.9" y1="1150.2" x2="1112.2" y2="1189.1" stroke="#55555f" stroke-width="3"/>
+<line x1="1046.3" y1="1179.9" x2="1074.5" y2="1218.7" stroke="#55555f" stroke-width="3"/>
+<line x1="1006.3" y1="1206.6" x2="1034.6" y2="1245.5" stroke="#55555f" stroke-width="3"/>
+<line x1="964.4" y1="1229.9" x2="992.9" y2="1269.3" stroke="#55555f" stroke-width="3"/>
+<line x1="920.8" y1="1249.9" x2="949.6" y2="1289.9" stroke="#55555f" stroke-width="3"/>
+<line x1="875.7" y1="1266.4" x2="904.9" y2="1307.3" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="652.7" y2="825.0" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="609.8" y2="804.0" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="576.6" y2="769.7" stroke="#55555f" stroke-width="3"/>
+<line x1="652.7" y1="825.0" x2="594.6" y2="1025.1" stroke="#55555f" stroke-width="3"/>
+<line x1="652.7" y1="825.0" x2="549.6" y2="1008.5" stroke="#55555f" stroke-width="3"/>
+<line x1="609.8" y1="804.0" x2="507.3" y2="985.9" stroke="#55555f" stroke-width="3"/>
+<line x1="609.8" y1="804.0" x2="468.5" y2="957.8" stroke="#55555f" stroke-width="3"/>
+<line x1="576.6" y1="769.7" x2="433.9" y2="924.5" stroke="#55555f" stroke-width="3"/>
+<line x1="576.6" y1="769.7" x2="404.3" y2="886.8" stroke="#55555f" stroke-width="3"/>
+<line x1="594.6" y1="1025.1" x2="565.4" y2="1066.2" stroke="#55555f" stroke-width="3"/>
+<line x1="549.6" y1="1008.5" x2="520.9" y2="1048.2" stroke="#55555f" stroke-width="3"/>
+<line x1="507.3" y1="985.9" x2="479.0" y2="1024.9" stroke="#55555f" stroke-width="3"/>
+<line x1="468.5" y1="957.8" x2="440.2" y2="996.7" stroke="#55555f" stroke-width="3"/>
+<line x1="433.9" y1="924.5" x2="405.1" y2="964.0" stroke="#55555f" stroke-width="3"/>
+<line x1="404.3" y1="886.8" x2="374.2" y2="927.3" stroke="#55555f" stroke-width="3"/>
+<line x1="565.4" y1="1066.2" x2="536.5" y2="1225.1" stroke="#55555f" stroke-width="3"/>
+<line x1="565.4" y1="1066.2" x2="491.0" y2="1209.8" stroke="#55555f" stroke-width="3"/>
+<line x1="520.9" y1="1048.2" x2="447.0" y2="1190.5" stroke="#55555f" stroke-width="3"/>
+<line x1="479.0" y1="1024.9" x2="404.9" y2="1167.6" stroke="#55555f" stroke-width="3"/>
+<line x1="479.0" y1="1024.9" x2="364.9" y2="1141.1" stroke="#55555f" stroke-width="3"/>
+<line x1="440.2" y1="996.7" x2="327.3" y2="1111.2" stroke="#55555f" stroke-width="3"/>
+<line x1="405.1" y1="964.0" x2="292.5" y2="1078.2" stroke="#55555f" stroke-width="3"/>
+<line x1="405.1" y1="964.0" x2="260.6" y2="1042.4" stroke="#55555f" stroke-width="3"/>
+<line x1="374.2" y1="927.3" x2="231.9" y2="1003.9" stroke="#55555f" stroke-width="3"/>
+<line x1="536.5" y1="1225.1" x2="507.2" y2="1266.4" stroke="#55555f" stroke-width="3"/>
+<line x1="491.0" y1="1209.8" x2="462.1" y2="1249.9" stroke="#55555f" stroke-width="3"/>
+<line x1="447.0" y1="1190.5" x2="418.5" y2="1229.9" stroke="#55555f" stroke-width="3"/>
+<line x1="404.9" y1="1167.6" x2="376.6" y2="1206.6" stroke="#55555f" stroke-width="3"/>
+<line x1="364.9" y1="1141.1" x2="336.7" y2="1179.9" stroke="#55555f" stroke-width="3"/>
+<line x1="327.3" y1="1111.2" x2="299.0" y2="1150.2" stroke="#55555f" stroke-width="3"/>
+<line x1="292.5" y1="1078.2" x2="263.8" y2="1117.6" stroke="#55555f" stroke-width="3"/>
+<line x1="260.6" y1="1042.4" x2="231.3" y2="1082.2" stroke="#55555f" stroke-width="3"/>
+<line x1="231.9" y1="1003.9" x2="201.8" y2="1044.5" stroke="#55555f" stroke-width="3"/>
+<line x1="507.2" y1="1266.4" x2="478.1" y2="1307.3" stroke="#55555f" stroke-width="3"/>
+<line x1="462.1" y1="1249.9" x2="433.3" y2="1289.9" stroke="#55555f" stroke-width="3"/>
+<line x1="418.5" y1="1229.9" x2="390.0" y2="1269.3" stroke="#55555f" stroke-width="3"/>
+<line x1="376.6" y1="1206.6" x2="348.3" y2="1245.5" stroke="#55555f" stroke-width="3"/>
+<line x1="336.7" y1="1179.9" x2="308.5" y2="1218.7" stroke="#55555f" stroke-width="3"/>
+<line x1="299.0" y1="1150.2" x2="270.7" y2="1189.1" stroke="#55555f" stroke-width="3"/>
+<line x1="263.8" y1="1117.6" x2="235.2" y2="1156.8" stroke="#55555f" stroke-width="3"/>
+<line x1="231.3" y1="1082.2" x2="202.2" y2="1122.0" stroke="#55555f" stroke-width="3"/>
+<line x1="201.8" y1="1044.5" x2="171.9" y2="1084.8" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="552.6" y2="696.0" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="559.4" y2="648.7" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="691.6" x2="581.7" y2="606.5" stroke="#55555f" stroke-width="3"/>
+<line x1="552.6" y1="696.0" x2="344.4" y2="702.5" stroke="#55555f" stroke-width="3"/>
+<line x1="552.6" y1="696.0" x2="346.2" y2="654.6" stroke="#55555f" stroke-width="3"/>
+<line x1="559.4" y1="648.7" x2="354.6" y2="607.4" stroke="#55555f" stroke-width="3"/>
+<line x1="559.4" y1="648.7" x2="369.4" y2="561.7" stroke="#55555f" stroke-width="3"/>
+<line x1="581.7" y1="606.5" x2="390.4" y2="518.6" stroke="#55555f" stroke-width="3"/>
+<line x1="581.7" y1="606.5" x2="417.1" y2="478.8" stroke="#55555f" stroke-width="3"/>
+<line x1="344.4" y1="702.5" x2="296.2" y2="687.4" stroke="#55555f" stroke-width="3"/>
+<line x1="346.2" y1="654.6" x2="299.7" y2="639.6" stroke="#55555f" stroke-width="3"/>
+<line x1="354.6" y1="607.4" x2="308.9" y2="592.5" stroke="#55555f" stroke-width="3"/>
+<line x1="369.4" y1="561.7" x2="323.7" y2="546.9" stroke="#55555f" stroke-width="3"/>
+<line x1="390.4" y1="518.6" x2="343.9" y2="503.4" stroke="#55555f" stroke-width="3"/>
+<line x1="417.1" y1="478.8" x2="369.3" y2="462.7" stroke="#55555f" stroke-width="3"/>
+<line x1="296.2" y1="687.4" x2="136.2" y2="709.0" stroke="#55555f" stroke-width="3"/>
+<line x1="296.2" y1="687.4" x2="136.7" y2="661.1" stroke="#55555f" stroke-width="3"/>
+<line x1="299.7" y1="639.6" x2="141.4" y2="613.3" stroke="#55555f" stroke-width="3"/>
+<line x1="308.9" y1="592.5" x2="150.2" y2="566.1" stroke="#55555f" stroke-width="3"/>
+<line x1="308.9" y1="592.5" x2="163.1" y2="519.9" stroke="#55555f" stroke-width="3"/>
+<line x1="323.7" y1="546.9" x2="179.9" y2="475.0" stroke="#55555f" stroke-width="3"/>
+<line x1="343.9" y1="503.4" x2="200.5" y2="431.6" stroke="#55555f" stroke-width="3"/>
+<line x1="343.9" y1="503.4" x2="224.7" y2="390.2" stroke="#55555f" stroke-width="3"/>
+<line x1="369.3" y1="462.7" x2="252.5" y2="351.1" stroke="#55555f" stroke-width="3"/>
+<line x1="136.2" y1="709.0" x2="87.9" y2="694.0" stroke="#55555f" stroke-width="3"/>
+<line x1="136.7" y1="661.1" x2="89.6" y2="646.0" stroke="#55555f" stroke-width="3"/>
+<line x1="141.4" y1="613.3" x2="95.1" y2="598.3" stroke="#55555f" stroke-width="3"/>
+<line x1="150.2" y1="566.1" x2="104.4" y2="551.3" stroke="#55555f" stroke-width="3"/>
+<line x1="163.1" y1="519.9" x2="117.4" y2="505.1" stroke="#55555f" stroke-width="3"/>
+<line x1="179.9" y1="475.0" x2="134.0" y2="460.1" stroke="#55555f" stroke-width="3"/>
+<line x1="200.5" y1="431.6" x2="154.2" y2="416.5" stroke="#55555f" stroke-width="3"/>
+<line x1="224.7" y1="390.2" x2="177.8" y2="374.7" stroke="#55555f" stroke-width="3"/>
+<line x1="252.5" y1="351.1" x2="204.6" y2="334.9" stroke="#55555f" stroke-width="3"/>
+<line x1="87.9" y1="694.0" x2="40.0" y2="678.9" stroke="#55555f" stroke-width="3"/>
+<line x1="89.6" y1="646.0" x2="42.7" y2="631.0" stroke="#55555f" stroke-width="3"/>
+<line x1="95.1" y1="598.3" x2="48.9" y2="583.4" stroke="#55555f" stroke-width="3"/>
+<line x1="104.4" y1="551.3" x2="58.6" y2="536.4" stroke="#55555f" stroke-width="3"/>
+<line x1="117.4" y1="505.1" x2="71.8" y2="490.2" stroke="#55555f" stroke-width="3"/>
+<line x1="134.0" y1="460.1" x2="88.3" y2="445.2" stroke="#55555f" stroke-width="3"/>
+<line x1="154.2" y1="416.5" x2="108.0" y2="401.5" stroke="#55555f" stroke-width="3"/>
+<line x1="177.8" y1="374.7" x2="131.0" y2="359.3" stroke="#55555f" stroke-width="3"/>
+<line x1="204.6" y1="334.9" x2="157.0" y2="318.9" stroke="#55555f" stroke-width="3"/>
+<line x1="809.1" y1="364.9" x2="909.7" y2="391.3" stroke="#55555f" stroke-width="3"/>
+<line x1="909.7" y1="391.3" x2="970.9" y2="307.0" stroke="#55555f" stroke-width="3"/>
+<line x1="970.9" y1="307.0" x2="1012.4" y2="209.0" stroke="#55555f" stroke-width="3"/>
+<line x1="970.9" y1="307.0" x2="1051.3" y2="237.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1012.4" y1="209.0" x2="1020.5" y2="157.2" stroke="#55555f" stroke-width="3"/>
+<line x1="1012.4" y1="209.0" x2="1060.4" y2="183.9" stroke="#55555f" stroke-width="3"/>
+<line x1="1051.3" y1="237.2" x2="1098.1" y2="213.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1038.5" y1="702.5" x2="1044.5" y2="806.3" stroke="#55555f" stroke-width="3"/>
+<line x1="1044.5" y1="806.3" x2="1143.6" y2="838.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1143.6" y1="838.5" x2="1249.6" y2="847.7" stroke="#55555f" stroke-width="3"/>
+<line x1="1143.6" y1="838.5" x2="1234.8" y2="893.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1249.6" y1="847.7" x2="1301.4" y2="839.4" stroke="#55555f" stroke-width="3"/>
+<line x1="1249.6" y1="847.7" x2="1288.4" y2="885.5" stroke="#55555f" stroke-width="3"/>
+<line x1="1234.8" y1="893.4" x2="1271.8" y2="930.6" stroke="#55555f" stroke-width="3"/>
+<line x1="788.4" y1="1025.1" x2="691.5" y2="1062.8" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="1062.8" x2="691.5" y2="1167.0" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="1167.0" x2="715.5" y2="1270.7" stroke="#55555f" stroke-width="3"/>
+<line x1="691.5" y1="1167.0" x2="667.5" y2="1270.7" stroke="#55555f" stroke-width="3"/>
+<line x1="715.5" y1="1270.7" x2="739.4" y2="1317.4" stroke="#55555f" stroke-width="3"/>
+<line x1="715.5" y1="1270.7" x2="691.5" y2="1319.2" stroke="#55555f" stroke-width="3"/>
+<line x1="667.5" y1="1270.7" x2="643.5" y2="1317.4" stroke="#55555f" stroke-width="3"/>
+<line x1="404.3" y1="886.8" x2="338.4" y2="806.3" stroke="#55555f" stroke-width="3"/>
+<line x1="338.4" y1="806.3" x2="239.3" y2="838.5" stroke="#55555f" stroke-width="3"/>
+<line x1="239.3" y1="838.5" x2="148.1" y2="893.4" stroke="#55555f" stroke-width="3"/>
+<line x1="239.3" y1="838.5" x2="133.3" y2="847.7" stroke="#55555f" stroke-width="3"/>
+<line x1="148.1" y1="893.4" x2="111.2" y2="930.6" stroke="#55555f" stroke-width="3"/>
+<line x1="148.1" y1="893.4" x2="94.6" y2="885.5" stroke="#55555f" stroke-width="3"/>
+<line x1="133.3" y1="847.7" x2="81.5" y2="839.4" stroke="#55555f" stroke-width="3"/>
+<line x1="417.1" y1="478.8" x2="473.3" y2="391.3" stroke="#55555f" stroke-width="3"/>
+<line x1="473.3" y1="391.3" x2="412.0" y2="307.0" stroke="#55555f" stroke-width="3"/>
+<line x1="412.0" y1="307.0" x2="331.7" y2="237.2" stroke="#55555f" stroke-width="3"/>
+<line x1="412.0" y1="307.0" x2="370.5" y2="209.0" stroke="#55555f" stroke-width="3"/>
+<line x1="331.7" y1="237.2" x2="284.9" y2="213.5" stroke="#55555f" stroke-width="3"/>
+<line x1="331.7" y1="237.2" x2="322.6" y2="183.9" stroke="#55555f" stroke-width="3"/>
+<line x1="370.5" y1="209.0" x2="362.5" y2="157.2" stroke="#55555f" stroke-width="3"/>
+<line x1="965.9" y1="478.8" x2="909.7" y2="391.3" stroke="#55555f" stroke-width="3"/>
+<line x1="978.7" y1="886.8" x2="1044.5" y2="806.3" stroke="#55555f" stroke-width="3"/>
+<line x1="594.6" y1="1025.1" x2="691.5" y2="1062.8" stroke="#55555f" stroke-width="3"/>
+<line x1="344.4" y1="702.5" x2="338.4" y2="806.3" stroke="#55555f" stroke-width="3"/>
+<line x1="573.8" y1="364.9" x2="473.3" y2="391.3" stroke="#55555f" stroke-width="3"/>
+<ellipse cx="691.5" cy="691.6" rx="9.0" ry="9.0" fill="#e8e8ec"><title>#0 tier 0</title></ellipse>
+<text x="702.5" y="682.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">0</text>
+<ellipse cx="644.4" cy="560.9" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#1 tier 1</title></ellipse>
+<text x="655.4" y="551.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">a1</text>
+<ellipse cx="691.5" cy="552.7" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#2 tier 1</title></ellipse>
+<text x="702.5" y="543.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">b1</text>
+<ellipse cx="738.5" cy="560.9" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#3 tier 1</title></ellipse>
+<text x="749.5" y="551.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">c1</text>
+<ellipse cx="573.8" cy="364.9" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#4 tier 2</title></ellipse>
+<text x="584.8" y="355.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">a2</text>
+<ellipse cx="620.0" cy="351.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#5 tier 2</title></ellipse>
+<text x="631.0" y="342.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">a3</text>
+<ellipse cx="667.5" cy="345.2" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#6 tier 2</title></ellipse>
+<text x="678.5" y="336.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">b2</text>
+<ellipse cx="715.5" cy="345.2" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#7 tier 2</title></ellipse>
+<text x="726.5" y="336.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">b3</text>
+<ellipse cx="763.0" cy="351.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#8 tier 2</title></ellipse>
+<text x="774.0" y="342.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">c2</text>
+<ellipse cx="809.1" cy="364.9" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#9 tier 2</title></ellipse>
+<text x="820.1" y="355.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">c3</text>
+<ellipse cx="573.3" cy="314.4" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#10 tier 3</title></ellipse>
+<text x="584.3" y="305.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">a4</text>
+<ellipse cx="619.9" cy="302.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#11 tier 3</title></ellipse>
+<text x="630.9" y="293.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">a5</text>
+<ellipse cx="667.5" cy="297.1" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#12 tier 3</title></ellipse>
+<text x="678.5" y="288.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">b4</text>
+<ellipse cx="715.5" cy="297.1" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#13 tier 3</title></ellipse>
+<text x="726.5" y="288.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">b5</text>
+<ellipse cx="763.1" cy="302.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#14 tier 3</title></ellipse>
+<text x="774.1" y="293.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">c4</text>
+<ellipse cx="809.6" cy="314.4" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#15 tier 3</title></ellipse>
+<text x="820.6" y="305.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">c5</text>
+<ellipse cx="503.3" cy="168.8" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#16 tier 4</title></ellipse>
+<text x="514.3" y="159.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">a6</text>
+<ellipse cx="549.1" cy="154.6" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#17 tier 4</title></ellipse>
+<text x="560.1" y="145.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">a7</text>
+<ellipse cx="595.9" cy="144.3" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#18 tier 4</title></ellipse>
+<text x="606.9" y="135.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">a8</text>
+<ellipse cx="643.5" cy="138.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#19 tier 4</title></ellipse>
+<text x="654.5" y="129.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">b6</text>
+<ellipse cx="691.5" cy="136.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#20 tier 4</title></ellipse>
+<text x="702.5" y="127.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b7</text>
+<ellipse cx="739.4" cy="138.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#21 tier 4</title></ellipse>
+<text x="750.4" y="129.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">b8</text>
+<ellipse cx="787.0" cy="144.3" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#22 tier 4</title></ellipse>
+<text x="798.0" y="135.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">c7</text>
+<ellipse cx="833.9" cy="154.6" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#23 tier 4</title></ellipse>
+<text x="844.9" y="145.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">c8</text>
+<ellipse cx="879.7" cy="168.8" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#24 tier 4</title></ellipse>
+<text x="890.7" y="159.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">c9</text>
+<ellipse cx="502.7" cy="118.3" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#25 tier 5</title></ellipse>
+<text x="513.7" y="109.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">a9</text>
+<ellipse cx="548.8" cy="105.1" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#26 tier 5</title></ellipse>
+<text x="559.8" y="96.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">a10</text>
+<ellipse cx="595.9" cy="95.6" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#27 tier 5</title></ellipse>
+<text x="606.9" y="86.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">a11</text>
+<ellipse cx="643.5" cy="89.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#28 tier 5</title></ellipse>
+<text x="654.5" y="80.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">b9</text>
+<ellipse cx="691.5" cy="88.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#29 tier 5</title></ellipse>
+<text x="702.5" y="79.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b10</text>
+<ellipse cx="739.4" cy="89.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#30 tier 5</title></ellipse>
+<text x="750.4" y="80.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">b11</text>
+<ellipse cx="787.1" cy="95.6" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#31 tier 5</title></ellipse>
+<text x="798.1" y="86.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">c11</text>
+<ellipse cx="834.1" cy="105.1" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#32 tier 5</title></ellipse>
+<text x="845.1" y="96.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">c12</text>
+<ellipse cx="880.3" cy="118.3" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#33 tier 5</title></ellipse>
+<text x="891.3" y="109.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">c13</text>
+<ellipse cx="502.2" cy="68.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#34 tier 6</title></ellipse>
+<text x="513.2" y="59.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">a12</text>
+<ellipse cx="548.6" cy="55.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#35 tier 6</title></ellipse>
+<text x="559.6" y="46.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">a13</text>
+<ellipse cx="595.8" cy="47.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#36 tier 6</title></ellipse>
+<text x="606.8" y="38.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">a14</text>
+<ellipse cx="643.5" cy="41.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#37 tier 6</title></ellipse>
+<text x="654.5" y="32.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">b12</text>
+<ellipse cx="691.5" cy="40.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#38 tier 6</title></ellipse>
+<text x="702.5" y="31.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">b13</text>
+<ellipse cx="739.4" cy="41.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#39 tier 6</title></ellipse>
+<text x="750.4" y="32.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">b14</text>
+<ellipse cx="787.1" cy="47.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#40 tier 6</title></ellipse>
+<text x="798.1" y="38.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">c16</text>
+<ellipse cx="834.3" cy="55.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#41 tier 6</title></ellipse>
+<text x="845.3" y="46.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">c17</text>
+<ellipse cx="880.7" cy="68.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#42 tier 6</title></ellipse>
+<text x="891.7" y="59.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">c18</text>
+<ellipse cx="801.2" cy="606.5" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#43 tier 1</title></ellipse>
+<text x="812.2" y="597.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">d1</text>
+<ellipse cx="823.6" cy="648.7" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#44 tier 1</title></ellipse>
+<text x="834.6" y="639.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">e1</text>
+<ellipse cx="830.3" cy="696.0" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#45 tier 1</title></ellipse>
+<text x="841.3" y="687.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">f1</text>
+<ellipse cx="965.9" cy="478.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#46 tier 2</title></ellipse>
+<text x="976.9" y="469.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">d2</text>
+<ellipse cx="992.6" cy="518.6" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#47 tier 2</title></ellipse>
+<text x="1003.6" y="509.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">d3</text>
+<ellipse cx="1013.5" cy="561.7" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#48 tier 2</title></ellipse>
+<text x="1024.5" y="552.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">e2</text>
+<ellipse cx="1028.3" cy="607.4" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#49 tier 2</title></ellipse>
+<text x="1039.3" y="598.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">e3</text>
+<ellipse cx="1036.7" cy="654.6" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#50 tier 2</title></ellipse>
+<text x="1047.7" y="645.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">f2</text>
+<ellipse cx="1038.5" cy="702.5" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#51 tier 2</title></ellipse>
+<text x="1049.5" y="693.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">f3</text>
+<ellipse cx="1013.7" cy="462.7" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#52 tier 3</title></ellipse>
+<text x="1024.7" y="453.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">d4</text>
+<ellipse cx="1039.0" cy="503.4" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#53 tier 3</title></ellipse>
+<text x="1050.0" y="494.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">d5</text>
+<ellipse cx="1059.3" cy="546.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#54 tier 3</title></ellipse>
+<text x="1070.3" y="537.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">e4</text>
+<ellipse cx="1074.1" cy="592.5" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#55 tier 3</title></ellipse>
+<text x="1085.1" y="583.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">e5</text>
+<ellipse cx="1083.3" cy="639.6" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#56 tier 3</title></ellipse>
+<text x="1094.3" y="630.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">f4</text>
+<ellipse cx="1086.7" cy="687.4" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#57 tier 3</title></ellipse>
+<text x="1097.7" y="678.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">f5</text>
+<ellipse cx="1130.5" cy="351.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#58 tier 4</title></ellipse>
+<text x="1141.5" y="342.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">d6</text>
+<ellipse cx="1158.2" cy="390.2" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#59 tier 4</title></ellipse>
+<text x="1169.2" y="381.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">d7</text>
+<ellipse cx="1182.5" cy="431.6" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#60 tier 4</title></ellipse>
+<text x="1193.5" y="422.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">d8</text>
+<ellipse cx="1203.1" cy="475.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#61 tier 4</title></ellipse>
+<text x="1214.1" y="466.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">e6</text>
+<ellipse cx="1219.9" cy="519.9" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#62 tier 4</title></ellipse>
+<text x="1230.9" y="510.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">e7</text>
+<ellipse cx="1232.7" cy="566.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#63 tier 4</title></ellipse>
+<text x="1243.7" y="557.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">e8</text>
+<ellipse cx="1241.5" cy="613.3" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#64 tier 4</title></ellipse>
+<text x="1252.5" y="604.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">f7</text>
+<ellipse cx="1246.2" cy="661.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#65 tier 4</title></ellipse>
+<text x="1257.2" y="652.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">f8</text>
+<ellipse cx="1246.8" cy="709.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#66 tier 4</title></ellipse>
+<text x="1257.8" y="700.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">f9</text>
+<ellipse cx="1178.4" cy="334.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#67 tier 5</title></ellipse>
+<text x="1189.4" y="325.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">d9</text>
+<ellipse cx="1205.2" cy="374.7" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#68 tier 5</title></ellipse>
+<text x="1216.2" y="365.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">d10</text>
+<ellipse cx="1228.7" cy="416.5" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#69 tier 5</title></ellipse>
+<text x="1239.7" y="407.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">d11</text>
+<ellipse cx="1248.9" cy="460.1" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#70 tier 5</title></ellipse>
+<text x="1259.9" y="451.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">e9</text>
+<ellipse cx="1265.5" cy="505.1" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#71 tier 5</title></ellipse>
+<text x="1276.5" y="496.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">e10</text>
+<ellipse cx="1278.5" cy="551.3" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#72 tier 5</title></ellipse>
+<text x="1289.5" y="542.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">e11</text>
+<ellipse cx="1287.8" cy="598.3" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#73 tier 5</title></ellipse>
+<text x="1298.8" y="589.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">f11</text>
+<ellipse cx="1293.3" cy="646.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#74 tier 5</title></ellipse>
+<text x="1304.3" y="637.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">f12</text>
+<ellipse cx="1295.1" cy="694.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#75 tier 5</title></ellipse>
+<text x="1306.1" y="685.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">f13</text>
+<ellipse cx="1226.0" cy="318.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#76 tier 6</title></ellipse>
+<text x="1237.0" y="309.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">d12</text>
+<ellipse cx="1252.0" cy="359.3" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#77 tier 6</title></ellipse>
+<text x="1263.0" y="350.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">d13</text>
+<ellipse cx="1274.9" cy="401.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#78 tier 6</title></ellipse>
+<text x="1285.9" y="392.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">d14</text>
+<ellipse cx="1294.7" cy="445.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#79 tier 6</title></ellipse>
+<text x="1305.7" y="436.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">e12</text>
+<ellipse cx="1311.2" cy="490.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#80 tier 6</title></ellipse>
+<text x="1322.2" y="481.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">e13</text>
+<ellipse cx="1324.3" cy="536.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#81 tier 6</title></ellipse>
+<text x="1335.3" y="527.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">e14</text>
+<ellipse cx="1334.0" cy="583.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#82 tier 6</title></ellipse>
+<text x="1345.0" y="574.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">f16</text>
+<ellipse cx="1340.2" cy="631.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#83 tier 6</title></ellipse>
+<text x="1351.2" y="622.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">f17</text>
+<ellipse cx="1342.9" cy="678.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#84 tier 6</title></ellipse>
+<text x="1353.9" y="669.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">f18</text>
+<ellipse cx="806.4" cy="769.7" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#85 tier 1</title></ellipse>
+<text x="817.4" y="760.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">g1</text>
+<ellipse cx="773.1" cy="804.0" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#86 tier 1</title></ellipse>
+<text x="784.1" y="795.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">h1</text>
+<ellipse cx="730.2" cy="825.0" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#87 tier 1</title></ellipse>
+<text x="741.2" y="816.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">i1</text>
+<ellipse cx="978.7" cy="886.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#88 tier 2</title></ellipse>
+<text x="989.7" y="877.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">g2</text>
+<ellipse cx="949.0" cy="924.5" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#89 tier 2</title></ellipse>
+<text x="960.0" y="915.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">g3</text>
+<ellipse cx="914.5" cy="957.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#90 tier 2</title></ellipse>
+<text x="925.5" y="948.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">h2</text>
+<ellipse cx="875.7" cy="985.9" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#91 tier 2</title></ellipse>
+<text x="886.7" y="976.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">h3</text>
+<ellipse cx="833.4" cy="1008.5" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#92 tier 2</title></ellipse>
+<text x="844.4" y="999.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">i2</text>
+<ellipse cx="788.4" cy="1025.1" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#93 tier 2</title></ellipse>
+<text x="799.4" y="1016.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">i3</text>
+<ellipse cx="1008.8" cy="927.3" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#94 tier 3</title></ellipse>
+<text x="1019.8" y="918.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">g4</text>
+<ellipse cx="977.9" cy="964.0" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#95 tier 3</title></ellipse>
+<text x="988.9" y="955.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">g5</text>
+<ellipse cx="942.8" cy="996.7" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#96 tier 3</title></ellipse>
+<text x="953.8" y="987.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">h4</text>
+<ellipse cx="904.0" cy="1024.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#97 tier 3</title></ellipse>
+<text x="915.0" y="1015.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">h5</text>
+<ellipse cx="862.0" cy="1048.2" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#98 tier 3</title></ellipse>
+<text x="873.0" y="1039.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">i4</text>
+<ellipse cx="817.6" cy="1066.2" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#99 tier 3</title></ellipse>
+<text x="828.6" y="1057.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">i5</text>
+<ellipse cx="1151.0" cy="1003.9" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#100 tier 4</title></ellipse>
+<text x="1162.0" y="994.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">g6</text>
+<ellipse cx="1122.3" cy="1042.4" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#101 tier 4</title></ellipse>
+<text x="1133.3" y="1033.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">g7</text>
+<ellipse cx="1090.5" cy="1078.2" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#102 tier 4</title></ellipse>
+<text x="1101.5" y="1069.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">g8</text>
+<ellipse cx="1055.6" cy="1111.2" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#103 tier 4</title></ellipse>
+<text x="1066.6" y="1102.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">h6</text>
+<ellipse cx="1018.0" cy="1141.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#104 tier 4</title></ellipse>
+<text x="1029.0" y="1132.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">h7</text>
+<ellipse cx="978.0" cy="1167.6" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#105 tier 4</title></ellipse>
+<text x="989.0" y="1158.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">h8</text>
+<ellipse cx="935.9" cy="1190.5" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#106 tier 4</title></ellipse>
+<text x="946.9" y="1181.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">i7</text>
+<ellipse cx="891.9" cy="1209.8" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#107 tier 4</title></ellipse>
+<text x="902.9" y="1200.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">i8</text>
+<ellipse cx="846.5" cy="1225.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#108 tier 4</title></ellipse>
+<text x="857.5" y="1216.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">i9</text>
+<ellipse cx="1181.2" cy="1044.5" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#109 tier 5</title></ellipse>
+<text x="1192.2" y="1035.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">g9</text>
+<ellipse cx="1151.6" cy="1082.2" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#110 tier 5</title></ellipse>
+<text x="1162.6" y="1073.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">g10</text>
+<ellipse cx="1119.1" cy="1117.6" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#111 tier 5</title></ellipse>
+<text x="1130.1" y="1108.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">g11</text>
+<ellipse cx="1083.9" cy="1150.2" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#112 tier 5</title></ellipse>
+<text x="1094.9" y="1141.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">h9</text>
+<ellipse cx="1046.3" cy="1179.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#113 tier 5</title></ellipse>
+<text x="1057.3" y="1170.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">h10</text>
+<ellipse cx="1006.3" cy="1206.6" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#114 tier 5</title></ellipse>
+<text x="1017.3" y="1197.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">h11</text>
+<ellipse cx="964.4" cy="1229.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#115 tier 5</title></ellipse>
+<text x="975.4" y="1220.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">i11</text>
+<ellipse cx="920.8" cy="1249.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#116 tier 5</title></ellipse>
+<text x="931.8" y="1240.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">i12</text>
+<ellipse cx="875.7" cy="1266.4" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#117 tier 5</title></ellipse>
+<text x="886.7" y="1257.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">i13</text>
+<ellipse cx="1211.1" cy="1084.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#118 tier 6</title></ellipse>
+<text x="1222.1" y="1075.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">g12</text>
+<ellipse cx="1180.7" cy="1122.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#119 tier 6</title></ellipse>
+<text x="1191.7" y="1113.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">g13</text>
+<ellipse cx="1147.7" cy="1156.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#120 tier 6</title></ellipse>
+<text x="1158.7" y="1147.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">g14</text>
+<ellipse cx="1112.2" cy="1189.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#121 tier 6</title></ellipse>
+<text x="1123.2" y="1180.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">h12</text>
+<ellipse cx="1074.5" cy="1218.7" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#122 tier 6</title></ellipse>
+<text x="1085.5" y="1209.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">h13</text>
+<ellipse cx="1034.6" cy="1245.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#123 tier 6</title></ellipse>
+<text x="1045.6" y="1236.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">h14</text>
+<ellipse cx="992.9" cy="1269.3" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#124 tier 6</title></ellipse>
+<text x="1003.9" y="1260.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">i16</text>
+<ellipse cx="949.6" cy="1289.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#125 tier 6</title></ellipse>
+<text x="960.6" y="1280.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">i17</text>
+<ellipse cx="904.9" cy="1307.3" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#126 tier 6</title></ellipse>
+<text x="915.9" y="1298.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">i18</text>
+<ellipse cx="652.7" cy="825.0" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#127 tier 1</title></ellipse>
+<text x="663.7" y="816.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">j1</text>
+<ellipse cx="609.8" cy="804.0" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#128 tier 1</title></ellipse>
+<text x="620.8" y="795.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">k1</text>
+<ellipse cx="576.6" cy="769.7" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#129 tier 1</title></ellipse>
+<text x="587.6" y="760.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">l1</text>
+<ellipse cx="594.6" cy="1025.1" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#130 tier 2</title></ellipse>
+<text x="605.6" y="1016.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">j2</text>
+<ellipse cx="549.6" cy="1008.5" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#131 tier 2</title></ellipse>
+<text x="560.6" y="999.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">j3</text>
+<ellipse cx="507.3" cy="985.9" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#132 tier 2</title></ellipse>
+<text x="518.3" y="976.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">k2</text>
+<ellipse cx="468.5" cy="957.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#133 tier 2</title></ellipse>
+<text x="479.5" y="948.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">k3</text>
+<ellipse cx="433.9" cy="924.5" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#134 tier 2</title></ellipse>
+<text x="444.9" y="915.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">l2</text>
+<ellipse cx="404.3" cy="886.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#135 tier 2</title></ellipse>
+<text x="415.3" y="877.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">l3</text>
+<ellipse cx="565.4" cy="1066.2" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#136 tier 3</title></ellipse>
+<text x="576.4" y="1057.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">j4</text>
+<ellipse cx="520.9" cy="1048.2" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#137 tier 3</title></ellipse>
+<text x="531.9" y="1039.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">j5</text>
+<ellipse cx="479.0" cy="1024.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#138 tier 3</title></ellipse>
+<text x="490.0" y="1015.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">k4</text>
+<ellipse cx="440.2" cy="996.7" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#139 tier 3</title></ellipse>
+<text x="451.2" y="987.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">k5</text>
+<ellipse cx="405.1" cy="964.0" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#140 tier 3</title></ellipse>
+<text x="416.1" y="955.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">l4</text>
+<ellipse cx="374.2" cy="927.3" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#141 tier 3</title></ellipse>
+<text x="385.2" y="918.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">l5</text>
+<ellipse cx="536.5" cy="1225.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#142 tier 4</title></ellipse>
+<text x="547.5" y="1216.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">j6</text>
+<ellipse cx="491.0" cy="1209.8" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#143 tier 4</title></ellipse>
+<text x="502.0" y="1200.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">j7</text>
+<ellipse cx="447.0" cy="1190.5" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#144 tier 4</title></ellipse>
+<text x="458.0" y="1181.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">j8</text>
+<ellipse cx="404.9" cy="1167.6" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#145 tier 4</title></ellipse>
+<text x="415.9" y="1158.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">k6</text>
+<ellipse cx="364.9" cy="1141.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#146 tier 4</title></ellipse>
+<text x="375.9" y="1132.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">k7</text>
+<ellipse cx="327.3" cy="1111.2" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#147 tier 4</title></ellipse>
+<text x="338.3" y="1102.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">k8</text>
+<ellipse cx="292.5" cy="1078.2" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#148 tier 4</title></ellipse>
+<text x="303.5" y="1069.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">l7</text>
+<ellipse cx="260.6" cy="1042.4" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#149 tier 4</title></ellipse>
+<text x="271.6" y="1033.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">l8</text>
+<ellipse cx="231.9" cy="1003.9" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#150 tier 4</title></ellipse>
+<text x="242.9" y="994.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">l9</text>
+<ellipse cx="507.2" cy="1266.4" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#151 tier 5</title></ellipse>
+<text x="518.2" y="1257.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">j9</text>
+<ellipse cx="462.1" cy="1249.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#152 tier 5</title></ellipse>
+<text x="473.1" y="1240.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">j10</text>
+<ellipse cx="418.5" cy="1229.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#153 tier 5</title></ellipse>
+<text x="429.5" y="1220.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">j11</text>
+<ellipse cx="376.6" cy="1206.6" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#154 tier 5</title></ellipse>
+<text x="387.6" y="1197.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">k9</text>
+<ellipse cx="336.7" cy="1179.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#155 tier 5</title></ellipse>
+<text x="347.7" y="1170.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">k10</text>
+<ellipse cx="299.0" cy="1150.2" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#156 tier 5</title></ellipse>
+<text x="310.0" y="1141.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">k11</text>
+<ellipse cx="263.8" cy="1117.6" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#157 tier 5</title></ellipse>
+<text x="274.8" y="1108.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">l11</text>
+<ellipse cx="231.3" cy="1082.2" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#158 tier 5</title></ellipse>
+<text x="242.3" y="1073.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">l12</text>
+<ellipse cx="201.8" cy="1044.5" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#159 tier 5</title></ellipse>
+<text x="212.8" y="1035.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">l13</text>
+<ellipse cx="478.1" cy="1307.3" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#160 tier 6</title></ellipse>
+<text x="489.1" y="1298.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">j12</text>
+<ellipse cx="433.3" cy="1289.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#161 tier 6</title></ellipse>
+<text x="444.3" y="1280.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">j13</text>
+<ellipse cx="390.0" cy="1269.3" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#162 tier 6</title></ellipse>
+<text x="401.0" y="1260.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">j14</text>
+<ellipse cx="348.3" cy="1245.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#163 tier 6</title></ellipse>
+<text x="359.3" y="1236.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">k12</text>
+<ellipse cx="308.5" cy="1218.7" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#164 tier 6</title></ellipse>
+<text x="319.5" y="1209.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">k13</text>
+<ellipse cx="270.7" cy="1189.1" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#165 tier 6</title></ellipse>
+<text x="281.7" y="1180.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">k14</text>
+<ellipse cx="235.2" cy="1156.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#166 tier 6</title></ellipse>
+<text x="246.2" y="1147.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">l16</text>
+<ellipse cx="202.2" cy="1122.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#167 tier 6</title></ellipse>
+<text x="213.2" y="1113.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">l17</text>
+<ellipse cx="171.9" cy="1084.8" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#168 tier 6</title></ellipse>
+<text x="182.9" y="1075.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">l18</text>
+<ellipse cx="552.6" cy="696.0" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#169 tier 1</title></ellipse>
+<text x="563.6" y="687.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">m1</text>
+<ellipse cx="559.4" cy="648.7" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#170 tier 1</title></ellipse>
+<text x="570.4" y="639.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">n1</text>
+<ellipse cx="581.7" cy="606.5" rx="9.0" ry="9.0" fill="rgb(123,185,255)"><title>#171 tier 1</title></ellipse>
+<text x="592.7" y="597.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">o1</text>
+<ellipse cx="344.4" cy="702.5" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#172 tier 2</title></ellipse>
+<text x="355.4" y="693.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">m2</text>
+<ellipse cx="346.2" cy="654.6" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#173 tier 2</title></ellipse>
+<text x="357.2" y="645.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">m3</text>
+<ellipse cx="354.6" cy="607.4" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#174 tier 2</title></ellipse>
+<text x="365.6" y="598.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">n2</text>
+<ellipse cx="369.4" cy="561.7" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#175 tier 2</title></ellipse>
+<text x="380.4" y="552.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">n3</text>
+<ellipse cx="390.4" cy="518.6" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#176 tier 2</title></ellipse>
+<text x="401.4" y="509.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">o2</text>
+<ellipse cx="417.1" cy="478.8" rx="9.0" ry="9.0" fill="rgb(106,170,255)"><title>#177 tier 2</title></ellipse>
+<text x="428.1" y="469.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">o3</text>
+<ellipse cx="296.2" cy="687.4" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#178 tier 3</title></ellipse>
+<text x="307.2" y="678.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">m4</text>
+<ellipse cx="299.7" cy="639.6" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#179 tier 3</title></ellipse>
+<text x="310.7" y="630.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">m5</text>
+<ellipse cx="308.9" cy="592.5" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#180 tier 3</title></ellipse>
+<text x="319.9" y="583.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">n4</text>
+<ellipse cx="323.7" cy="546.9" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#181 tier 3</title></ellipse>
+<text x="334.7" y="537.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">n5</text>
+<ellipse cx="343.9" cy="503.4" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#182 tier 3</title></ellipse>
+<text x="354.9" y="494.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">o4</text>
+<ellipse cx="369.3" cy="462.7" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#183 tier 3</title></ellipse>
+<text x="380.3" y="453.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">o5</text>
+<ellipse cx="136.2" cy="709.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#184 tier 4</title></ellipse>
+<text x="147.2" y="700.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">m6</text>
+<ellipse cx="136.7" cy="661.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#185 tier 4</title></ellipse>
+<text x="147.7" y="652.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">m7</text>
+<ellipse cx="141.4" cy="613.3" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#186 tier 4</title></ellipse>
+<text x="152.4" y="604.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">m8</text>
+<ellipse cx="150.2" cy="566.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#187 tier 4</title></ellipse>
+<text x="161.2" y="557.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">n6</text>
+<ellipse cx="163.1" cy="519.9" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#188 tier 4</title></ellipse>
+<text x="174.1" y="510.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">n7</text>
+<ellipse cx="179.9" cy="475.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#189 tier 4</title></ellipse>
+<text x="190.9" y="466.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">n8</text>
+<ellipse cx="200.5" cy="431.6" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#190 tier 4</title></ellipse>
+<text x="211.5" y="422.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">o7</text>
+<ellipse cx="224.7" cy="390.2" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#191 tier 4</title></ellipse>
+<text x="235.7" y="381.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">o8</text>
+<ellipse cx="252.5" cy="351.1" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#192 tier 4</title></ellipse>
+<text x="263.5" y="342.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">o9</text>
+<ellipse cx="87.9" cy="694.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#193 tier 5</title></ellipse>
+<text x="98.9" y="685.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">m9</text>
+<ellipse cx="89.6" cy="646.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#194 tier 5</title></ellipse>
+<text x="100.6" y="637.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">m10</text>
+<ellipse cx="95.1" cy="598.3" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#195 tier 5</title></ellipse>
+<text x="106.1" y="589.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">m11</text>
+<ellipse cx="104.4" cy="551.3" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#196 tier 5</title></ellipse>
+<text x="115.4" y="542.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">n9</text>
+<ellipse cx="117.4" cy="505.1" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#197 tier 5</title></ellipse>
+<text x="128.4" y="496.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">n10</text>
+<ellipse cx="134.0" cy="460.1" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#198 tier 5</title></ellipse>
+<text x="145.0" y="451.1" font-size="11" font-family="sans-serif" fill="#c8c8d0">n11</text>
+<ellipse cx="154.2" cy="416.5" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#199 tier 5</title></ellipse>
+<text x="165.2" y="407.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">o11</text>
+<ellipse cx="177.8" cy="374.7" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#200 tier 5</title></ellipse>
+<text x="188.8" y="365.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">o12</text>
+<ellipse cx="204.6" cy="334.9" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#201 tier 5</title></ellipse>
+<text x="215.6" y="325.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">o13</text>
+<ellipse cx="40.0" cy="678.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#202 tier 6</title></ellipse>
+<text x="51.0" y="669.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">m12</text>
+<ellipse cx="42.7" cy="631.0" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#203 tier 6</title></ellipse>
+<text x="53.7" y="622.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">m13</text>
+<ellipse cx="48.9" cy="583.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#204 tier 6</title></ellipse>
+<text x="59.9" y="574.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">m14</text>
+<ellipse cx="58.6" cy="536.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#205 tier 6</title></ellipse>
+<text x="69.6" y="527.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">n12</text>
+<ellipse cx="71.8" cy="490.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#206 tier 6</title></ellipse>
+<text x="82.8" y="481.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">n13</text>
+<ellipse cx="88.3" cy="445.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#207 tier 6</title></ellipse>
+<text x="99.3" y="436.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">n14</text>
+<ellipse cx="108.0" cy="401.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#208 tier 6</title></ellipse>
+<text x="119.0" y="392.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">o16</text>
+<ellipse cx="131.0" cy="359.3" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#209 tier 6</title></ellipse>
+<text x="142.0" y="350.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">o17</text>
+<ellipse cx="157.0" cy="318.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#210 tier 6</title></ellipse>
+<text x="168.0" y="309.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">o18</text>
+<ellipse cx="909.7" cy="391.3" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#211 tier 3</title></ellipse>
+<text x="920.7" y="382.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">c6 (+d2)</text>
+<ellipse cx="970.9" cy="307.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#212 tier 4</title></ellipse>
+<text x="981.9" y="298.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">c10</text>
+<ellipse cx="1012.4" cy="209.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#213 tier 5</title></ellipse>
+<text x="1023.4" y="200.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">c14</text>
+<ellipse cx="1051.3" cy="237.2" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#214 tier 5</title></ellipse>
+<text x="1062.3" y="228.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">c15</text>
+<ellipse cx="1020.5" cy="157.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#215 tier 6</title></ellipse>
+<text x="1031.5" y="148.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">c19</text>
+<ellipse cx="1060.4" cy="183.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#216 tier 6</title></ellipse>
+<text x="1071.4" y="174.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">c20</text>
+<ellipse cx="1098.1" cy="213.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#217 tier 6</title></ellipse>
+<text x="1109.1" y="204.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">c21</text>
+<ellipse cx="1044.5" cy="806.3" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#218 tier 3</title></ellipse>
+<text x="1055.5" y="797.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">f6 (+g2)</text>
+<ellipse cx="1143.6" cy="838.5" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#219 tier 4</title></ellipse>
+<text x="1154.6" y="829.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">f10</text>
+<ellipse cx="1249.6" cy="847.7" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#220 tier 5</title></ellipse>
+<text x="1260.6" y="838.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">f14</text>
+<ellipse cx="1234.8" cy="893.4" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#221 tier 5</title></ellipse>
+<text x="1245.8" y="884.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">f15</text>
+<ellipse cx="1301.4" cy="839.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#222 tier 6</title></ellipse>
+<text x="1312.4" y="830.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">f19</text>
+<ellipse cx="1288.4" cy="885.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#223 tier 6</title></ellipse>
+<text x="1299.4" y="876.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">f20</text>
+<ellipse cx="1271.8" cy="930.6" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#224 tier 6</title></ellipse>
+<text x="1282.8" y="921.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">f21</text>
+<ellipse cx="691.5" cy="1062.8" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#225 tier 3</title></ellipse>
+<text x="702.5" y="1053.8" font-size="11" font-family="sans-serif" fill="#c8c8d0">i6 (+j2)</text>
+<ellipse cx="691.5" cy="1167.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#226 tier 4</title></ellipse>
+<text x="702.5" y="1158.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">i10</text>
+<ellipse cx="715.5" cy="1270.7" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#227 tier 5</title></ellipse>
+<text x="726.5" y="1261.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">i14</text>
+<ellipse cx="667.5" cy="1270.7" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#228 tier 5</title></ellipse>
+<text x="678.5" y="1261.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">i15</text>
+<ellipse cx="739.4" cy="1317.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#229 tier 6</title></ellipse>
+<text x="750.4" y="1308.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">i19</text>
+<ellipse cx="691.5" cy="1319.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#230 tier 6</title></ellipse>
+<text x="702.5" y="1310.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">i20</text>
+<ellipse cx="643.5" cy="1317.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#231 tier 6</title></ellipse>
+<text x="654.5" y="1308.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">i21</text>
+<ellipse cx="338.4" cy="806.3" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#232 tier 3</title></ellipse>
+<text x="349.4" y="797.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">l6 (+m2)</text>
+<ellipse cx="239.3" cy="838.5" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#233 tier 4</title></ellipse>
+<text x="250.3" y="829.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">l10</text>
+<ellipse cx="148.1" cy="893.4" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#234 tier 5</title></ellipse>
+<text x="159.1" y="884.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">l14</text>
+<ellipse cx="133.3" cy="847.7" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#235 tier 5</title></ellipse>
+<text x="144.3" y="838.7" font-size="11" font-family="sans-serif" fill="#c8c8d0">l15</text>
+<ellipse cx="111.2" cy="930.6" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#236 tier 6</title></ellipse>
+<text x="122.2" y="921.6" font-size="11" font-family="sans-serif" fill="#c8c8d0">l19</text>
+<ellipse cx="94.6" cy="885.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#237 tier 6</title></ellipse>
+<text x="105.6" y="876.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">l20</text>
+<ellipse cx="81.5" cy="839.4" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#238 tier 6</title></ellipse>
+<text x="92.5" y="830.4" font-size="11" font-family="sans-serif" fill="#c8c8d0">l21</text>
+<ellipse cx="473.3" cy="391.3" rx="9.0" ry="9.0" fill="rgb(90,155,255)"><title>#239 tier 3</title></ellipse>
+<text x="484.3" y="382.3" font-size="11" font-family="sans-serif" fill="#c8c8d0">o6 (+a2)</text>
+<ellipse cx="412.0" cy="307.0" rx="9.0" ry="9.0" fill="rgb(73,140,255)"><title>#240 tier 4</title></ellipse>
+<text x="423.0" y="298.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">o10</text>
+<ellipse cx="331.7" cy="237.2" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#241 tier 5</title></ellipse>
+<text x="342.7" y="228.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">o14</text>
+<ellipse cx="370.5" cy="209.0" rx="9.0" ry="9.0" fill="rgb(56,125,255)"><title>#242 tier 5</title></ellipse>
+<text x="381.5" y="200.0" font-size="11" font-family="sans-serif" fill="#c8c8d0">o15</text>
+<ellipse cx="284.9" cy="213.5" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#243 tier 6</title></ellipse>
+<text x="295.9" y="204.5" font-size="11" font-family="sans-serif" fill="#c8c8d0">o19</text>
+<ellipse cx="322.6" cy="183.9" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#244 tier 6</title></ellipse>
+<text x="333.6" y="174.9" font-size="11" font-family="sans-serif" fill="#c8c8d0">o20</text>
+<ellipse cx="362.5" cy="157.2" rx="9.0" ry="9.0" fill="rgb(40,110,255)"><title>#245 tier 6</title></ellipse>
+<text x="373.5" y="148.2" font-size="11" font-family="sans-serif" fill="#c8c8d0">o21</text>
+</svg>
