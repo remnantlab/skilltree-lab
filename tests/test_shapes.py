@@ -329,3 +329,20 @@ def test_move_shift_place_by_label():
     assert any("sits on another" in w for w in t.warnings)
     with pytest.raises(ValueError, match="no such node"):
         build("branch", {"move": {"zz1": [1, 0]}})
+
+
+def test_node_shapes_and_ratio():
+    from skilltree_gen.svg import render
+    t = build("branch", {"tiers": 3, "node_shape": "square", "node_ratio": [2, 1],
+                         "node_shapes": {"0": "hexagon", "a1": {"shape": "triangle"}, "a2": {"ratio": [1, 3]}, "b1": 5}})
+    by = {n.label: n for n in t.nodes}
+    assert (by["0"].look, by["0"].ratio) == ("hexagon", (2, 1))
+    assert (by["a1"].look, by["a2"].look, by["a2"].ratio, by["b1"].look) == ("triangle", "square", (1, 3), "5")
+    assert sum(n.look == "square" for n in t.nodes) == len(t.nodes) - 3
+    svg = render(t)
+    assert svg.count("<polygon") == len(t.nodes) and "<ellipse" not in svg
+    assert render(build("branch", {"tiers": 2})).count("<ellipse") > 0          # circles stay the default
+    for bad in ({"node_shape": "blob"}, {"node_shape": 2}, {"node_ratio": [0, 1]},
+                {"node_shapes": {"zz9": "square"}}, {"node_shapes": {"a1": {"size": 2}}}):
+        with pytest.raises(ValueError):
+            build("branch", {"tiers": 2, **bad})

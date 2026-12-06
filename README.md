@@ -60,6 +60,9 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 | `move` | `{}` | nudge nodes by label: `{a3 = [0.5, -0.2]}`, in node widths, y down |
 | `shift` | `{}` | nudge a node with everything hanging off it: `{b2 = [1, 0]}` |
 | `place` | `{}` | put a node at a spot: `{c1 = [4, 2]}` |
+| `node_shape` | `"circle"` | the mark every node gets: `circle`, `square`, `triangle`, `diamond`, `pentagon`, `hexagon`, `octagon`, or a number of sides (`7`) |
+| `node_ratio` | `[1, 1]` | the mark's width to height: a square with `[2, 1]` is a wide rectangle, a circle an oval |
+| `node_shapes` | `{}` | a mark for some nodes by label: `{"0" = "hexagon", a3 = "square", b5 = {shape = "diamond", ratio = [1, 2]}}`. Both go into `tree.json` as `shape` and `ratio` |
 | `meet` | `[]` | one node two others lead to: `[["c5", "b12"]]`; it takes both letters (`bc1`), so two arms may meet here on purpose |
 
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and

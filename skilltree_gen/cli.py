@@ -54,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     data = {"shape": t.shape, "seed": seed,
-            "nodes": [{"id": n.id, "x": round(n.x, 3), "y": round(n.y, 3), "tier": n.tier, "label": n.label}
+            "nodes": [{"id": n.id, "x": round(n.x, 3), "y": round(n.y, 3), "tier": n.tier, "label": n.label,
+                       "shape": n.look, "ratio": list(n.ratio)}
                       for n in t.nodes],
             "edges": [list(e) for e in t.edges], "starts": t.starts}
     (out / "tree.json").write_text(json.dumps(data, indent=1), encoding="utf-8")

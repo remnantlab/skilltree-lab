@@ -1,9 +1,24 @@
 """A preview picture of a tree: nodes coloured by tier, the start in white."""
 from __future__ import annotations
 
-from .shapes import Tree
+import math
+
+from .shapes import LOOKS, Tree
 
 UNIT, PAD, R = 48, 40, 9
+
+
+def mark(look: str, ratio, x: float, y: float, fill: str, tip: str) -> str:
+    """The node's mark, its longer side R across from the middle."""
+    sx, sy = R * ratio[0] / max(ratio), R * ratio[1] / max(ratio)
+    sides = LOOKS.get(look, 0) if look in LOOKS else int(look)
+    if not sides:
+        return f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{sx:.1f}" ry="{sy:.1f}" fill="{fill}"><title>{tip}</title></ellipse>'
+    turn = -math.pi / 2 + (math.pi / sides if sides % 2 == 0 and look != "diamond" else 0)  # a corner up, or a flat top
+    k = 1 / math.cos(math.pi / sides) if sides % 2 == 0 and look != "diamond" else 1         # flat sides reach R, as a circle does
+    pts = " ".join(f"{x + sx * k * math.cos(turn + 2 * math.pi * i / sides):.1f},"
+                   f"{y + sy * k * math.sin(turn + 2 * math.pi * i / sides):.1f}" for i in range(sides))
+    return f'<polygon points="{pts}" fill="{fill}"><title>{tip}</title></polygon>'
 
 
 def render(t: Tree) -> str:
@@ -33,7 +48,7 @@ def render(t: Tree) -> str:
         else:  # light blue near the start, deep blue far out
             k = n.tier / top
             fill = f"rgb({int(140 - 100 * k)},{int(200 - 90 * k)},255)"
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R}" fill="{fill}"><title>#{n.id} tier {n.tier}</title></circle>')
+        out.append(mark(n.look, n.ratio, x, y, fill, f"#{n.id} tier {n.tier}"))
         text = n.label + (f" (+{', '.join(extra[n.id])})" if n.id in extra and len(extra[n.id]) < 3 else "")
         out.append(f'<text x="{x + R + 2:.1f}" y="{y - R:.1f}" font-size="11" font-family="sans-serif" '
                    f'fill="#c8c8d0">{text}</text>')

@@ -22,6 +22,8 @@ class Node:
     y: float
     tier: int = 0
     label: str = ""   # a1, b3...: fixed by the shape, not by joins, so joins can be named by it
+    look: str = "circle"                 # the mark drawn for the node: circle, square, triangle... or "5" for 5 sides
+    ratio: tuple[float, float] = (1, 1)  # its width to height: [2, 1] makes a square a wide rectangle
 
 
 @dataclass
@@ -784,6 +786,34 @@ def hand_joins(t: Tree, add: list, drop: list) -> None:
         t.link(a, b)
 
 
+LOOKS = {"circle": 0, "triangle": 3, "square": 4, "diamond": 4, "pentagon": 5, "hexagon": 6, "octagon": 8}
+
+
+def hand_looks(t: Tree, look, ratio, per: dict) -> None:
+    """node_shape / node_ratio for every node; node_shapes = {a3 = "square", "0" = {shape = "hexagon", ratio = [2, 1]}} for some."""
+    def check(where, lk, r):
+        lk = str(lk)
+        if lk not in LOOKS and not (lk.isdigit() and int(lk) >= 3):
+            raise ValueError(f"{where}: shape {lk!r}; one of {', '.join(LOOKS)}, or a number of sides (3 or more)")
+        if len(r) != 2 or min(r) <= 0:
+            raise ValueError(f"{where}: ratio is two numbers above 0, width and height, e.g. [2, 1]")
+        return lk, (float(r[0]), float(r[1]))
+    base = check("node_shape", look, ratio)
+    by = {n.label: n for n in t.nodes}
+    for n in t.nodes:
+        n.look, n.ratio = base
+    for label, v in per.items():
+        if label not in by:
+            raise ValueError(f"node_shapes {label}: no such node (labels look like 0, a1, b3)")
+        if isinstance(v, dict):
+            if set(v) - {"shape", "ratio"}:
+                raise ValueError(f"node_shapes {label}: only shape and ratio")
+            v = check(f"node_shapes {label}", v.get("shape", base[0]), v.get("ratio", base[1]))
+        else:
+            v = check(f"node_shapes {label}", v, base[1])
+        by[label].look, by[label].ratio = v
+
+
 SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
@@ -804,6 +834,7 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
     hand_nodes(t, seen.get("grow", []), seen.get("meet", []))
     hand_moves(t, seen.get("move", {}), seen.get("shift", {}), seen.get("place", {}))
     hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
+    hand_looks(t, seen.get("node_shape", "circle"), seen.get("node_ratio", [1, 1]), seen.get("node_shapes", {}))
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word
         raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")
