@@ -199,3 +199,9 @@ def test_arms_count():
     assert len(build("constellation", {"arms": 3}).starts) == 3
     t = build("constellation", {"arms": 4, "fan": 360})
     assert t.starts == [0] and sum(1 for a, _ in t.edges if a == 0) == 4
+
+
+def test_branch_root_sits_over_its_arms():
+    t = build("branch", {"arms": 2, "tiers": 4, "children": [1, 3]}, 1)
+    a, b = [t.nodes[y] for x, y in t.edges if x == 0]
+    assert abs(t.nodes[0].x - (a.x + b.x) / 2) < 1e-9

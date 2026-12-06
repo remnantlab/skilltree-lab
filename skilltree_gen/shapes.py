@@ -134,8 +134,9 @@ def branch(p: dict, rng: random.Random) -> Tree:
             t.nodes[a].x, slot = slot * sx, slot + 1
 
     place(0)
+    mid = t.nodes[0].x                             # read once: the loop moves node 0 first
     for nd in t.nodes:
-        nd.x -= t.nodes[0].x
+        nd.x -= mid
     fan = p.get("fan", 0)                          # 0: straight down; else degrees spread around the first node
     if fan:
         if capstone:
@@ -171,7 +172,11 @@ def zigzag(p: dict, rng: random.Random) -> Tree:
     if fan:
         dirs = _fan_angles(lanes, fan)
         apart = min(abs(b - a) for a, b in zip(dirs, dirs[1:] + [dirs[0] + 2 * math.pi])) if lanes > 1 else 1.0
-        r0 = max(1.0, gap / apart)                  # lanes begin far enough out to be a lane gap apart
+        bare = p.get("lane_gap", 2 * swing[1] + 0.6)   # twigs wait until there is room, so arms start close
+        r0 = max(1.0, bare / apart)
+
+        def room(v: float) -> bool:
+            return lanes == 1 or (v + r0) * apart >= gap
 
         def at(lane: int, u: float, v: float) -> tuple[float, float]:
             d = dirs[lane]
@@ -186,7 +191,7 @@ def zigzag(p: dict, rng: random.Random) -> Tree:
         for i in range(rng.randint(*_range(length))):
             u = side * rng.uniform(*swing)
             prev = t.add(*at(lane, u, v), prev)
-            if twigs and i > 0 and i - last > 2 and rng.random() < twigs:   # never two twigs close on one side
+            if twigs and i > 0 and i - last > 2 and (not fan or room(v)) and rng.random() < twigs:   # never two twigs close on one side
                 last, cu, base = i, u, prev
                 for _ in range(rng.randint(*stem)):
                     cu += side * 0.9
@@ -312,7 +317,7 @@ def constellation(p: dict, rng: random.Random) -> Tree:
         t.starts.append(hub)
         dirs = _fan_angles(groups, fan)
         span = 2 * math.pi if fan >= 360 else math.radians(fan)
-        out = max(room * 0.8, room * groups / span)  # first stars a figure's room apart along the arc
+        out = max(2 * gap, 0.5 * room * groups / span)  # figures only move outward, so they start close
 
     def free(x: float, y: float, d: float) -> bool:
         return all((n.x - x) ** 2 + (n.y - y) ** 2 >= d * d for n in t.nodes)
