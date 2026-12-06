@@ -141,11 +141,11 @@ def trace(path: str, erode: int = 5, threshold: int = 128) -> dict:
     on it. Needs Pillow (pip install skilltree-gen[trace]).
     """
     try:
-        from PIL import Image, ImageFilter
+        from PIL import Image, ImageFilter, ImageStat
     except ImportError as e:
         raise SystemExit("trace needs Pillow: pip install skilltree-gen[trace]") from e
     img = Image.open(path).convert("L")
-    if sum(img.getdata()) / (img.width * img.height) > 128:   # dark marks on a light page
+    if ImageStat.Stat(img).mean[0] > 128:   # dark marks on a light page
         img = img.point(lambda v: 255 - v)
     mask = img.point(lambda v: 255 if v >= threshold else 0)
     core = mask.filter(ImageFilter.MinFilter(erode)) if erode > 1 else mask

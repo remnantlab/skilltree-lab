@@ -27,7 +27,7 @@ It makes a skeleton, not a finished tree: generate one, then move, add, link and
 `skilltree edit` until it reads right. Skill names, effects and balance are yours to fill in.
 
 ```
-pip install -e .
+pip install skilltree-gen
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree edit examples/branch.toml             # drag nodes; Add, Connect, Delete; Save writes the hand fixes into the file
 skilltree shapes

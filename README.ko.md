@@ -27,7 +27,7 @@
 지우며 손으로 다듬어 씁니다. 스킬 이름, 효과, 밸런스는 직접 채웁니다.
 
 ```
-pip install -e .
+pip install skilltree-gen
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree edit examples/branch.toml             # 칸 끌기, Add(칸 추가), Connect(잇기), Delete(칸·선 지우기), Save로 파일에 씁니다
 skilltree shapes

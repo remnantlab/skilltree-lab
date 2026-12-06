@@ -1,10 +1,28 @@
 [project]
 name = "skilltree-gen"
-version = "0.0.1"
-description = "Lay out and fill skill trees from a shape and a table"
+version = "0.1.0"
+description = "Lay out skill-tree skeletons from a shape and a few numbers, then fix them by hand in a browser editor"
+readme = "README.md"
+authors = [{ name = "remnantlab" }]
+keywords = ["skill tree", "talent tree", "game development", "procedural generation", "constellation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Libraries",
+]
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "skilltree_gen/data/NOTICE", "skilltree_gen/data/LICENSE.d3-celestial"]
+
+[project.urls]
+Homepage = "https://github.com/remnantlab/skilltree-gen"
+Issues = "https://github.com/remnantlab/skilltree-gen/issues"
+Changelog = "https://github.com/remnantlab/skilltree-gen/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 trace = ["pillow"]

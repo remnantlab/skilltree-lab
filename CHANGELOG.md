@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- Six shapes: `branch`, `grid`, `zigzag`, `spine`, `constellation` (88 IAU constellations with
+  Sky & Telescope lines, 71 asterisms, or figures you draw) and `ring`.
+- Every number is a setting; a misspelt setting is an error. The same seed gives the same tree.
+- Every node has a fixed label (`0`, `a1`, `b3`...). Hand fixes by label: `move`, `shift`, `place`, `grow`,
+  `meet`, `joins`, `no_joins`, `add`, `remove`, `cut`, `node_shapes`.
+- Switchable join lines (`merge`); node marks of any regular polygon with a width-to-height ratio.
+- `tree.json` for any engine: positions, tiers, labels, marks, `cost`, `needs`, `need_all`.
+- Several trees in one file (`[[tree]]` blocks with `name` and `at`) joined by `links`.
+- `skilltree edit`: a browser editor on this machine. Drag (Shift: with what hangs off it), add, connect and
+  delete nodes and lines, a node panel for marks, add, import, move, rename and remove trees, zoom and pan,
+  warnings as you go. Saving writes the hand fixes into the file with `made_with`, so a later change of seed
+  or counts is caught.
+- `skilltree trace` (trial): read a drawn figure from a picture.
