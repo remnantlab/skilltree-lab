@@ -31,6 +31,7 @@ class Tree:
     edges: list[tuple[int, int]] = field(default_factory=list)
     starts: list[int] = field(default_factory=lambda: [0])   # where a player may begin; tier 0
     warnings: list[str] = field(default_factory=list)
+    depth_first: bool = False   # number along each line to its end before the next (star figures)
 
     def add(self, x: float, y: float, parent: int | None = None) -> int:
         n = Node(len(self.nodes), x, y)
@@ -384,8 +385,10 @@ def constellation(p: dict, rng: random.Random) -> Tree:
         return all((n.x - x) ** 2 + (n.y - y) ** 2 >= d * d for n in t.nodes)
 
     if figs:
+        t.depth_first = True
         cursor = 0.0
-        for g, (pts, lines, s0) in enumerate(figs):
+        for g, (pts, strokes, s0) in enumerate(figs):
+            lines = [(a, b) for st in strokes for a, b in zip(st, st[1:])]
             lengths = sorted(math.dist(pts[a], pts[b]) for a, b in lines)
             k = gap / lengths[len(lengths) // 2] if lengths else 1.0   # a typical line is one star gap
             pts = _spread([((x - pts[s0][0]) * k, (y - pts[s0][1]) * k) for x, y in pts], 0.7 * gap)
@@ -399,26 +402,25 @@ def constellation(p: dict, rng: random.Random) -> Tree:
                 left, top = min(x for x, _ in pts), min(y for _, y in pts)
                 pts = [(x - left + cursor, y - top) for x, y in pts]
                 cursor = max(x for x, _ in pts) + room * 0.6
-            near: dict[int, list[int]] = {i: [] for i in range(len(pts))}
-            for a, b in lines:
-                near[a].append(b)
-                near[b].append(a)
+            # walk the strokes in the order they were drawn, so numbers run along the real lines;
+            # only real lines are used, and a piece drawn apart gets its own start
             ids = {s0: t.add(*pts[s0], hub if fan else None)}
             if not fan:
                 t.starts.append(ids[s0])
-            todo = deque([s0])
             while len(ids) < len(pts):
-                while todo:
-                    a = todo.popleft()
-                    for b in near[a]:
-                        if b not in ids:
-                            ids[b] = t.add(*pts[b], ids[a])
-                            todo.append(b)
-                if len(ids) < len(pts):   # a piece the figure draws apart: hang it off the nearest star
-                    a, b = min(((a, b) for a in ids for b in near if b not in ids),
-                               key=lambda ab: math.dist(pts[ab[0]], pts[ab[1]]))
-                    ids[b] = t.add(*pts[b], ids[a])
-                    todo.append(b)
+                grew = True
+                while grew:
+                    grew = False
+                    for st in strokes:
+                        for seq in (st, st[::-1]):
+                            for a, b in zip(seq, seq[1:]):
+                                if a in ids and b not in ids:
+                                    ids[b] = t.add(*pts[b], ids[a])
+                                    grew = True
+                if len(ids) < len(pts):
+                    s1 = next(i for st in strokes for i in st if i not in ids)
+                    ids[s1] = t.add(*pts[s1])
+                    t.starts.append(ids[s1])
             for a, b in lines:   # lines that close a loop
                 if (ids[a], ids[b]) not in t.edges and (ids[b], ids[a]) not in t.edges:
                     t.link(ids[a], ids[b])
@@ -626,7 +628,10 @@ def set_labels(t: Tree) -> None:
             n = todo.popleft()
             k += 1
             t.nodes[n].label = f"{letter}{k}"
-            todo.extend(kids.get(n, []))
+            if t.depth_first:
+                todo.extendleft(reversed(kids.get(n, [])))
+            else:
+                todo.extend(kids.get(n, []))
 
 
 def hand_nodes(t: Tree, grow: list, meet: list) -> None:
@@ -744,7 +749,9 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
     rng = random.Random(seed)
     t = SHAPES[shape](seen, rng)
     set_labels(t)
-    if shape not in ("ring", "zigzag"):            # the ring's bridges already join its arms; zigzag lanes never join
+    if shape == "constellation" and params.get("figure") is not None and params.get("merge"):
+        raise ValueError("constellation: a figure keeps its own lines only; merge is off")
+    if shape not in ("ring", "zigzag") and params.get("figure") is None:   # ring bridges and figures have their lines
         m = seen.get("merge", False)
         chance = 0.3 if m is True else float(m or 0)
         if chance:

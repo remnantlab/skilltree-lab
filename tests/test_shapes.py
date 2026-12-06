@@ -282,3 +282,18 @@ def test_grid_lines_jump_few_empty_rows():
         for a, b in t.edges:
             if t.nodes[a].x == t.nodes[b].x:
                 assert t.nodes[b].y - t.nodes[a].y <= 2      # one empty row at most
+
+
+def test_real_figures_keep_exactly_their_lines():
+    import random as _r
+    from skilltree_gen.figures import pick, real_names
+    for name in real_names():
+        (stars, strokes, start), = pick(name, _r.Random(0))
+        real = {frozenset(ab) for st in strokes for ab in zip(st, st[1:])}
+        t = build("constellation", {"figure": name})
+        assert len(t.nodes) == len(stars) and len(t.edges) == len(real), name   # every line real, none made up
+        assert t.nodes[t.starts[0]].label in ("0", "a0")
+    t = build("constellation", {"figure": "ser"})
+    assert len(t.starts) == 2                                     # head and tail drawn apart: two starts
+    with pytest.raises(ValueError, match="merge is off"):
+        build("constellation", {"figure": "ori", "merge": 0.5})

@@ -12,7 +12,7 @@ import math
 import random
 from importlib import resources
 
-Figure = tuple[list[tuple[float, float]], list[tuple[int, int]], int]   # stars, lines, start
+Figure = tuple[list[tuple[float, float]], list[list[int]], int]   # stars, strokes (stars in drawing order), start
 
 
 def real_names() -> list[str]:
@@ -30,20 +30,22 @@ def _real() -> dict[str, list]:
     return _cache
 
 
-def _project(lines: list) -> tuple[list[tuple[float, float]], list[tuple[int, int]]]:
-    """Sky lines (RA, Dec in degrees) to page stars and links, as seen looking up: east on the left."""
+def _project(lines: list) -> tuple[list[tuple[float, float]], list[list[int]]]:
+    """Sky lines (RA, Dec in degrees) to page stars and strokes, as seen looking up: east on the left."""
     keys: dict[tuple[float, float], int] = {}
     sky: list[tuple[float, float]] = []
-    links: set[tuple[int, int]] = set()
+    strokes: list[list[int]] = []
     for line in lines:
-        ids = []
+        ids: list[int] = []
         for ra, dec in line:
             k = (round(ra, 3), round(dec, 3))
             if k not in keys:
                 keys[k] = len(sky)
                 sky.append((math.radians(ra), math.radians(dec)))
-            ids.append(keys[k])
-        links |= {(min(a, b), max(a, b)) for a, b in zip(ids, ids[1:]) if a != b}
+            if not ids or ids[-1] != keys[k]:
+                ids.append(keys[k])
+        if len(ids) > 1:
+            strokes.append(ids)
     vx = sum(math.cos(d) * math.cos(r) for r, d in sky)
     vy = sum(math.cos(d) * math.sin(r) for r, d in sky)
     vz = sum(math.sin(d) for _, d in sky)
@@ -54,17 +56,19 @@ def _project(lines: list) -> tuple[list[tuple[float, float]], list[tuple[int, in
         xi = math.cos(d) * math.sin(r - r0) / c
         eta = (math.cos(d0) * math.sin(d) - math.sin(d0) * math.cos(d) * math.cos(r - r0)) / c
         page.append((-xi, -eta))
-    return page, sorted(links)
+    return page, strokes
 
 
-def _start(stars: list[tuple[float, float]], lines: list[tuple[int, int]]) -> int:
-    """The topmost end of a line, so the start holds one arm; the topmost star if every star is on a loop."""
-    deg = [0] * len(stars)
-    for a, b in lines:
-        deg[a] += 1
-        deg[b] += 1
-    ends = [i for i, d in enumerate(deg) if d == 1] or range(len(stars))
-    return min(ends, key=lambda i: (stars[i][1], stars[i][0]))
+def _start(strokes: list[list[int]]) -> int:
+    """The first line end drawn, so the figure starts at a tip with one arm; failing that (all loops),
+    the first star drawn where no more than two lines meet (a start holds at most two arms)."""
+    deg: dict[int, int] = {}
+    for st in strokes:
+        for a, b in zip(st, st[1:]):
+            deg[a] = deg.get(a, 0) + 1
+            deg[b] = deg.get(b, 0) + 1
+    drawn = [i for st in strokes for i in st]
+    return next((i for i in drawn if deg[i] == 1), next((i for i in drawn if deg[i] <= 2), drawn[0]))
 
 
 def pick(v, rng: random.Random) -> list[Figure]:
@@ -80,15 +84,16 @@ def pick(v, rng: random.Random) -> list[Figure]:
             lines = [(int(a), int(b)) for a, b in f["lines"]]
             if any(not 0 <= i < len(stars) for ab in lines for i in ab):
                 raise ValueError(f"figure: a line names a star that is not there ({len(stars)} stars)")
-            out.append((stars, lines, int(f.get("start", _start(stars, lines)))))
+            strokes = [[a, b] for a, b in lines]   # the order lines are written is the drawing order
+            out.append((stars, strokes, int(f.get("start", _start(strokes)))))
             continue
         name = str(f).lower()
         if name == "random":
             name = rng.choice(real_names())
         if name not in _real():
             raise ValueError(f"figure {f!r}: not a constellation; one of {', '.join(real_names())} or random")
-        stars, lines = _project(_real()[name])
-        out.append((stars, lines, _start(stars, lines)))
+        stars, strokes = _project(_real()[name])
+        out.append((stars, strokes, _start(strokes)))
     return out
 
 
