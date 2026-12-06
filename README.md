@@ -47,7 +47,6 @@ Distances are in node widths.
 | `children` | `[1, 3]` | how many ways one node splits; one value for all tiers, or one per tier: `[[3], [2, 3], [1, 2]]` (the last repeats) |
 | `max_width` | `8` | most nodes one tier may hold |
 | `widths` | | nodes in each row by hand, e.g. `[2, 3, 4, 3, 2]`; replaces `tiers` and `children` |
-| `merge` | `0.0` | chance a node also hangs off the parent beside its own (two prerequisites); lines never cross |
 | `capstone` | `false` | one last node that every node of the last row leads to |
 | `spacing_x` | `1.0` | distance between neighbouring leaves; every node sits over its own children |
 | `spacing_y` | `1.0` | distance between tiers |

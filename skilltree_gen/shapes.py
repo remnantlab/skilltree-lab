@@ -76,10 +76,9 @@ def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
 
 
 def branch(p: dict, rng: random.Random) -> Tree:
-    """Diablo-style tree on a grid: rows that split, can join again, and can end in one capstone."""
+    """Diablo-style tree on a grid: rows that split, never join, and can end in one capstone."""
     tiers, width = p.get("tiers", 4), p.get("max_width", 8)
     widths = p.get("widths")                       # optional: nodes in each row by hand, e.g. [2, 3, 3, 2]
-    merge = p.get("merge", 0.0)                    # chance a node also hangs off the parent beside its own
     capstone = p.get("capstone", False)            # one last node that every node of the last row leads to
     sx, sy = p.get("spacing_x", 1.0), p.get("spacing_y", 1.0)
     per_tier = _per_tier(p.get("children", [1, 3]), tiers)
@@ -99,18 +98,10 @@ def branch(p: dict, rng: random.Random) -> Tree:
                 parents += [parent] * k
                 room -= k
             n = len(parents)
-        nxt, taken = [], set()                    # gaps between parents that already hold a join line
-        for i, parent in enumerate(parents):
+        nxt = []
+        for parent in parents:
             nid = t.add(0, depth * sy, parent)
             kids.setdefault(parent, []).append(nid)
-            j = row.index(parent)
-            # a second parent beside the first: only a parent's outermost child may reach across, toward
-            # its own side, and each gap takes one line, so no two lines ever cross
-            sides = ([-1] if i == 0 or parents[i - 1] != parent else []) +                     ([1] if i == n - 1 or parents[i + 1] != parent else [])
-            side = j + rng.choice(sides) if sides else -1
-            if merge and 0 <= side < len(row) and min(j, side) not in taken and rng.random() < merge:
-                taken.add(min(j, side))
-                t.link(row[side], nid)
             nxt.append(nid)
         row = nxt
     # each node sits over its own children, so a lone child hangs straight down; leaves get one slot each

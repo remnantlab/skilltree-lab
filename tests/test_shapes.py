@@ -45,7 +45,7 @@ def test_how_many_ways_one_node_splits():
 @pytest.mark.parametrize("shape,params", [
     ("branch", {"tiers": 4, "children": [1, 3], "max_width": 9}),
     ("zigzag", {"lanes": 3}),
-    ("branch", {"widths": [2, 3, 4, 3, 2], "merge": 1.0, "capstone": True}),
+    ("branch", {"widths": [2, 3, 4, 3, 2], "capstone": True}),
     ("spine", {"length": 6, "branches": 5, "per_node": 2, "branch_length": 3, "branch_children": 2, "capstone": True}),
     ("constellation", {"groups": 5, "stars": [5, 9], "fork": 0.5}),
     ("grid", {"columns": 4, "rows": 7, "per_row": [1, 3], "diagonal": 0.6, "capstone": True}),
@@ -82,8 +82,8 @@ def _crosses(t):
 
 
 @pytest.mark.parametrize("shape,params", [
-    ("branch", {"widths": [2, 3, 4, 3, 2], "merge": 1.0, "capstone": True}),
-    ("branch", {"tiers": 4, "children": [1, 3], "merge": 0.7}),
+    ("branch", {"widths": [2, 3, 4, 3, 2], "capstone": True}),
+    ("branch", {"tiers": 4, "children": [1, 3]}),
     ("zigzag", {"lanes": 3}),
     ("spine", {"length": 8, "branches": 4, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
 ])
@@ -92,13 +92,13 @@ def test_no_lines_cross(shape, params):
         assert not _crosses(build(shape, params, seed)), (shape, seed)
 
 
-def test_merges_and_capstone():
-    t = build("branch", {"widths": [2, 3, 2], "merge": 1.0, "capstone": True})
+def test_branch_never_joins_and_capstone():
+    t = build("branch", {"widths": [2, 3, 2], "capstone": True})
     parents = {}
     for a, b in t.edges:
         parents.setdefault(b, []).append(a)
-    assert any(len(v) == 2 for v in parents.values())      # some node has two parents
     cap = t.nodes[-1]
+    assert all(len(v) == 1 for k, v in parents.items() if k != cap.id)   # one parent each, but the capstone
     assert len(parents[cap.id]) == 2 and cap.tier == max(n.tier for n in t.nodes)
 
 
