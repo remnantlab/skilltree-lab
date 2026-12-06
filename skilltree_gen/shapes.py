@@ -58,15 +58,25 @@ class Tree:
 
 def _range(v) -> tuple[int, int]:
     """A count given as 3 or as [1, 3]."""
-    return (v, v) if isinstance(v, int) else (int(v[0]), int(v[1]))
+    return (v, v) if isinstance(v, int) else (int(v[0]), int(v[-1]))   # 3, [3] or [1, 3]
+
+
+def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
+    """children = 2, [1, 3], or one of those per tier: [[2, 3], 2, [1, 2]] (the last repeats)."""
+    if isinstance(v, list) and v and isinstance(v[0], list | int) and not (len(v) == 2 and all(isinstance(x, int) for x in v)):
+        out = [_range(x) for x in v]
+        return (out + [out[-1]] * tiers)[:tiers]
+    return [_range(v)] * tiers
 
 
 def branch(p: dict, rng: random.Random) -> Tree:
     """Diablo-style tree: a root that splits downwards, tier by tier."""
-    tiers, (lo, hi), width = p.get("tiers", 4), _range(p.get("children", [1, 3])), p.get("max_width", 8)
+    tiers, width = p.get("tiers", 4), p.get("max_width", 8)
+    per_tier = _per_tier(p.get("children", [1, 3]), tiers)
     t = Tree("branch")
     row = [t.add(0, 0)]
     for depth in range(1, tiers + 1):
+        lo, hi = per_tier[depth - 1]
         kids: list[tuple[int, int]] = []        # (parent, how many)
         room = width
         for i, parent in enumerate(row):
@@ -110,17 +120,31 @@ def spine(p: dict, rng: random.Random) -> Tree:
     """A straight trunk with side branches hanging off it."""
     length, count = p.get("length", 8), p.get("branches", 3)
     lo, hi = _range(p.get("branch_length", [1, 3]))
+    plo, phi = _range(p.get("per_node", 1))          # branches on one trunk node
+    clo, chi = _range(p.get("branch_children", 1))   # 1: a plain line; 2+: the branch forks
     sides = {"left": [-1], "right": [1]}.get(p.get("sides", "both"), [-1, 1])
     t = Tree("spine")
     trunk = [t.add(0, 0)]
     for i in range(1, length):
         trunk.append(t.add(0, i, trunk[-1]))
     spots = rng.sample(range(1, length), min(count, length - 1))
-    for k, at in enumerate(sorted(spots)):
-        side = sides[k % len(sides)]
-        prev = trunk[at]
-        for j in range(rng.randint(lo, hi)):
-            prev = t.add(side * (j + 1), at + 0.35 * (j + 1), prev)
+
+    def grow(parent: int, x: float, y: float, side: int, left: int) -> None:
+        if left <= 0:
+            return
+        k = rng.randint(clo, chi)
+        for c in range(k):
+            dy = (c - (k - 1) / 2) * 0.6
+            nid = t.add(x + side, y + 0.35 + dy, parent)
+            grow(nid, x + side, y + 0.35 + dy, side, left - 1)
+
+    k = 0
+    for at in sorted(spots):
+        for _ in range(rng.randint(plo, phi)):
+            side = sides[k % len(sides)]
+            k += 1
+            first = t.add(side, at + 0.35, trunk[at])
+            grow(first, side, at + 0.35, side, rng.randint(lo, hi) - 1)
     return t
 
 
@@ -140,8 +164,9 @@ def ring(p: dict, rng: random.Random) -> Tree:
         for i in range(n):
             t.link(ids[i], ids[(i + 1) % n])
         if r == 1:
-            for i in range(0, n, max(1, n // arms)):
-                t.link(centre, ids[i])
+            spokes = min(p.get("centre_links", arms), n)
+            for i in range(spokes):
+                t.link(centre, ids[i * n // spokes])
         else:
             inner = ring_ids[-1]
             for i, node in enumerate(inner):

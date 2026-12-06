@@ -29,3 +29,14 @@ def test_counts_are_obeyed():
 def test_unknown_shape():
     with pytest.raises(ValueError, match="unknown shape"):
         build("blob", {})
+
+
+def test_how_many_ways_one_node_splits():
+    t = build("branch", {"tiers": 3, "children": [3, 2, 1], "max_width": 99})   # per tier
+    assert len(t.nodes) == 1 + 3 + 6 + 6
+    t = build("branch", {"tiers": 2, "children": [[4], [1, 1]], "max_width": 99})
+    assert len(t.nodes) == 1 + 4 + 4
+    t = build("spine", {"length": 6, "branches": 2, "per_node": 2, "branch_length": 3, "branch_children": 2})
+    assert len(t.nodes) == 6 + 2 * 2 * (1 + 2 + 4)
+    t = build("ring", {"centre_links": 6})
+    assert sum(1 for a, _ in t.edges if a == 0) == 6
