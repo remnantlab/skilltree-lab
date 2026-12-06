@@ -120,7 +120,9 @@ or shape afterwards and `skilltree gen` warns that the hand fixes may now point 
 | `arms` | `5` | arms out of the hub; a letter (`"e"`) or a range (`[4, 6]`) works too |
 | `arm_tiers` | `[3, 6, 6, 9, 9, 9]` | nodes across an arm, tier by tier; a range in a tier (`[6, 9]`) is picked per arm by the seed |
 | `bridge_tiers` | `[1, 1, 2, 3]` | nodes across a bridge, tier by tier (`[]`: no bridges); ranges are picked per bridge |
-| `bridge_from` | `2` | the arm tier a bridge starts beside |
+| `bridge_from` | `2` | the arm tier a bridge starts beside; a range (`[2, 4]`) is picked per bridge |
+| `bridges` | `true` | a bridge in every gap (`true`), none (`false`), or each gap by this chance (`0.6`) |
+| `bridge_ties` | `1` | bridge rows, from the first, that also reach both arms: `3` ties a bridge to the arms in three places; a range is picked per bridge |
 | `arm_spread` | `0.55` | share of its slice an arm takes; the rest is the bridge's gap |
 | `bridge_width` | `0.8` | share of the gap a bridge may fill |
 | `first_radius` | `1.5` | distance from the hub to the first tier |

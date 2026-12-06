@@ -473,7 +473,9 @@ def ring(p: dict, rng: random.Random) -> Tree:
     arm_tiers = p.get("arm_tiers", [3, 6, 6, 9, 9, 9])     # nodes across an arm, tier by tier; [6, 9] picks per arm
     bridge_tiers = p.get("bridge_tiers", [1, 1, 2, 3])     # nodes across a bridge, tier by tier ([] for none)
     width = lambda v: _range(v)[1]                         # the most a tier can hold sets its radius
-    hang = min(p.get("bridge_from", 2), len(arm_tiers))    # the arm tier a bridge starts beside
+    hang_v = p.get("bridge_from", 2)                       # the arm tier a bridge starts beside; [2, 4] picks per bridge
+    ties_v = p.get("bridge_ties", 1)                       # bridge rows, from the first, that touch both arms
+    bridges = p.get("bridges", True)                       # every gap gets a bridge, none, or each by this chance
     spread = p.get("arm_spread", 0.55)                     # share of an arm's slice the arm itself takes
     slice_ = 2 * math.pi / arms
     first, gap_r, gap_n = p.get("first_radius", 1.5), p.get("tier_gap", 1.0), p.get("node_gap", 1.0)
@@ -500,11 +502,14 @@ def ring(p: dict, rng: random.Random) -> Tree:
             radii.append(float(fixed[min(len(radii), len(fixed) - 1)]))
         else:
             radii.append(max(radii[-1] + gap_r if radii else first, (n - 1) * gap_n / arm_w))
-    b_radii: list[float] = []
-    for j, n in enumerate(map(width, bridge_tiers)):
-        k = hang + j                                       # sits between arm tiers k-1 and k
-        base = (radii[k - 1] + radii[k]) / 2 if k < len(radii) else radii[-1] + gap_r * (k - len(radii) + 1.5)
-        b_radii.append(max(base, b_radii[-1] + gap_r if b_radii else 0, (n - 1) * gap_n / bridge_w))
+
+    def bridge_radii(hang: int) -> list[float]:
+        out: list[float] = []
+        for j, n in enumerate(map(width, bridge_tiers)):
+            k = hang + j                                   # sits between arm tiers k-1 and k
+            base = (radii[k - 1] + radii[k]) / 2 if k < len(radii) else radii[-1] + gap_r * (k - len(radii) + 1.5)
+            out.append(max(base, out[-1] + gap_r if out else 0, (n - 1) * gap_n / bridge_w))
+        return out
 
     arm_rows: list[list[list[int]]] = []
     for a in range(arms):
@@ -520,15 +525,26 @@ def ring(p: dict, rng: random.Random) -> Tree:
         for a in range(arms):
             b = (a + 1) % arms
             mid = (a + 0.5) * slice_ - math.pi / 2
+            if not _coin(bridges, rng):
+                continue
+            hang = max(1, min(rng.randint(*_range(hang_v)), len(arm_tiers)))
+            ties = rng.randint(*_range(ties_v))
             prev = None
-            for j, n in enumerate(bridge_tiers):
-                row = [t.add(x, y) for x, y in fan(rng.randint(*_range(n)), b_radii[j], mid, bridge_w)]
-                if prev is None:                           # the first bridge node touches both arms' facing edges
-                    for nid in row:
-                        t.link(arm_rows[a][hang - 1][-1], nid)
-                        t.link(arm_rows[b][hang - 1][0], nid)
+            for j, (n, r) in enumerate(zip(bridge_tiers, bridge_radii(hang))):
+                row = [t.add(x, y) for x, y in fan(rng.randint(*_range(n)), r, mid, bridge_w)]
+                k = hang - 1 + j                           # the arm tier just inside this row
+                if prev is None:                           # the first row: its near half to each arm, so no lines cross
+                    half = (len(row) - 1) / 2
+                    for i, nid in enumerate(row):
+                        if i <= half:
+                            t.link(arm_rows[a][k][-1], nid)
+                        if i >= half:
+                            t.link(arm_rows[b][k][0], nid)
                 else:
                     join(prev, row)
+                    if j < ties and k < len(arm_tiers):    # tied again further out: its ends reach the arms too
+                        t.link(arm_rows[a][k][-1], row[0])
+                        t.link(arm_rows[b][k][0], row[-1])
                 prev = row
     return t
 

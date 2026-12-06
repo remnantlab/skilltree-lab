@@ -5,6 +5,9 @@
 - `ring` is the main shape and the default when `shape` is left out.
 - `ring` takes a range for `arms` and for any tier of `arm_tiers` or `bridge_tiers`, picked by the seed,
   and `arms` as a letter, as the other shapes already did.
+- `ring` bridges: `bridges` makes each gap's bridge a chance, `bridge_from` takes a range per bridge,
+  and `bridge_ties` ties a bridge to both arms in several places. A first bridge row of two or more nodes
+  no longer crosses its own lines.
 - Godot and Unity examples that draw `tree.json`.
 
 ## 0.1.0

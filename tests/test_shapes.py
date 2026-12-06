@@ -585,3 +585,23 @@ def test_ring_ranges_follow_the_seed_and_letters_count_arms():
 def test_shape_defaults_to_ring():
     from skilltree_lab.shapes import build_file
     assert build_file({"arms": 3}).shape == "ring"
+
+
+def test_ring_bridges_by_chance_from_any_tier_tied_in_many_places():
+    base = {"arms": 6, "arm_tiers": [3, 5, 6, 7, 8], "bridge_tiers": [1, 2, 2, 3]}
+    full = build("ring", base)
+    none = build("ring", {**base, "bridges": False})
+    assert len(none.nodes) == 1 + 6 * (3 + 5 + 6 + 7 + 8)
+    some = {len(build("ring", {**base, "bridges": 0.5}, seed=s).nodes) for s in range(6)}
+    assert len(some) > 1 and all(len(none.nodes) <= n <= len(full.nodes) for n in some)
+    arm_end = len(none.nodes)                                  # bridge nodes come after every arm node
+    first_tier = lambda t: min(n.tier for n in t.nodes if n.id >= arm_end)
+    deep = build("ring", {**base, "bridge_from": 3})
+    assert first_tier(deep) == first_tier(full) + 1 and not _crosses(deep)
+    tied = build("ring", {**base, "bridge_ties": 3})
+    assert len(tied.edges) == len(full.edges) + 6 * 2 * 2      # rows 2 and 3 reach both arms on every bridge
+    assert not _crosses(tied)
+    mixed = build("ring", {**base, "bridge_from": [2, 4], "bridge_ties": [1, 3], "bridges": 0.7}, seed=9)
+    assert not _crosses(mixed)
+    wide = build("ring", {"arms": 4, "arm_tiers": [2, 4, 6, 7], "bridge_tiers": [2, 3]})   # a first row of two
+    assert not _crosses(wide)
