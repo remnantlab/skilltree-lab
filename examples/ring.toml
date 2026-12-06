@@ -1,0 +1,7 @@
+shape = "ring"
+rings = 2
+ring_nodes = 6
+arms = 3
+arm_length = 4
+bridge_lanes = 2
+bridge_steps = 3

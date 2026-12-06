@@ -1,0 +1,5 @@
+shape = "branch"
+seed = 1
+tiers = 4
+children = [1, 3]
+max_width = 9

@@ -1,0 +1,5 @@
+shape = "spine"
+seed = 2
+length = 9
+branches = 4
+branch_length = [1, 3]

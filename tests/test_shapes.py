@@ -1,0 +1,31 @@
+import pytest
+
+from skilltree_gen.shapes import SHAPES, build
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_every_shape_is_connected_and_repeatable(shape):
+    a, b = build(shape, {}, seed=7), build(shape, {}, seed=7)
+    assert [(n.x, n.y) for n in a.nodes] == [(n.x, n.y) for n in b.nodes]
+    assert a.edges == b.edges
+    assert a.nodes[0].tier == 0 and max(n.tier for n in a.nodes) > 0   # set_tiers raised if not connected
+
+
+def test_counts_are_obeyed():
+    t = build("branch", {"tiers": 3, "children": 2, "max_width": 100})
+    assert len(t.nodes) == 1 + 2 + 4 + 8
+    t = build("branch", {"tiers": 5, "children": [2, 3], "max_width": 6})
+    assert max(sum(1 for n in t.nodes if n.y == d) for d in range(6)) <= 6
+    t = build("zigzag", {"length": 5, "lanes": 3})
+    assert len(t.nodes) == 1 + 5 * 3
+    t = build("zigzag", {"length": 6, "lanes": 2, "cross_every": 2})
+    assert len(t.edges) == 2 * 6 + 3
+    t = build("spine", {"length": 6, "branches": 2, "branch_length": 2})
+    assert len(t.nodes) == 6 + 2 * 2
+    t = build("ring", {"rings": 2, "ring_nodes": 4, "arms": 4, "arm_length": 3, "bridge_lanes": 2, "bridge_steps": 2})
+    assert len(t.nodes) == 1 + 4 + 8 + 4 * 3 + 4 * 2 * 2
+
+
+def test_unknown_shape():
+    with pytest.raises(ValueError, match="unknown shape"):
+        build("blob", {})

@@ -1,0 +1,46 @@
+"""skilltree gen tree.toml -o out/  ->  out/tree.json, out/tree.svg"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+from .shapes import SHAPES, build
+from .svg import render
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="skilltree", description="Lay out a skill tree from a shape and its counts.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    g = sub.add_parser("gen", help="write tree.json and tree.svg")
+    g.add_argument("config", help="a .toml file: shape = \"branch\", seed, and the shape's counts")
+    g.add_argument("-o", "--out", default=".", help="output folder (default: here)")
+    sub.add_parser("shapes", help="list the shapes")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "shapes":
+        for name, fn in SHAPES.items():
+            print(f"{name:8} {fn.__doc__.splitlines()[0]}")
+        return 0
+
+    cfg = tomllib.loads(Path(a.config).read_text(encoding="utf-8"))
+    shape = cfg.pop("shape", None)
+    seed = cfg.pop("seed", 0)
+    if not shape:
+        sys.exit(f"{a.config}: no shape (one of {', '.join(SHAPES)})")
+    t = build(shape, cfg, seed)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    data = {"shape": t.shape, "seed": seed,
+            "nodes": [{"id": n.id, "x": round(n.x, 3), "y": round(n.y, 3), "tier": n.tier} for n in t.nodes],
+            "edges": [list(e) for e in t.edges]}
+    (out / "tree.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+    (out / "tree.svg").write_text(render(t), encoding="utf-8")
+    print(f"{shape}: {len(t.nodes)} nodes, {len(t.edges)} edges, {max(n.tier for n in t.nodes)} tiers -> {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
