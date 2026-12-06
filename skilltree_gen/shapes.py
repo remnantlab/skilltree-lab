@@ -521,7 +521,23 @@ def ring(p: dict, rng: random.Random) -> Tree:
                 else:
                     join(prev, row)
                 prev = row
+    outline(t, p.get("sides", 0), p.get("ratio", [1, 1]))
     return t
+
+
+def outline(t: Tree, sides: int, ratio: list) -> None:
+    """Bend a round layout around 0 into a regular polygon (sides 0 = circle), then stretch it by ratio [w, h].
+    Points only move outward, so nothing that was apart comes closer."""
+    if sides and sides < 3:
+        raise ValueError("sides: 0 for a circle, or 3 or more")
+    if len(ratio) != 2 or min(ratio) <= 0:
+        raise ValueError("ratio: two numbers above 0, width and height, e.g. [2, 1]")
+    half = math.pi / sides if sides else 0
+    top = -math.pi / 2 + (half if sides % 2 == 0 else 0)   # odd: a corner on top; even: a flat top
+    sx, sy = ratio[0] / min(ratio), ratio[1] / min(ratio)
+    for n in t.nodes:
+        k = 1 / math.cos((math.atan2(n.y, n.x) - top) % (2 * half) - half) if sides else 1
+        n.x, n.y = n.x * k * sx, n.y * k * sy
 
 
 def _cross(A, B, C, D) -> bool:

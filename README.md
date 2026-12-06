@@ -155,6 +155,8 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `tier_gap` | `1.0` | least distance between tiers (a crowded tier moves further out) |
 | `node_gap` | `1.0` | distance between nodes across a tier |
 | `radii` | | every arm tier's distance by hand, e.g. `[1.5, 4, 6, 8]` |
+| `sides` | `0` | outline: `0` a circle, `3` a triangle (corner on top), `4` a square, `5`, `6`… any regular polygon (odd: corner on top, even: flat top) |
+| `ratio` | `[1, 1]` | width to height, e.g. `[2, 1]` for a wide rectangle or a wide oval |
 
 ## Drawn figures from a picture (trial)
 
