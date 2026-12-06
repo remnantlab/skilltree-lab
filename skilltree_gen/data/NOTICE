@@ -1,0 +1,14 @@
+snt.lines.json - constellation figures by Sky & Telescope (Alan MacRobert), the figures on the IAU
+constellation charts, from Stellarium's "western_SnT" sky culture
+(https://github.com/Stellarium/stellarium-skycultures/tree/master/western_SnT; authors Paul Krizak and
+Jonathan E. Piskor, rework by the Stellarium Team). Licence: CC BY-SA 2.0
+(https://creativecommons.org/licenses/by-sa/2.0/).
+
+asterisms.lines.json - asterisms from Stellarium's "western" sky culture
+(https://github.com/Stellarium/stellarium-skycultures/tree/master/western; Stellarium Team).
+Licence: CC BY-SA (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Changes: the star numbers (Hipparcos) were replaced by star positions taken from d3-celestial
+(https://github.com/ofrohn/d3-celestial, BSD-3-Clause, see LICENSE.d3-celestial), and the lines were
+written as GeoJSON by tools/build_figures.py. These two files stay under their CC BY-SA licences;
+the rest of skilltree-gen is MIT.

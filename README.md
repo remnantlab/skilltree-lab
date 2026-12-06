@@ -135,7 +135,7 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `bend` | `60` | most degrees a chain turns at one star |
 | `room` | `5.0` | sky each figure gets |
 | `fan` | `0` | `0`: figures scattered, each its own start; else one start in the middle with at most 2 figures, one star gap away, spread over this many degrees |
-| `figure` | | a real constellation by its IAU abbreviation (`"ori"`, `"uma"`), `"random"`, a drawn one `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, or a list of these; replaces `arms` and `stars`. A figure keeps exactly its own lines (no joins): it starts at the first line tip drawn, numbers run along the lines in the order they were drawn (for a drawn figure, the order `lines` lists them), and a part drawn apart (Serpens) gets its own start. A well-known part: `"big_dipper"`, or any strokes of a figure, `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori` lists them) |
+| `figure` | | a constellation (Sky & Telescope / IAU chart lines) by its IAU abbreviation (`"ori"`, `"uma"`), `"random"`, a drawn one `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, or a list of these; replaces `arms` and `stars`. A figure keeps exactly its own lines (no joins): it starts at the first line tip drawn, numbers run along the lines in the order they were drawn (for a drawn figure, the order `lines` lists them), and a part drawn apart (Serpens) gets its own start. An asterism by name (`"big_dipper"`, `"summer_triangle"`; `skilltree figures` lists them), or any strokes of a figure, `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori` lists them) |
 | `star_gap` | `1.0` | distance between linked stars |
 
 ### ring
@@ -162,6 +162,10 @@ line that bends or a star touching another is easily misread.
 
 ## License
 
-MIT. The real constellation lines (`skilltree_gen/data/constellations.lines.json`) come from
-[d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD-3-Clause; see
-`skilltree_gen/data/LICENSE.d3-celestial`. Tight stars are nudged apart so no two nodes overlap.
+MIT, except the two figure files in `skilltree_gen/data/`, which stay CC BY-SA (see
+`skilltree_gen/data/NOTICE`): `snt.lines.json` holds Sky & Telescope's figures, the ones on the IAU's
+constellation charts (the IAU itself defines only names and boundaries, not lines), from Stellarium's
+`western_SnT` sky culture; `asterisms.lines.json` holds Stellarium's western asterisms. Star positions
+come from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause,
+`skilltree_gen/data/LICENSE.d3-celestial`). `tools/build_figures.py` rebuilds both files. Tight stars are
+nudged apart so no two nodes overlap.

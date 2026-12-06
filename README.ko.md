@@ -135,7 +135,7 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 | `bend` | `60` | 별 하나에서 꺾이는 최대 각도 |
 | `room` | `5.0` | 별자리 하나가 차지하는 하늘 넓이 |
 | `fan` | `0` | `0`이면 별자리가 흩어지고 각자 시작 칸, 아니면 가운데 시작 칸 하나에 별자리 최대 2개가 별 간격만큼 떨어져 이 각도만큼 퍼집니다 |
-| `figure` | | 진짜 별자리의 IAU 약자(`"ori"`, `"uma"`), `"random"`, 직접 그린 별자리 `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, 또는 이것들의 목록. `arms`와 `stars` 대신 씁니다. 별자리는 원래 선만 그대로 씁니다(합류 없음). 처음 그은 선 끝 별에서 시작하고, 번호는 선을 그은 순서를 따라 붙습니다(직접 그린 별자리는 `lines`에 적은 순서). 떨어져 그려진 부분(뱀자리 등)은 따로 시작 칸을 가집니다. 잘 알려진 부분만: `"big_dipper"`(북두칠성), 또는 별자리의 획을 골라 `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori`로 획 목록을 봅니다) |
+| `figure` | | 별자리(IAU 도표의 Sky & Telescope 선)의 IAU 약자(`"ori"`, `"uma"`), `"random"`, 직접 그린 별자리 `{stars = [[x, y], ...], lines = [[0, 1], ...], start = 0}`, 또는 이것들의 목록. `arms`와 `stars` 대신 씁니다. 별자리는 원래 선만 그대로 씁니다(합류 없음). 처음 그은 선 끝 별에서 시작하고, 번호는 선을 그은 순서를 따라 붙습니다(직접 그린 별자리는 `lines`에 적은 순서). 떨어져 그려진 부분(뱀자리 등)은 따로 시작 칸을 가집니다. 성군을 이름으로(`"big_dipper"` 북두칠성, `"summer_triangle"` 여름의 대삼각형 등, `skilltree figures`로 목록을 봅니다), 또는 별자리의 획을 골라 `{name = "ori", strokes = [1, 4]}` (`skilltree figures ori`로 획 목록을 봅니다) |
 | `star_gap` | `1.0` | 이어진 별 사이 거리 |
 
 ### ring
@@ -161,6 +161,8 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 
 ## 라이선스
 
-MIT. 진짜 별자리 선(`skilltree_gen/data/constellations.lines.json`)은
-[d3-celestial](https://github.com/ofrohn/d3-celestial)(© 2015 Olaf Frohn, BSD-3-Clause)에서 가져왔습니다.
-`skilltree_gen/data/LICENSE.d3-celestial`을 보세요. 너무 붙은 별은 칸이 겹치지 않도록 조금씩 벌려 놓습니다.
+MIT입니다. 다만 `skilltree_gen/data/`의 별자리 파일 두 개는 CC BY-SA로 남습니다(`skilltree_gen/data/NOTICE` 참고).
+`snt.lines.json`은 IAU 별자리 도표에 그려진 Sky & Telescope의 선으로, Stellarium의 `western_SnT`에서 가져왔습니다
+(IAU가 공식으로 정한 것은 이름과 경계뿐이고 선은 정하지 않았습니다). `asterisms.lines.json`은 Stellarium 기본 하늘의 성군입니다.
+별 위치는 [d3-celestial](https://github.com/ofrohn/d3-celestial)(BSD-3-Clause, `skilltree_gen/data/LICENSE.d3-celestial`)에서
+가져왔고, `tools/build_figures.py`로 두 파일을 다시 만들 수 있습니다. 너무 붙은 별은 칸이 겹치지 않도록 조금씩 벌려 놓습니다.

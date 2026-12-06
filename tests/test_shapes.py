@@ -306,3 +306,10 @@ def test_famous_parts_and_chosen_strokes():
     assert len(t.nodes) == 3
     with pytest.raises(ValueError, match="strokes run from 1"):
         build("constellation", {"figure": {"name": "ori", "strokes": [9]}})
+
+
+def test_asterisms_by_name():
+    from skilltree_gen.figures import asterism_names
+    assert {"big_dipper", "summer_triangle", "little_dipper"} <= set(asterism_names())
+    t = build("constellation", {"figure": "summer_triangle"})
+    assert len(t.nodes) == 3 and len(t.edges) == 3

@@ -1,7 +1,10 @@
 """Star figures for the constellation shape: the 88 real ones, or ones you draw.
 
-The real lines come from d3-celestial (data/constellations.lines.json,
-BSD-3-Clause, see data/LICENSE.d3-celestial). A figure here is plain
+The real lines are Sky & Telescope's, the ones on the IAU's constellation
+charts (data/snt.lines.json), and the asterisms are Stellarium's western ones
+(data/asterisms.lines.json); both CC BY-SA, see data/NOTICE. Star positions
+come from d3-celestial (BSD-3-Clause, data/LICENSE.d3-celestial).
+tools/build_figures.py rebuilds both files. A figure here is plain
 geometry: star positions on the page (y grows downward), the lines between
 them, and the star the figure starts from.
 """
@@ -15,11 +18,12 @@ from importlib import resources
 Figure = tuple[list[tuple[float, float]], list[list[int]], int]   # stars, strokes (stars in drawing order), start
 
 
-FAMOUS = {"big_dipper": ("uma", [1])}   # well-known parts: a figure and which of its strokes (from 1)
-
-
 def real_names() -> list[str]:
     return sorted(_real())
+
+
+def asterism_names() -> list[str]:
+    return sorted(_real("asterisms"))
 
 
 def strokes_of(name: str) -> list[int]:
@@ -37,15 +41,16 @@ def _keep(stars, strokes, chosen: list[int], name: str):
     return [stars[i] for i in used], [[new[i] for i in st] for st in picked]
 
 
-_cache: dict[str, list] = {}
+_cache: dict[str, dict[str, list]] = {}
 
 
-def _real() -> dict[str, list]:
-    if not _cache:
-        text = resources.files("skilltree_gen").joinpath("data/constellations.lines.json").read_text("utf-8")
+def _real(kind: str = "snt") -> dict[str, list]:
+    if kind not in _cache:
+        text = resources.files("skilltree_gen").joinpath(f"data/{kind}.lines.json").read_text("utf-8")
+        _cache[kind] = {}
         for f in json.loads(text)["features"]:
-            _cache.setdefault(f["id"].lower(), []).extend(f["geometry"]["coordinates"])
-    return _cache
+            _cache[kind].setdefault(f["id"].lower(), []).extend(f["geometry"]["coordinates"])
+    return _cache[kind]
 
 
 def _project(lines: list) -> tuple[list[tuple[float, float]], list[list[int]]]:
@@ -115,15 +120,14 @@ def pick(v, rng: random.Random) -> list[Figure]:
             out.append((stars, strokes, int(f.get("start", _start(strokes)))))
             continue
         name = str(f).lower()
-        if name in FAMOUS:
-            real, chosen = FAMOUS[name]
-            stars, strokes = _keep(*_project(_real()[real]), chosen, name)
+        if name in _real("asterisms"):
+            stars, strokes = _project(_real("asterisms")[name])
             out.append((stars, strokes, _start(strokes)))
             continue
         if name == "random":
             name = rng.choice(real_names())
         if name not in _real():
-            raise ValueError(f"figure {f!r}: not a constellation; one of {', '.join(real_names() + sorted(FAMOUS))} or random")
+            raise ValueError(f"figure {f!r}: not a constellation or asterism (skilltree figures lists them)")
         stars, strokes = _project(_real()[name])
         out.append((stars, strokes, _start(strokes)))
     return out

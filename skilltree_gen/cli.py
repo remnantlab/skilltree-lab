@@ -7,7 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from .figures import FAMOUS, as_toml, real_names, strokes_of, trace
+from .figures import as_toml, asterism_names, real_names, strokes_of, trace
 from .shapes import SHAPES, build
 from .svg import render
 
@@ -36,7 +36,8 @@ def main(argv: list[str] | None = None) -> int:
             for i, n in enumerate(strokes_of(a.name), 1):
                 print(f"stroke {i}: {n} stars")
         else:
-            print(" ".join(real_names()), "|", " ".join(sorted(FAMOUS)))
+            print("constellations:", " ".join(real_names()))
+            print("asterisms:", " ".join(asterism_names()))
         return 0
     if a.cmd == "trace":
         print(as_toml(trace(a.picture, a.erode)), end="")
