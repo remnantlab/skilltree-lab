@@ -4,3 +4,4 @@ groups = 5
 stars = [5, 8]
 fork = 0.35
 bend = 55
+merge = 0.5

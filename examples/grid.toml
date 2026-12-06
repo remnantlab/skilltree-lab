@@ -1,6 +1,6 @@
 shape = "grid"
-seed = 3
+seed = 16
 columns = 3
 rows = 6
 per_row = [1, 2]
-diagonal = 0.3
+merge = 0.5

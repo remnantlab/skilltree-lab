@@ -48,7 +48,7 @@ def test_how_many_ways_one_node_splits():
     ("branch", {"widths": [2, 3, 4, 3, 2], "capstone": True}),
     ("spine", {"length": 6, "branches": 5, "per_node": 2, "branch_length": 3, "branch_children": 2, "capstone": True}),
     ("constellation", {"groups": 5, "stars": [5, 9], "fork": 0.5}),
-    ("grid", {"columns": 4, "rows": 7, "per_row": [1, 3], "diagonal": 0.6, "capstone": True}),
+    ("grid", {"columns": 4, "rows": 7, "per_row": [1, 3], "capstone": True}),
     ("spine", {"length": 9, "branches": 3, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
     ("ring", {}),
 ])
@@ -116,3 +116,29 @@ def test_grid_and_constellation_have_several_starts():
     assert all(t.nodes[s].y == 0 or True for s in t.starts)
     t = build("constellation", {"groups": 4})
     assert len(t.starts) == 4                     # every figure begins at its own star, no hub
+
+
+@pytest.mark.parametrize("shape", [s for s in SHAPES if s not in ("ring", "zigzag")])
+def test_merges_start_from_their_tier_and_never_cross(shape):
+    for seed in range(20):
+        plain, t = build(shape, {}, seed), build(shape, {"merge": 1.0, "merge_from": 2}, seed)
+        extra = t.edges[len(plain.edges):]
+        assert t.edges[:len(plain.edges)] == plain.edges   # joining only adds lines
+        tier = {n.id: n.tier for n in t.nodes}
+        assert all(tier[a] >= 2 and tier[b] == tier[a] + 1 for a, b in extra)
+        assert not _crosses(t), (shape, seed)
+        up = {b: a for a, b in plain.edges}
+
+        def piece(n):
+            while n in up:
+                n = up[n]
+            return n
+        assert all(piece(a) == piece(b) for a, b in extra)   # star figures and grid roots stay apart
+
+
+def test_merge_is_off_unless_asked_and_ring_has_none():
+    assert build("branch", {"merge": False}).edges == build("branch", {}).edges
+    assert len(build("grid", {"merge": True}, 1).edges) >= len(build("grid", {}, 1).edges)
+    for shape in ("ring", "zigzag"):
+        with pytest.raises(ValueError, match="unknown setting"):
+            build(shape, {"merge": 0.5})

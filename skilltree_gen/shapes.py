@@ -201,7 +201,6 @@ def grid(p: dict, rng: random.Random) -> Tree:
     """Diablo II-style: skills on a sparse grid, prerequisites mostly straight down, several starts."""
     cols, rows = p.get("columns", 3), p.get("rows", 6)
     per_row = _range(p.get("per_row", [1, 2]))    # skills in one row
-    diagonal = p.get("diagonal", 0.25)             # chance a skill also needs the one up-left or up-right
     capstone = p.get("capstone", False)
     sx, sy = p.get("spacing_x", 1.5), p.get("spacing_y", 1.0)
     t = Tree("grid", starts=[])
@@ -221,11 +220,11 @@ def grid(p: dict, rng: random.Random) -> Tree:
             above = [rr for rr in range(r - 1, -1, -1) if (rr, c) in cell]
             if above:                              # straight down from the nearest skill in the column
                 t.link(cell[above[0], c], nid)
-            for side in (-1, 1):                   # a diagonal from the row just above, never crossing another
+            for side in (-1, 1) if not above else ():  # else a diagonal from the row just above, never crossing
                 src = (r - 1, c + side)
                 crossing = (r - 1, c) in cell and (r, c + side) in cell and \
                     (cell[r - 1, c], cell[r, c + side]) in t.edges
-                if src in cell and not crossing and (not above or rng.random() < diagonal):
+                if src in cell and not crossing:
                     t.link(cell[src], nid)
                     break
             if not any(e[1] == nid for e in t.edges):
@@ -344,6 +343,76 @@ def ring(p: dict, rng: random.Random) -> Tree:
     return t
 
 
+def _cross(A, B, C, D) -> bool:
+    def ccw(P, Q, R):
+        return (Q[0] - P[0]) * (R[1] - P[1]) - (Q[1] - P[1]) * (R[0] - P[0])
+    return ccw(A, B, C) * ccw(A, B, D) < 0 and ccw(C, D, A) * ccw(C, D, B) < 0
+
+
+def _off_line(P, A, B) -> float:
+    """Distance from point P to the segment A-B."""
+    ax, ay, bx, by = B[0] - A[0], B[1] - A[1], P[0] - A[0], P[1] - A[1]
+    k = max(0.0, min(1.0, (ax * bx + ay * by) / (ax * ax + ay * ay)))
+    return math.dist(P, (A[0] + k * ax, A[1] + k * ay))
+
+
+def add_merges(t: Tree, chance: float, first: int, reach: float, rng: random.Random) -> None:
+    """Join lines: a node may also need a nearby node one tier above it, whose tier is at least `first`.
+
+    The line is at most `reach` typical line lengths long, comes from the same side as the node's own
+    line, crosses no line, passes no node, leaves every line it meets at a clear angle, and keeps one
+    node away from any other join, so it reads as a second prerequisite, not a ladder or a tangle.
+    """
+    t.set_tiers()
+    pos = {n.id: (n.x, n.y) for n in t.nodes}
+    lengths = sorted(math.dist(pos[a], pos[b]) for a, b in t.edges)
+    unit = lengths[len(lengths) // 2]
+
+    def clear(a: int, b: int) -> bool:
+        A, B = pos[a], pos[b]
+        for c, d in t.edges:
+            if {c, d} & {a, b}:
+                shared = a if a in (c, d) else b       # lines meeting at a node must not lie along each other
+                other = pos[d if c == shared else c]
+                far_end = B if shared == a else A
+                u = (far_end[0] - pos[shared][0], far_end[1] - pos[shared][1])
+                v = (other[0] - pos[shared][0], other[1] - pos[shared][1])
+                cos = (u[0] * v[0] + u[1] * v[1]) / (math.hypot(*u) * math.hypot(*v))
+                if cos > math.cos(math.radians(25)):
+                    return False
+            elif _cross(A, B, pos[c], pos[d]):
+                return False
+        return all(_off_line(pos[n], A, B) > 0.35 * unit for n in pos if n not in (a, b))
+
+    parent = {b: a for a, b in reversed(t.edges)}       # each node's own (first) line in
+    touch: dict[int, set[int]] = {n.id: {n.id} for n in t.nodes}
+    for a, b in t.edges:
+        touch[a].add(b)
+        touch[b].add(a)
+    busy: set[int] = set()                               # joins and the nodes next to them
+
+    def piece(n: int) -> int:                            # the start a node grew from; pieces never join
+        while n in parent:
+            n = parent[n]
+        return n
+
+    def same_side(m: int, n: int) -> bool:
+        P, M, N = pos[parent[n]], pos[m], pos[n]
+        return (N[0] - M[0]) * (N[0] - P[0]) + (N[1] - M[1]) * (N[1] - P[1]) > 0
+
+    for n in t.nodes:
+        if n.tier - 1 < first or n.id in busy or n.id not in parent or rng.random() >= chance:
+            continue
+        near = [m for m in t.nodes if m.tier == n.tier - 1 and (m.id, n.id) not in t.edges and m.id not in busy
+                and piece(m.id) == piece(n.id) and math.dist(pos[m.id], pos[n.id]) <= reach * unit and same_side(m.id, n.id)]
+        near.sort(key=lambda m: math.dist(pos[m.id], pos[n.id]))
+        for m in near:
+            if clear(m.id, n.id):
+                t.link(m.id, n.id)
+                busy |= touch[m.id] | touch[n.id]
+                break
+
+
 SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
@@ -351,7 +420,13 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
     if shape not in SHAPES:
         raise ValueError(f"unknown shape {shape!r}; one of {', '.join(SHAPES)}")
     seen = _Seen(params)
-    t = SHAPES[shape](seen, random.Random(seed))
+    rng = random.Random(seed)
+    t = SHAPES[shape](seen, rng)
+    if shape not in ("ring", "zigzag"):            # the ring's bridges already join its arms; zigzag lanes never join
+        m = seen.get("merge", False)
+        chance = 0.3 if m is True else float(m or 0)
+        if chance:
+            add_merges(t, chance, seen.get("merge_from", 2), seen.get("merge_reach", 2.0), rng)
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word
         raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")

@@ -39,6 +39,18 @@ Distances are in node widths.
 | `shape` | | `branch`, `grid`, `zigzag`, `spine`, `constellation` or `ring` |
 | `seed` | `0` | same seed, same tree |
 
+### Join lines (every shape but `zigzag` and `ring`)
+
+A join gives a node a second prerequisite: a nearby node one tier above it. Joins are off unless asked for.
+A join never crosses a line, never comes from the far side, never sits next to another join, and never
+links two pieces grown from different starts, so star figures and separate roots stay apart.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `merge` | `false` | `true` (same as `0.3`), `false`, or the chance each node gets a join |
+| `merge_from` | `2` | the upper end of a join is at least this tier (the start is tier 0) |
+| `merge_reach` | `2.0` | longest join, in typical line lengths |
+
 ### branch
 
 | Setting | Default | Meaning |

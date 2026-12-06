@@ -2,3 +2,4 @@ shape = "branch"
 seed = 4
 tiers = 4
 children = [[2], [1, 2], [1, 2], [1]]
+merge = 0.5

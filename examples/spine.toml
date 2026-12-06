@@ -6,3 +6,4 @@ per_node = [1, 2]
 branch_length = [2, 3]
 branch_children = [1, 2]
 capstone = true
+merge = 0.5
