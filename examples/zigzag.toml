@@ -2,4 +2,3 @@ shape = "zigzag"
 length = 8
 swing = 0.8
 lanes = 2
-cross_every = 3

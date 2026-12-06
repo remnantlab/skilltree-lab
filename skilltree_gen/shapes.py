@@ -57,110 +57,167 @@ class Tree:
 
 
 def _range(v) -> tuple[int, int]:
-    """A count given as 3 or as [1, 3]."""
-    return (v, v) if isinstance(v, int) else (int(v[0]), int(v[-1]))   # 3, [3] or [1, 3]
+    """A count given as 3, [3] or [1, 3]."""
+    return (v, v) if isinstance(v, int) else (int(v[0]), int(v[-1]))
 
 
 def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
     """children = 2, [1, 3], or one of those per tier: [[2, 3], 2, [1, 2]] (the last repeats)."""
-    if isinstance(v, list) and v and isinstance(v[0], list | int) and not (len(v) == 2 and all(isinstance(x, int) for x in v)):
+    if isinstance(v, list) and v and not (len(v) == 2 and all(isinstance(x, int) for x in v)):
         out = [_range(x) for x in v]
         return (out + [out[-1]] * tiers)[:tiers]
     return [_range(v)] * tiers
 
 
 def branch(p: dict, rng: random.Random) -> Tree:
-    """Diablo-style tree: a root that splits downwards, tier by tier."""
+    """Diablo-style tree on a grid: rows that split, can join again, and can end in one capstone."""
     tiers, width = p.get("tiers", 4), p.get("max_width", 8)
+    widths = p.get("widths")                       # optional: nodes in each row by hand, e.g. [2, 3, 3, 2]
+    merge = p.get("merge", 0.0)                    # chance a node also hangs off the parent beside its own
+    capstone = p.get("capstone", False)            # one last node that every node of the last row leads to
     sx, sy = p.get("spacing_x", 1.0), p.get("spacing_y", 1.0)
     per_tier = _per_tier(p.get("children", [1, 3]), tiers)
     t = Tree("branch")
     row = [t.add(0, 0)]
-    for depth in range(1, tiers + 1):
-        lo, hi = per_tier[depth - 1]
-        kids: list[tuple[int, int]] = []        # (parent, how many)
-        room = width
-        for i, parent in enumerate(row):
-            left = len(row) - i - 1              # keep one child for each parent still to come
-            k = max(1, min(rng.randint(lo, hi), room - left))
-            kids.append((parent, k))
-            room -= k
-        n = sum(k for _, k in kids)
-        nxt, i = [], 0
-        for parent, k in kids:
-            for _ in range(k):
-                nxt.append(t.add((i - (n - 1) / 2) * sx, depth * sy, parent))
-                i += 1
+    for depth in range(1, (len(widths) if widths else tiers) + 1):
+        if widths:                                 # fixed sizes: each node hangs off the parent at the same share across
+            n = widths[depth - 1]
+            parents = [row[min(len(row) - 1, i * len(row) // n)] for i in range(n)]
+        else:
+            lo, hi = per_tier[depth - 1]
+            parents, room = [], width
+            for i, parent in enumerate(row):
+                left = len(row) - i - 1            # keep one child for each parent still to come
+                k = max(1, min(rng.randint(lo, hi), room - left))
+                parents += [parent] * k
+                room -= k
+            n = len(parents)
+        nxt = []
+        for i, parent in enumerate(parents):
+            nid = t.add((i - (n - 1) / 2) * sx, depth * sy, parent)
+            j = row.index(parent)
+            # a second parent beside the first, toward the side this node leans; only the outermost child
+            # of a parent may reach across, so no two lines ever cross
+            right = (i - (n - 1) / 2) > (j - (len(row) - 1) / 2)
+            edge = (i == n - 1 or parents[i + 1] != parent) if right else (i == 0 or parents[i - 1] != parent)
+            side = j + (1 if right else -1)
+            if merge and edge and 0 <= side < len(row) and rng.random() < merge:
+                t.link(row[side], nid)
+            nxt.append(nid)
         row = nxt
+    if capstone:
+        cap = t.add(0, (len(widths) if widths else tiers) * sy + sy)
+        for nid in row:
+            t.link(nid, cap)
     return t
 
 
 def zigzag(p: dict, rng: random.Random) -> Tree:
-    """Chains that swing left and right as they go down; several can run side by side."""
+    """Chains that swing left and right as they go down; several can run side by side, never joined."""
     length, swing, lanes = p.get("length", 8), p.get("swing", 0.8), p.get("lanes", 1)
-    cross = p.get("cross_every", 0)              # 0: lanes never meet; n: a link every n steps
     gap = p.get("lane_gap", 2 * swing + 1.2)
     step = p.get("step", 1.0)
     t = Tree("zigzag")
     start = t.add((lanes - 1) * gap / 2, -step)
-    lane_nodes = []
     for lane in range(lanes):
-        prev, ids = start, []
+        prev = start
         for i in range(length):
             x = lane * gap + (swing if i % 2 else -swing)   # every lane swings the same way, so none cross
             prev = t.add(x, i * step, prev)
-            ids.append(prev)
-        lane_nodes.append(ids)
-    if cross:
-        for lane in range(lanes - 1):
-            for i in range(cross - 1, length, cross):
-                t.link(lane_nodes[lane][i], lane_nodes[lane + 1][i])
     return t
 
 
 def spine(p: dict, rng: random.Random) -> Tree:
-    """A straight trunk with side branches hanging off it."""
+    """A straight trunk with side branches beside the node they grow from; the trunk spreads to make room."""
     length, count = p.get("length", 8), p.get("branches", 3)
     lo, hi = _range(p.get("branch_length", [1, 3]))
     plo, phi = _range(p.get("per_node", 1))          # branches on one trunk node
     clo, chi = _range(p.get("branch_children", 1))   # 1: a plain line; 2+: the branch forks
     sides = {"left": [-1], "right": [1]}.get(p.get("sides", "both"), [-1, 1])
-    step, out = p.get("step", 1.0), p.get("branch_step", 1.0)   # trunk spacing; sideways per branch node
-    drop = p.get("branch_drop", 0.35)                           # how far below its trunk node a branch starts
-    t = Tree("spine")
-    trunk = [t.add(0, 0)]
-    for i in range(1, length):
-        trunk.append(t.add(0, i * step, trunk[-1]))
-    spots = rng.sample(range(1, length), min(count, length - 1))
-    ROW = p.get("branch_row", 0.7)                    # vertical room one leaf of a branch takes
+    step, out = p.get("step", 1.0), p.get("branch_step", 1.0)   # least trunk spacing; sideways per branch node
+    row = p.get("branch_row", 0.7)                   # vertical room one branch tip takes
+    capstone = p.get("capstone", False)              # one last node below the trunk
 
     def grow(left: int) -> list:
         """A branch as nested lists: each node is the list of its children."""
-        if left <= 0:
-            return []
-        return [grow(left - 1) for _ in range(rng.randint(clo, chi))]
+        return [] if left <= 0 else [grow(left - 1) for _ in range(rng.randint(clo, chi))]
 
     def leaves(sub: list) -> int:
         return max(1, sum(leaves(c) for c in sub))
 
+    # decide every branch first, so each trunk node's band can be as tall as what hangs off it
+    hangs: dict[int, list[tuple[int, list]]] = {}
+    k = 0
+    for at in sorted(rng.sample(range(1, length), min(count, length - 1))):
+        for _ in range(rng.randint(plo, phi)):
+            hangs.setdefault(at, []).append((sides[k % len(sides)], [grow(rng.randint(lo, hi) - 1)]))
+            k += 1
+    need = [max([sum(leaves(b) * row for s, b in hangs.get(i, []) if s == side) for side in (-1, 1)] + [step])
+            for i in range(length)]
+
+    t = Tree("spine")
+    trunk, y = [], 0.0
+    for i in range(length):
+        if i:
+            y += (need[i - 1] + need[i]) / 2           # half of each neighbouring band
+        trunk.append(t.add(0, y, trunk[-1] if trunk else None))
+
     def place(sub: list, parent: int, side: int, depth: int, top: float) -> None:
         """Each node sits in the middle of the rows its leaves take, so nothing overlaps."""
         for c in sub:
-            h = leaves(c) * ROW
-            nid = t.add(side * depth * out, top + h / 2 - ROW / 2, parent)
+            h = leaves(c) * row
+            nid = t.add(side * depth * out, top + h / 2 - row / 2, parent)
             place(c, nid, side, depth + 1, top)
             top += h
 
-    free = {-1: 0.0, 1: 0.0}                          # first free row on each side
-    k = 0
-    for at in sorted(spots):
-        for _ in range(rng.randint(plo, phi)):
-            side = sides[k % len(sides)]
-            k += 1
-            branch = [grow(rng.randint(lo, hi) - 1)]
-            top = max(at * step + drop, free[side])
-            place(branch, trunk[at], side, 1, top)
-            free[side] = top + leaves(branch) * ROW
+    for at, items in hangs.items():
+        for side in (-1, 1):
+            mine = [b for s, b in items if s == side]
+            top = t.nodes[trunk[at]].y - (sum(leaves(b) for b in mine) * row - row) / 2
+            for b in mine:
+                place(b, trunk[at], side, 1, top)
+                top += leaves(b) * row
+    if capstone:
+        t.add(0, y + max(step, need[-1]), trunk[-1])
+    return t
+
+
+def constellation(p: dict, rng: random.Random) -> Tree:
+    """Small star figures, each a wandering chain with a fork or two, around one start."""
+    groups = p.get("groups", 4)
+    lo, hi = _range(p.get("stars", [4, 7]))         # stars in one figure
+    fork = p.get("fork", 0.3)                       # chance a star starts a short side chain
+    bend = p.get("bend", 60)                        # most degrees a chain turns at one star
+    dist = p.get("distance", 4.0)                   # how far the figures sit from the start
+    gap = p.get("star_gap", 1.0)                    # distance between linked stars
+    t = Tree("constellation")
+    hub = t.add(0, 0)
+
+    def free(x: float, y: float) -> bool:
+        return all((n.x - x) ** 2 + (n.y - y) ** 2 >= (0.75 * gap) ** 2 for n in t.nodes)
+
+    for g in range(groups):
+        a0 = 2 * math.pi * g / groups - math.pi / 2
+        r = dist
+        while not free(r * math.cos(a0), r * math.sin(a0)):   # a figure grown into this spot: go further out
+            r += gap / 2
+        head = t.add(r * math.cos(a0), r * math.sin(a0), hub)
+        chains = [(head, a0, rng.randint(lo, hi) - 1)]
+        while chains:
+            prev, ang, left = chains.pop()
+            while left > 0:
+                for _ in range(12):                 # a few tries at a spot that is not on another star
+                    na = ang + math.radians(rng.uniform(-bend, bend))
+                    nx = t.nodes[prev].x + gap * math.cos(na)
+                    ny = t.nodes[prev].y + gap * math.sin(na)
+                    if free(nx, ny):
+                        break
+                else:
+                    break                           # boxed in: the chain ends here
+                prev, ang, left = t.add(nx, ny, prev), na, left - 1
+                if left > 1 and rng.random() < fork:
+                    chains.append((prev, ang + math.radians(rng.choice([-70, 70])), rng.randint(1, left - 1)))
+                    left -= 1
     return t
 
 
@@ -229,7 +286,7 @@ def ring(p: dict, rng: random.Random) -> Tree:
     return t
 
 
-SHAPES = {"branch": branch, "zigzag": zigzag, "spine": spine, "ring": ring}
+SHAPES = {"branch": branch, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
 def build(shape: str, params: dict, seed: int = 0) -> Tree:

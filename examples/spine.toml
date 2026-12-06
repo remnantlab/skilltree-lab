@@ -1,7 +1,8 @@
 shape = "spine"
 seed = 2
-length = 9
+length = 7
 branches = 3
 per_node = [1, 2]
 branch_length = [2, 3]
 branch_children = [1, 2]
+capstone = true

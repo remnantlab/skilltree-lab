@@ -6,13 +6,14 @@ Lay out skill trees from a shape and a few numbers. **Every number is a setting*
 how many tiers, how many ways one node splits, how many lanes, how far apart
 nodes stand. The same seed always gives the same tree.
 
-Four shapes:
+Five shapes:
 
 | Shape | Looks like |
 |---|---|
 | `branch` | a root splitting downwards, tier by tier (Diablo, WoW talents) |
-| `zigzag` | chains swinging left and right, side by side |
+| `zigzag` | chains swinging left and right, side by side, never joined |
 | `spine` | a straight trunk with side branches that can fork again |
+| `constellation` | small star figures around one start (Grim Dawn, Skyrim) |
 | `ring` | a hub, arms fanning out like wedges, bridges in the gaps between arms |
 
 ```
@@ -34,7 +35,7 @@ Distances are in node widths.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `shape` | | `branch`, `zigzag`, `spine` or `ring` |
+| `shape` | | `branch`, `zigzag`, `spine`, `constellation` or `ring` |
 | `seed` | `0` | same seed, same tree |
 
 ### branch
@@ -44,6 +45,9 @@ Distances are in node widths.
 | `tiers` | `4` | tiers below the root |
 | `children` | `[1, 3]` | how many ways one node splits; one value for all tiers, or one per tier: `[[3], [2, 3], [1, 2]]` (the last repeats) |
 | `max_width` | `8` | most nodes one tier may hold |
+| `widths` | | nodes in each row by hand, e.g. `[2, 3, 4, 3, 2]`; replaces `tiers` and `children` |
+| `merge` | `0.0` | chance a node also hangs off the parent beside its own (two prerequisites); lines never cross |
+| `capstone` | `false` | one last node that every node of the last row leads to |
 | `spacing_x` | `1.0` | distance between nodes of a tier |
 | `spacing_y` | `1.0` | distance between tiers |
 
@@ -54,7 +58,6 @@ Distances are in node widths.
 | `length` | `8` | nodes in each chain |
 | `lanes` | `1` | chains side by side, all starting from one node |
 | `swing` | `0.8` | how far a chain swings left and right |
-| `cross_every` | `0` | link neighbouring lanes every n steps (0: never) |
 | `lane_gap` | `2 × swing + 1.2` | distance between lanes |
 | `step` | `1.0` | distance between steps down |
 
@@ -71,7 +74,20 @@ Distances are in node widths.
 | `step` | `1.0` | distance between trunk nodes |
 | `branch_step` | `1.0` | sideways distance per branch node |
 | `branch_row` | `0.7` | vertical room one branch tip takes |
-| `branch_drop` | `0.35` | how far below its trunk node a branch starts |
+| `capstone` | `false` | one last node below the trunk |
+
+### constellation
+
+Small star figures around one start, like devotion constellations.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `groups` | `4` | figures |
+| `stars` | `[4, 7]` | stars in one figure |
+| `fork` | `0.3` | chance a star starts a short side chain |
+| `bend` | `60` | most degrees a chain turns at one star |
+| `distance` | `4.0` | how far the figures sit from the start |
+| `star_gap` | `1.0` | distance between linked stars |
 
 ### ring
 

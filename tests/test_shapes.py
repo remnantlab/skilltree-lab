@@ -18,8 +18,8 @@ def test_counts_are_obeyed():
     assert max(sum(1 for n in t.nodes if n.y == d) for d in range(6)) <= 6
     t = build("zigzag", {"length": 5, "lanes": 3})
     assert len(t.nodes) == 1 + 5 * 3
-    t = build("zigzag", {"length": 6, "lanes": 2, "cross_every": 2})
-    assert len(t.edges) == 2 * 6 + 3
+    t = build("zigzag", {"length": 6, "lanes": 2})
+    assert len(t.edges) == 2 * 6                       # lanes are never joined to each other
     t = build("spine", {"length": 6, "branches": 2, "branch_length": 2})
     assert len(t.nodes) == 6 + 2 * 2
     t = build("ring", {"arms": 4, "arm_tiers": [2, 4, 4], "bridge_tiers": [1, 2]})
@@ -44,7 +44,10 @@ def test_how_many_ways_one_node_splits():
 
 @pytest.mark.parametrize("shape,params", [
     ("branch", {"tiers": 4, "children": [1, 3], "max_width": 9}),
-    ("zigzag", {"lanes": 3, "cross_every": 2}),
+    ("zigzag", {"lanes": 3}),
+    ("branch", {"widths": [2, 3, 4, 3, 2], "merge": 1.0, "capstone": True}),
+    ("spine", {"length": 6, "branches": 5, "per_node": 2, "branch_length": 3, "branch_children": 2, "capstone": True}),
+    ("constellation", {"groups": 5, "stars": [5, 9], "fork": 0.5}),
     ("spine", {"length": 9, "branches": 3, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
     ("ring", {}),
 ])
@@ -59,3 +62,48 @@ def test_no_two_nodes_overlap(shape, params):
 def test_a_misspelt_setting_is_an_error():
     with pytest.raises(ValueError, match="unknown setting.*tierz"):
         build("branch", {"tierz": 3})
+
+
+def _crosses(t):
+    """Pairs of edges that cross each other (sharing an end does not count)."""
+    pos = {n.id: (n.x, n.y) for n in t.nodes}
+    def ccw(a, b, c):
+        return (c[1] - a[1]) * (b[0] - a[0]) - (b[1] - a[1]) * (c[0] - a[0])
+    out = []
+    for i, (a, b) in enumerate(t.edges):
+        for c, d in t.edges[i + 1:]:
+            if {a, b} & {c, d}:
+                continue
+            A, B, C, D = pos[a], pos[b], pos[c], pos[d]
+            if ccw(A, B, C) * ccw(A, B, D) < 0 and ccw(C, D, A) * ccw(C, D, B) < 0:
+                out.append(((a, b), (c, d)))
+    return out
+
+
+@pytest.mark.parametrize("shape,params", [
+    ("branch", {"widths": [2, 3, 4, 3, 2], "merge": 1.0, "capstone": True}),
+    ("branch", {"tiers": 4, "children": [1, 3], "merge": 0.7}),
+    ("zigzag", {"lanes": 3}),
+    ("spine", {"length": 8, "branches": 4, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
+])
+def test_no_lines_cross(shape, params):
+    for seed in range(20):
+        assert not _crosses(build(shape, params, seed)), (shape, seed)
+
+
+def test_merges_and_capstone():
+    t = build("branch", {"widths": [2, 3, 2], "merge": 1.0, "capstone": True})
+    parents = {}
+    for a, b in t.edges:
+        parents.setdefault(b, []).append(a)
+    assert any(len(v) == 2 for v in parents.values())      # some node has two parents
+    cap = t.nodes[-1]
+    assert len(parents[cap.id]) == 2 and cap.tier == max(n.tier for n in t.nodes)
+
+
+def test_spine_branches_stay_beside_their_node():
+    t = build("spine", {"length": 8, "branches": 4, "per_node": 2, "branch_length": 3, "branch_children": 2}, seed=3)
+    trunk = {n.id for n in t.nodes if n.x == 0}
+    for a, b in t.edges:
+        if a in trunk and b not in trunk:                   # the first node of a branch
+            assert abs(t.nodes[a].y - t.nodes[b].y) <= 2.5
