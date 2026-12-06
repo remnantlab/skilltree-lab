@@ -31,10 +31,13 @@ def main(argv: list[str] | None = None) -> int:
     if not shape:
         sys.exit(f"{a.config}: no shape (one of {', '.join(SHAPES)})")
     t = build(shape, cfg, seed)
+    for w in t.warnings:
+        print(f"warning: {w}", file=sys.stderr)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     data = {"shape": t.shape, "seed": seed,
-            "nodes": [{"id": n.id, "x": round(n.x, 3), "y": round(n.y, 3), "tier": n.tier} for n in t.nodes],
+            "nodes": [{"id": n.id, "x": round(n.x, 3), "y": round(n.y, 3), "tier": n.tier, "label": n.label}
+                      for n in t.nodes],
             "edges": [list(e) for e in t.edges], "starts": t.starts}
     (out / "tree.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     (out / "tree.svg").write_text(render(t), encoding="utf-8")

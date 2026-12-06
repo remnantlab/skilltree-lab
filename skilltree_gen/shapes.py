@@ -19,6 +19,7 @@ class Node:
     x: float
     y: float
     tier: int = 0
+    label: str = ""   # a1, b3...: fixed by the shape, not by joins, so joins can be named by it
 
 
 @dataclass
@@ -27,6 +28,7 @@ class Tree:
     nodes: list[Node] = field(default_factory=list)
     edges: list[tuple[int, int]] = field(default_factory=list)
     starts: list[int] = field(default_factory=lambda: [0])   # where a player may begin; tier 0
+    warnings: list[str] = field(default_factory=list)
 
     def add(self, x: float, y: float, parent: int | None = None) -> int:
         n = Node(len(self.nodes), x, y)
@@ -413,6 +415,80 @@ def add_merges(t: Tree, chance: float, first: int, reach: float, rng: random.Ran
                 break
 
 
+def _letters(i: int) -> str:
+    """0 -> a, 25 -> z, 26 -> aa."""
+    out = ""
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        out = chr(97 + r) + out
+    return out
+
+
+def set_labels(t: Tree) -> None:
+    """One start: it is 0, each line out of it is a letter. Several starts: each start is a letter, itself x0.
+    Within a letter, nodes count 1, 2, 3... outward along their own lines (first line in), nearest first."""
+    kids: dict[int, list[int]] = {}
+    has_parent: set[int] = set()
+    for a, b in t.edges:
+        if b not in has_parent and b not in t.starts:
+            has_parent.add(b)
+            kids.setdefault(a, []).append(b)
+    if len(t.starts) == 1:
+        t.nodes[t.starts[0]].label = "0"
+        heads = kids.get(t.starts[0], [])
+    else:
+        heads = t.starts
+    for i, head in enumerate(heads):
+        letter, k = _letters(i), 0
+        todo = deque([head])
+        if len(t.starts) > 1:
+            t.nodes[head].label = letter + "0"
+            todo = deque(kids.get(head, []))
+        while todo:
+            n = todo.popleft()
+            k += 1
+            t.nodes[n].label = f"{letter}{k}"
+            todo.extend(kids.get(n, []))
+
+
+def hand_joins(t: Tree, add: list, drop: list) -> None:
+    """joins = [["a3", "b2"]] adds a line; no_joins = [["a2", "a5"]] takes away one a join made."""
+    if not add and not drop:
+        return
+    t.set_tiers()
+    by = {n.label: n.id for n in t.nodes}
+    pos = {n.id: (n.x, n.y) for n in t.nodes}
+
+    def ids(pair) -> tuple[int, int]:
+        if len(pair) != 2 or any(x not in by for x in pair):
+            raise ValueError(f"join {pair}: no such node (labels look like 0, a1, b3)")
+        return by[pair[0]], by[pair[1]]
+
+    first_in: set[tuple[int, int]] = set()
+    seen_in: set[int] = set()
+    for a, b in t.edges:
+        if b not in seen_in:
+            first_in.add((a, b))
+            seen_in.add(b)
+    for pair in drop:
+        a, b = ids(pair)
+        e = (a, b) if (a, b) in t.edges else (b, a)
+        if e not in t.edges or e in first_in:
+            raise ValueError(f"no_joins {pair}: not a join (a node's own line cannot be taken away)")
+        t.edges.remove(e)
+    for pair in add:
+        a, b = ids(pair)
+        if (a, b) in t.edges or (b, a) in t.edges:
+            raise ValueError(f"joins {pair}: already linked")
+        if t.nodes[b].tier < t.nodes[a].tier:   # the line runs from the nearer node out
+            a, b = b, a
+        for c, d in t.edges:
+            if not {c, d} & {a, b} and _cross(pos[a], pos[b], pos[c], pos[d]):
+                t.warnings.append(f"joins {pair} crosses {t.nodes[c].label}-{t.nodes[d].label}")
+        t.link(a, b)
+
+
 SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
@@ -422,11 +498,13 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
     seen = _Seen(params)
     rng = random.Random(seed)
     t = SHAPES[shape](seen, rng)
+    set_labels(t)
     if shape not in ("ring", "zigzag"):            # the ring's bridges already join its arms; zigzag lanes never join
         m = seen.get("merge", False)
         chance = 0.3 if m is True else float(m or 0)
         if chance:
             add_merges(t, chance, seen.get("merge_from", 2), seen.get("merge_reach", 2.0), rng)
+    hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word
         raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")

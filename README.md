@@ -50,6 +50,14 @@ links two pieces grown from different starts, so star figures and separate roots
 | `merge` | `false` | `true` (same as `0.3`), `false`, or the chance each node gets a join |
 | `merge_from` | `2` | the upper end of a join is at least this tier (the start is tier 0) |
 | `merge_reach` | `2.0` | longest join, in typical line lengths |
+| `joins` | `[]` | joins by hand, by label: `[["a3", "b2"]]`; a crossing line gives a warning |
+| `no_joins` | `[]` | joins to take away, by label: `[["a2", "a5"]]`; a node's own line cannot go |
+
+Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
+each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
+Within a letter, nodes count `a1`, `a2`, `a3`... outward. A node a join reaches reads `a3 (+b2)`.
+Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
+or a changed count does: set the shape first, then the hand joins.
 
 ### branch
 

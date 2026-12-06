@@ -142,3 +142,29 @@ def test_merge_is_off_unless_asked_and_ring_has_none():
     for shape in ("ring", "zigzag"):
         with pytest.raises(ValueError, match="unknown setting"):
             build(shape, {"merge": 0.5})
+
+
+def test_labels_are_unique_and_fixed_by_the_shape():
+    for shape in SHAPES:
+        t = build(shape, {}, 3)
+        labels = [n.label for n in t.nodes]
+        assert len(set(labels)) == len(labels) and all(labels), shape
+    plain, joined = build("branch", {}, 3), build("branch", {"merge": 1.0}, 3)
+    assert [n.label for n in plain.nodes] == [n.label for n in joined.nodes]   # joins never rename
+
+
+def test_hand_joins():
+    t = build("branch", {"tiers": 3, "children": 2, "max_width": 99})
+    by = {n.label: n.id for n in t.nodes}
+    assert t.nodes[0].label == "0" and {"a1", "b1"} <= set(by)
+    j = build("branch", {"tiers": 3, "children": 2, "max_width": 99, "joins": [["a3", "b2"]]})
+    assert (by["a3"], by["b2"]) in j.edges or (by["b2"], by["a3"]) in j.edges
+    auto = build("branch", {"merge": 1.0}, 3)
+    a, b = auto.edges[len(build("branch", {}, 3).edges)]         # the first join the pass made
+    pair = [auto.nodes[a].label, auto.nodes[b].label]
+    less = build("branch", {"merge": 1.0, "no_joins": [pair]}, 3)
+    assert (a, b) not in less.edges and len(less.edges) == len(auto.edges) - 1
+    with pytest.raises(ValueError, match="no such node"):
+        build("branch", {"joins": [["a1", "zz9"]]})
+    with pytest.raises(ValueError, match="not a join"):
+        build("branch", {"no_joins": [["0", "a1"]]})

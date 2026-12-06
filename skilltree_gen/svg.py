@@ -20,6 +20,12 @@ def render(t: Tree) -> str:
         (ax, ay), (bx, by) = pos[a], pos[b]
         out.append(f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" '
                    f'stroke="#55555f" stroke-width="3"/>')
+    extra: dict[int, list[str]] = {}                # nodes a join reaches, and from where
+    seen: set[int] = set()
+    for a, b in t.edges:
+        if b in seen:
+            extra.setdefault(b, []).append(t.nodes[a].label)
+        seen.add(b)
     for n in t.nodes:
         x, y = pos[n.id]
         if n.id in t.starts:
@@ -28,5 +34,8 @@ def render(t: Tree) -> str:
             k = n.tier / top
             fill = f"rgb({int(140 - 100 * k)},{int(200 - 90 * k)},255)"
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R}" fill="{fill}"><title>#{n.id} tier {n.tier}</title></circle>')
+        text = n.label + (f" (+{', '.join(extra[n.id])})" if n.id in extra and len(extra[n.id]) < 3 else "")
+        out.append(f'<text x="{x + R + 2:.1f}" y="{y - R:.1f}" font-size="11" font-family="sans-serif" '
+                   f'fill="#c8c8d0">{text}</text>')
     out.append("</svg>")
     return "\n".join(out)
