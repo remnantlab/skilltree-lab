@@ -1,4 +1,4 @@
 shape = "zigzag"
 length = 8
-swing = 0.8
+swing = [0.3, 1.0]
 lanes = 2

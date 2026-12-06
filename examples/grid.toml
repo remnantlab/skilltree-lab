@@ -2,5 +2,5 @@ shape = "grid"
 seed = 3
 columns = 3
 rows = 6
-fill = 0.6
+per_row = [1, 2]
 diagonal = 0.3

@@ -62,6 +62,11 @@ def _range(v) -> tuple[int, int]:
     return (v, v) if isinstance(v, int) else (int(v[0]), int(v[-1]))
 
 
+def _span(v) -> tuple[float, float]:
+    """A size given as 0.8 or [0.4, 1.0]."""
+    return (v, v) if isinstance(v, (int, float)) else (float(v[0]), float(v[-1]))
+
+
 def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
     """children = 2, [1, 3], or one of those per tier: [[2, 3], 2, [1, 2]] (the last repeats)."""
     if isinstance(v, list) and v and not (len(v) == 2 and all(isinstance(x, int) for x in v)):
@@ -80,6 +85,7 @@ def branch(p: dict, rng: random.Random) -> Tree:
     per_tier = _per_tier(p.get("children", [1, 3]), tiers)
     t = Tree("branch")
     row = [t.add(0, 0)]
+    kids: dict[int, list[int]] = {}               # own children of each node, left to right
     for depth in range(1, (len(widths) if widths else tiers) + 1):
         if widths:                                 # fixed sizes: each node hangs off the parent at the same share across
             n = widths[depth - 1]
@@ -93,19 +99,35 @@ def branch(p: dict, rng: random.Random) -> Tree:
                 parents += [parent] * k
                 room -= k
             n = len(parents)
-        nxt = []
+        nxt, taken = [], set()                    # gaps between parents that already hold a join line
         for i, parent in enumerate(parents):
-            nid = t.add((i - (n - 1) / 2) * sx, depth * sy, parent)
+            nid = t.add(0, depth * sy, parent)
+            kids.setdefault(parent, []).append(nid)
             j = row.index(parent)
-            # a second parent beside the first, toward the side this node leans; only the outermost child
-            # of a parent may reach across, so no two lines ever cross
-            right = (i - (n - 1) / 2) > (j - (len(row) - 1) / 2)
-            edge = (i == n - 1 or parents[i + 1] != parent) if right else (i == 0 or parents[i - 1] != parent)
-            side = j + (1 if right else -1)
-            if merge and edge and 0 <= side < len(row) and rng.random() < merge:
+            # a second parent beside the first: only a parent's outermost child may reach across, toward
+            # its own side, and each gap takes one line, so no two lines ever cross
+            sides = ([-1] if i == 0 or parents[i - 1] != parent else []) +                     ([1] if i == n - 1 or parents[i + 1] != parent else [])
+            side = j + rng.choice(sides) if sides else -1
+            if merge and 0 <= side < len(row) and min(j, side) not in taken and rng.random() < merge:
+                taken.add(min(j, side))
                 t.link(row[side], nid)
             nxt.append(nid)
         row = nxt
+    # each node sits over its own children, so a lone child hangs straight down; leaves get one slot each
+    slot = 0
+
+    def place(a: int) -> None:
+        nonlocal slot
+        if a in kids:
+            for c in kids[a]:
+                place(c)
+            t.nodes[a].x = (t.nodes[kids[a][0]].x + t.nodes[kids[a][-1]].x) / 2
+        else:
+            t.nodes[a].x, slot = slot * sx, slot + 1
+
+    place(0)
+    for nd in t.nodes:
+        nd.x -= t.nodes[0].x
     if capstone:
         cap = t.add(0, (len(widths) if widths else tiers) * sy + sy)
         for nid in row:
@@ -115,16 +137,17 @@ def branch(p: dict, rng: random.Random) -> Tree:
 
 def zigzag(p: dict, rng: random.Random) -> Tree:
     """Chains that swing left and right as they go down; several can run side by side, never joined."""
-    length, swing, lanes = p.get("length", 8), p.get("swing", 0.8), p.get("lanes", 1)
-    gap = p.get("lane_gap", 2 * swing + 1.2)
-    step = p.get("step", 1.0)
+    length, lanes = p.get("length", 8), p.get("lanes", 1)
+    swing, step = _span(p.get("swing", [0.4, 1.0])), _span(p.get("step", [0.8, 1.2]))
+    gap = p.get("lane_gap", 2 * swing[1] + 1.2)    # wider than two full swings, so lanes never touch
     t = Tree("zigzag")
-    start = t.add((lanes - 1) * gap / 2, -step)
+    start = t.add((lanes - 1) * gap / 2, -1.0)
     for lane in range(lanes):
-        prev = start
-        for i in range(length):
-            x = lane * gap + (swing if i % 2 else -swing)   # every lane swings the same way, so none cross
-            prev = t.add(x, i * step, prev)
+        prev, y, side = start, 0.0, rng.choice((-1, 1))
+        for _ in range(rng.randint(*_range(length))):
+            prev = t.add(lane * gap + side * rng.uniform(*swing), y, prev)
+            y += rng.uniform(*step)
+            side = -side
     return t
 
 
@@ -186,14 +209,21 @@ def spine(p: dict, rng: random.Random) -> Tree:
 def grid(p: dict, rng: random.Random) -> Tree:
     """Diablo II-style: skills on a sparse grid, prerequisites mostly straight down, several starts."""
     cols, rows = p.get("columns", 3), p.get("rows", 6)
-    fill = p.get("fill", 0.6)                     # chance a cell holds a skill
+    per_row = _range(p.get("per_row", [1, 2]))    # skills in one row
     diagonal = p.get("diagonal", 0.25)             # chance a skill also needs the one up-left or up-right
     capstone = p.get("capstone", False)
     sx, sy = p.get("spacing_x", 1.5), p.get("spacing_y", 1.0)
     t = Tree("grid", starts=[])
     cell: dict[tuple[int, int], int] = {}
+    used = [0] * cols
     for r in range(rows):
-        picked = [c for c in range(cols) if rng.random() < fill] or [rng.randrange(cols)]
+        picked, free = [], list(range(cols))
+        for _ in range(min(cols, rng.randint(*per_row))):  # emptier columns are likelier, so no column runs dry
+            c = rng.choices(free, [1 / (1 + used[c]) ** 2 for c in free])[0]
+            free.remove(c)
+            picked.append(c)
+            used[c] += 1
+        picked.sort()
         for c in picked:
             nid = t.add((c - (cols - 1) / 2) * sx, r * sy)
             cell[r, c] = nid

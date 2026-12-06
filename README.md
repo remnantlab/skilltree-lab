@@ -49,7 +49,7 @@ Distances are in node widths.
 | `widths` | | nodes in each row by hand, e.g. `[2, 3, 4, 3, 2]`; replaces `tiers` and `children` |
 | `merge` | `0.0` | chance a node also hangs off the parent beside its own (two prerequisites); lines never cross |
 | `capstone` | `false` | one last node that every node of the last row leads to |
-| `spacing_x` | `1.0` | distance between nodes of a tier |
+| `spacing_x` | `1.0` | distance between neighbouring leaves; every node sits over its own children |
 | `spacing_y` | `1.0` | distance between tiers |
 
 ### grid
@@ -58,7 +58,7 @@ Distances are in node widths.
 |---|---|---|
 | `columns` | `3` | columns |
 | `rows` | `6` | rows |
-| `fill` | `0.6` | chance a cell holds a skill (every row gets at least one) |
+| `per_row` | `[1, 2]` | skills in each row; emptier columns are picked first |
 | `diagonal` | `0.25` | chance a skill also needs the one up-left or up-right; lines never cross |
 | `capstone` | `false` | one last node that every skill of the last row leads to |
 | `spacing_x` | `1.5` | distance between columns |
@@ -70,11 +70,11 @@ A skill with nothing above it is a start: open from the beginning.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `length` | `8` | nodes in each chain |
+| `length` | `8` | nodes in each chain (a range gives each chain its own length) |
 | `lanes` | `1` | chains side by side, all starting from one node |
-| `swing` | `0.8` | how far a chain swings left and right |
-| `lane_gap` | `2 × swing + 1.2` | distance between lanes |
-| `step` | `1.0` | distance between steps down |
+| `swing` | `[0.4, 1.0]` | how far each step swings left or right, picked per step |
+| `lane_gap` | `2 × largest swing + 1.2` | distance between lanes |
+| `step` | `[0.8, 1.2]` | distance down to the next node, picked per step |
 
 ### spine
 

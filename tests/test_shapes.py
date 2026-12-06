@@ -48,7 +48,7 @@ def test_how_many_ways_one_node_splits():
     ("branch", {"widths": [2, 3, 4, 3, 2], "merge": 1.0, "capstone": True}),
     ("spine", {"length": 6, "branches": 5, "per_node": 2, "branch_length": 3, "branch_children": 2, "capstone": True}),
     ("constellation", {"groups": 5, "stars": [5, 9], "fork": 0.5}),
-    ("grid", {"columns": 4, "rows": 7, "fill": 0.7, "diagonal": 0.6, "capstone": True}),
+    ("grid", {"columns": 4, "rows": 7, "per_row": [1, 3], "diagonal": 0.6, "capstone": True}),
     ("spine", {"length": 9, "branches": 3, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
     ("ring", {}),
 ])
