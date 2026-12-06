@@ -131,7 +131,7 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `fork` | `0.3` | chance a star starts a short side chain |
 | `bend` | `60` | most degrees a chain turns at one star |
 | `room` | `5.0` | sky each figure gets |
-| `fan` | `0` | `0`: figures scattered, each its own start; else one start in the middle and figures spread around it over this many degrees |
+| `fan` | `0` | `0`: figures scattered, each its own start; else one start in the middle with at most 2 figures, one star gap away, spread over this many degrees |
 | `star_gap` | `1.0` | distance between linked stars |
 
 ### ring

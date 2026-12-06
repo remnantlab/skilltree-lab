@@ -55,7 +55,8 @@ def test_how_many_ways_one_node_splits():
     ("zigzag", {"arms": 3, "fan": 120}),
     ("branch", {"tiers": 4, "children": [1, 3], "fan": 360}),
     ("branch", {"tiers": 4, "children": [2, 3], "fan": 150}),
-    ("constellation", {"arms": 6, "stars": [5, 9], "fork": 0.5, "fan": 360}),
+    ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 360}),
+    ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 120}),
     ("ring", {}),
 ])
 def test_no_two_nodes_overlap(shape, params):
@@ -96,7 +97,8 @@ def _crosses(t):
     ("zigzag", {"arms": 3, "fan": 120}),
     ("branch", {"tiers": 4, "children": [1, 3], "fan": 360}),
     ("branch", {"tiers": 4, "children": [2, 3], "fan": 150}),
-    ("constellation", {"arms": 6, "stars": [5, 9], "fork": 0.5, "fan": 360}),
+    ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 360}),
+    ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 120}),
     ("spine", {"length": 8, "branches": 4, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
 ])
 def test_no_lines_cross(shape, params):
@@ -198,8 +200,12 @@ def test_arms_count():
     assert sum(1 for a, _ in t.edges if a == 0) == 4
     assert sum(1 for a, _ in build("zigzag", {"arms": 5}).edges if a == 0) == 5
     assert len(build("constellation", {"arms": 3}).starts) == 3
-    t = build("constellation", {"arms": 4, "fan": 360})
-    assert t.starts == [0] and sum(1 for a, _ in t.edges if a == 0) == 4
+    t = build("constellation", {"arms": 2, "fan": 360})
+    assert t.starts == [0] and sum(1 for a, _ in t.edges if a == 0) == 2
+    gap = [((t.nodes[b].x - t.nodes[a].x) ** 2 + (t.nodes[b].y - t.nodes[a].y) ** 2) ** 0.5 for a, b in t.edges]
+    assert max(gap) - min(gap) < 1e-9                    # the start is as far from its stars as stars are apart
+    with pytest.raises(ValueError, match="at most 2"):
+        build("constellation", {"arms": 3, "fan": 360})
 
 
 def test_branch_root_sits_over_its_arms():

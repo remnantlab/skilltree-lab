@@ -344,11 +344,13 @@ def constellation(p: dict, rng: random.Random) -> Tree:
     t = Tree("constellation", starts=[])
     side = room * math.ceil(math.sqrt(groups))
     if fan:
+        if groups > 2:   # more than two figures on one start reads as a cross, not a constellation
+            raise ValueError(f"constellation: arms = {groups} with fan; one start holds at most 2")
         hub = t.add(0.0, 0.0)
         t.starts.append(hub)
         dirs = _fan_angles(groups, fan)
         span = 2 * math.pi if fan >= 360 else math.radians(fan)
-        out = max(2 * gap, 0.5 * room * groups / span)  # figures stay in their own wedge, so they start close
+        out = gap                                    # the start sits one star gap from each first star
         wedge = span / groups / 2 * 0.85
 
     def free(x: float, y: float, d: float) -> bool:
