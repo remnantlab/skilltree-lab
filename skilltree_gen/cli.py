@@ -24,7 +24,20 @@ def main(argv: list[str] | None = None) -> int:
     tr = sub.add_parser("trace", help="trial: read a drawn figure from a picture and print it as TOML")
     tr.add_argument("picture")
     tr.add_argument("--erode", type=int, default=5, help="pixels shaved to tell stars from lines (default 5)")
+    ed = sub.add_parser("edit", help="drag nodes and link them in a browser page; saving writes move, place and joins")
+    ed.add_argument("config")
+    ed.add_argument("--port", type=int, default=0, help="default: any free port")
     a = ap.parse_args(argv)
+
+    if a.cmd == "edit":
+        from .editor import serve
+        srv = serve(a.config, a.port)
+        print(f"editing {a.config} at http://127.0.0.1:{srv.server_port}/  (Ctrl+C to stop)")
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        return 0
 
     if a.cmd == "shapes":
         for name, fn in SHAPES.items():

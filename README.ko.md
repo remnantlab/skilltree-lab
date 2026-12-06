@@ -20,6 +20,7 @@
 ```
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
+skilltree edit examples/branch.toml             # 칸을 끌어 옮기고, Connect로 두 칸을 잇고, Save로 move/place/joins를 파일에 씁니다
 skilltree shapes
 skilltree figures                               # figure = 로 고를 수 있는 별자리 88개
 skilltree trace drawing.png                     # 시험 기능: 그린 별자리를 TOML로 (pip install skilltree-gen[trace])
@@ -68,7 +69,7 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 모든 칸에는 번호가 있고, 미리보기와 `tree.json`에 나옵니다. 시작 칸이 하나면 시작 칸이 `0`이고,
 거기서 나가는 선마다 글자가 붙습니다. 시작 칸이 여럿이면 시작 칸마다 글자가 붙고, 시작 칸 자신은 `a0`, `b0`…입니다.
 한 글자 안에서는 바깥으로 갈수록 `a1`, `a2`, `a3`…으로 셉니다. 합류가 들어온 칸은 `a3 (+b2)`처럼 보입니다.
-모양을 만든 다음 어색한 곳은 `move`, `shift`, `place`, `grow`, `meet`, `joins`로 손봅니다. 옮긴 칸이 다른 칸에 겹치거나 선이 엇갈리면 경고를 냅니다. 번호는 모양만으로 정해지므로 합류를 넣거나 빼도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라지므로,
+모양을 만든 다음 어색한 곳은 `skilltree edit`(칸을 끌면 그 칸만 움직이고 선이 따라옵니다. Connect를 누르고 두 칸을 누르면 합류, 같은 두 칸을 다시 누르면 지워집니다. 경고는 바로 보입니다)에서 고치거나, `move`, `shift`, `place`, `grow`, `meet`, `joins`로 손봅니다. 옮긴 칸이 다른 칸에 겹치거나 선이 엇갈리면 경고를 냅니다. 번호는 모양만으로 정해지므로 합류를 넣거나 빼도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라지므로,
 모양을 먼저 정한 다음 직접 합류를 넣으세요.
 
 ### branch

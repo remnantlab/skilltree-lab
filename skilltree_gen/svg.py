@@ -8,6 +8,14 @@ from .shapes import LOOKS, Tree
 UNIT, PAD, R = 48, 40, 9
 
 
+def colour(n, t: Tree, top: int) -> str:
+    """The start in white; light blue near it, deep blue far out."""
+    if n.id in t.starts:
+        return "#e8e8ec"
+    k = n.tier / top
+    return f"rgb({int(140 - 100 * k)},{int(200 - 90 * k)},255)"
+
+
 def mark(look: str, ratio, x: float, y: float, fill: str, tip: str) -> str:
     """The node's mark, its longer side R across from the middle."""
     sx, sy = R * ratio[0] / max(ratio), R * ratio[1] / max(ratio)
@@ -43,12 +51,7 @@ def render(t: Tree) -> str:
         seen.add(b)
     for n in t.nodes:
         x, y = pos[n.id]
-        if n.id in t.starts:
-            fill = "#e8e8ec"
-        else:  # light blue near the start, deep blue far out
-            k = n.tier / top
-            fill = f"rgb({int(140 - 100 * k)},{int(200 - 90 * k)},255)"
-        out.append(mark(n.look, n.ratio, x, y, fill, f"#{n.id} tier {n.tier}"))
+        out.append(mark(n.look, n.ratio, x, y, colour(n, t, top), f"#{n.id} tier {n.tier}"))
         text = n.label + (f" (+{', '.join(extra[n.id])})" if n.id in extra and len(extra[n.id]) < 3 else "")
         out.append(f'<text x="{x + R + 2:.1f}" y="{y - R:.1f}" font-size="11" font-family="sans-serif" '
                    f'fill="#c8c8d0">{text}</text>')

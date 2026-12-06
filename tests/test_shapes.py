@@ -346,3 +346,36 @@ def test_node_shapes_and_ratio():
                 {"node_shapes": {"zz9": "square"}}, {"node_shapes": {"a1": {"size": 2}}}):
         with pytest.raises(ValueError):
             build("branch", {"tiers": 2, **bad})
+
+
+def test_editor_writes_back_and_builds(tmp_path):
+    import json as _j
+    import threading
+    import urllib.request
+    from skilltree_gen.editor import serve, write_back
+    text = '# my tree\nshape = "branch"\ntiers = 3\nmove = {a1 = [1, 0]}\n\n[notes]\nx = 1\n'
+    out = write_back(text, {"move": {"a1": [0.5, 0.25], "0": [0, 1.0]}, "place": {}, "joins": [["a2", "b2"]]})
+    assert out.splitlines() == ['# my tree', 'shape = "branch"', 'tiers = 3',
+                                'move = {a1 = [0.5, 0.25], 0 = [0, 1.0]}', 'joins = [["a2", "b2"]]', '', '[notes]', 'x = 1']
+    with pytest.raises(ValueError, match="several lines"):
+        write_back('shape = "grid"\njoins = [\n ["a1", "b1"],\n]\n', {"joins": []})
+    f = tmp_path / "t.toml"
+    f.write_text('shape = "branch"\ntiers = 3\narms = 2\n', encoding="utf-8")
+    srv = serve(f, 0, open_page=False)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_port}"
+    def post(body):
+        req = urllib.request.Request(url + "/build", _j.dumps(body).encode(), method="POST")
+        return _j.loads(urllib.request.urlopen(req).read())
+    try:
+        state = _j.loads(urllib.request.urlopen(url + "/state").read())
+        a1 = next(n for n in state["tree"]["nodes"] if n["label"] == "a1")
+        r = post({"move": {"a1": [1, 0]}, "joins": [["a2", "b2"]]})
+        moved = next(n for n in r["tree"]["nodes"] if n["label"] == "a1")
+        assert moved["x"] == pytest.approx(a1["x"] + 1) and sum(e[2] for e in r["tree"]["edges"]) == 1
+        assert "already linked" in post({"joins": [["0", "a1"]]})["error"]
+        assert "move" not in f.read_text(encoding="utf-8")            # nothing written until saved
+        post({"move": {"a1": [1, 0]}, "joins": [["a2", "b2"]], "save": True})
+        assert 'move = {a1 = [1, 0]}' in f.read_text(encoding="utf-8")
+    finally:
+        srv.shutdown()

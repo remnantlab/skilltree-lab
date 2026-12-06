@@ -20,6 +20,7 @@ Six shapes:
 ```
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
+skilltree edit examples/branch.toml             # drag nodes, link two with Connect; Save writes move, place and joins
 skilltree shapes
 skilltree figures                               # the 88 constellations figure = can name
 skilltree trace drawing.png                     # trial: a drawn figure as TOML (pip install skilltree-gen[trace])
@@ -68,7 +69,7 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
 each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
 Within a letter, nodes count `a1`, `a2`, `a3`... outward. A node a join reaches reads `a3 (+b2)`.
-Generate a shape, then fix what looks off by hand with `move`, `shift`, `place`, `grow`, `meet` and `joins`; a moved node that lands on another or makes lines cross gives a warning. Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
+Generate a shape, then fix what looks off by hand, in `skilltree edit` (drag a node: only it moves and its lines follow; Connect, then two nodes: a join, the same two again take it away; warnings show as you go) or by writing `move`, `shift`, `place`, `grow`, `meet` and `joins`; a moved node that lands on another or makes lines cross gives a warning. Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
 or a changed count does: set the shape first, then the hand joins.
 
 ### branch

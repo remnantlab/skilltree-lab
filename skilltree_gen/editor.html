@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>skilltree edit</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c0c0e; color: #c8c8d0; font: 13px sans-serif; display: flex; flex-direction: column; height: 100vh; }
+  #bar { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #2a2a30; }
+  button { background: #1c1c22; color: #e8e8ec; border: 1px solid #3a3a44; border-radius: 4px; padding: 4px 10px; cursor: pointer; font: inherit; }
+  button:hover { background: #26262e; }
+  button[aria-pressed="true"] { background: #ff9a3c; color: #0c0c0e; border-color: #ff9a3c; }
+  #status { margin-left: auto; color: #8a8a96; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  svg { flex: 1; min-width: 0; touch-action: none; user-select: none; }
+  #side { width: 300px; border-left: 1px solid #2a2a30; padding: 8px; overflow: auto; font: 12px monospace; white-space: pre-wrap; }
+  #side h3 { font: bold 12px sans-serif; margin: 10px 0 4px; color: #e8e8ec; }
+  .warn { color: #ffcc66; } .err { color: #ff6b6b; }
+  g.n { cursor: grab; } g.n.picked circle.ring { display: inline; }
+  circle.ring { display: none; fill: none; stroke: #ff9a3c; stroke-width: 2; }
+  body.connect g.n { cursor: crosshair; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="save" title="write move, place and joins into the file (Ctrl+S)">Save</button>
+  <button id="undo" title="Ctrl+Z">Undo</button>
+  <button id="reset" title="back to what the file holds">Reset</button>
+  <button id="connect" aria-pressed="false" title="click one node, then another: a line between them; the same two again take it away (Esc to stop)">Connect</button>
+  <span id="status"></span>
+</div>
+<div id="main">
+  <svg id="view"></svg>
+  <div id="side"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const svg = $("view");
+const clone = v => JSON.parse(JSON.stringify(v));
+let base, hand, tree, undo = [], connect = false, first = null, drag = null, dirty = false;
+
+const U = () => tree.unit;
+const byId = id => tree.nodes.find(n => n.id === id);
+const r2 = v => Math.round(v * 100) / 100;
+const same = (p, a, b) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a);
+
+function status(text) { $("status").textContent = text; }
+
+function fit() {
+  const xs = tree.nodes.map(n => n.x * U()), ys = tree.nodes.map(n => n.y * U()), pad = 50;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+  svg.setAttribute("viewBox", `${x0} ${y0} ${Math.max(...xs) - x0 + pad} ${Math.max(...ys) - y0 + pad}`);
+}
+
+function draw() {
+  const lines = tree.edges.map(([a, b, join]) => {
+    const A = byId(a), B = byId(b);
+    return `<line data-a="${a}" data-b="${b}" x1="${A.x * U()}" y1="${A.y * U()}" x2="${B.x * U()}" y2="${B.y * U()}" stroke="${join ? "#ff9a3c" : "#55555f"}" stroke-width="3"/>`;
+  });
+  const nodes = tree.nodes.map(n =>
+    `<g class="n${first === n.label ? " picked" : ""}" data-id="${n.id}" transform="translate(${n.x * U()},${n.y * U()})">` +
+    `<circle class="ring" r="15"/>${n.mark}<text x="11" y="-9" font-size="11" fill="#c8c8d0">${n.label}</text></g>`);
+  svg.innerHTML = lines.join("") + nodes.join("");
+}
+
+function toml(v) {
+  if (Array.isArray(v)) return "[" + v.map(toml).join(", ") + "]";
+  if (v && typeof v === "object") return "{" + Object.entries(v).map(([k, x]) => `${/^[\w-]+$/.test(k) ? k : JSON.stringify(k)} = ${toml(x)}`).join(", ") + "}";
+  return JSON.stringify(v);
+}
+
+function side(error) {
+  const parts = [];
+  for (const k of ["move", "place", "joins"]) {
+    const v = hand[k], empty = Array.isArray(v) ? !v.length : !Object.keys(v).length;
+    if (!empty) parts.push(`${k} = ${toml(v)}`);
+  }
+  let html = `<h3>${base.file}</h3>` + (parts.join("\n\n") || "(no hand fixes)").replace(/</g, "&lt;");
+  html += `<h3>Warnings</h3>` + (tree.warnings.length ? tree.warnings.map(w => `<div class="warn">${w}</div>`).join("") : "(none)");
+  if (error) html += `<h3>Error</h3><div class="err">${error.replace(/</g, "&lt;")}</div>`;
+  $("side").innerHTML = html;
+}
+
+async function post(body) {
+  return (await fetch("/build", { method: "POST", body: JSON.stringify(body) })).json();
+}
+
+// apply a change to hand, rebuild on the server; a refused change is rolled back and its reason shown
+async function change(fn) {
+  const before = clone(hand);
+  fn(hand);
+  const r = await post(hand);
+  if (r.error) { hand = before; draw(); side(r.error); return; }
+  undo.push(before);
+  tree = r.tree; dirty = true;
+  draw(); side(); status("not saved");
+}
+
+async function load() {
+  const r = await (await fetch("/state")).json();
+  if (r.error) { $("side").innerHTML = `<div class="err">${r.error}</div>`; return; }
+  base = { file: r.file, hand: clone(r.hand) };
+  hand = clone(r.hand); tree = r.tree; undo = []; dirty = false;
+  fit(); draw(); side(); status("");
+}
+
+function point(e) {
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return [p.x, p.y];
+}
+
+svg.addEventListener("pointerdown", e => {
+  const g = e.target.closest("g.n");
+  if (!g) return;
+  const n = byId(+g.dataset.id);
+  if (connect) {
+    if (!first) { first = n.label; draw(); return; }
+    const a = first; first = null;
+    if (a === n.label) { draw(); return; }
+    change(h => {
+      const i = h.joins.findIndex(p => same(p, a, n.label));
+      if (i >= 0) h.joins.splice(i, 1); else h.joins.push([a, n.label]);
+    });
+    return;
+  }
+  const [px, py] = point(e);
+  drag = { n, g, px, py, x: n.x, y: n.y };
+  svg.setPointerCapture(e.pointerId);
+});
+
+svg.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const [px, py] = point(e), n = drag.n;
+  n.x = drag.x + (px - drag.px) / U(); n.y = drag.y + (py - drag.py) / U();
+  drag.g.setAttribute("transform", `translate(${n.x * U()},${n.y * U()})`);
+  for (const l of svg.querySelectorAll(`line[data-a="${n.id}"]`)) { l.setAttribute("x1", n.x * U()); l.setAttribute("y1", n.y * U()); }
+  for (const l of svg.querySelectorAll(`line[data-b="${n.id}"]`)) { l.setAttribute("x2", n.x * U()); l.setAttribute("y2", n.y * U()); }
+});
+
+svg.addEventListener("pointerup", () => {
+  if (!drag) return;
+  const { n, x, y } = drag; drag = null;
+  const dx = r2(n.x - x), dy = r2(n.y - y);
+  if (!dx && !dy) return;
+  change(h => {
+    if (n.label in h.place) h.place[n.label] = [r2(n.x), r2(n.y)];   // a placed node keeps being placed
+    else {
+      const [mx, my] = h.move[n.label] || [0, 0];
+      h.move[n.label] = [r2(mx + dx), r2(my + dy)];
+    }
+  });
+});
+
+function setConnect(on) {
+  connect = on; first = null;
+  $("connect").setAttribute("aria-pressed", on);
+  document.body.classList.toggle("connect", on);
+  if (tree) draw();
+}
+
+async function save() {
+  const r = await post({ ...hand, save: true });
+  if (r.error) { side(r.error); return; }
+  tree = r.tree; dirty = false; draw(); side(); status("saved");
+}
+
+async function back() {
+  if (!undo.length) return;
+  hand = undo.pop();
+  const r = await post(hand);
+  if (!r.error) tree = r.tree;
+  dirty = true; draw(); side(r.error); status(undo.length ? "not saved" : "");
+}
+
+$("save").onclick = save;
+$("undo").onclick = back;
+$("reset").onclick = async () => { await load(); };
+$("connect").onclick = () => setConnect(!connect);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") setConnect(false);
+  if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); back(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); }
+});
+window.addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+load();
+</script>
+</body>
+</html>
