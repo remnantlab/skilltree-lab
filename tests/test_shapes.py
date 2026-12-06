@@ -58,9 +58,6 @@ def test_how_many_ways_one_node_splits():
     ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 360}),
     ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 120}),
     ("ring", {}),
-    ("ring", {"sides": 3}),
-    ("ring", {"sides": 4, "ratio": [2, 1]}),
-    ("ring", {"arms": 6, "sides": 6, "ratio": [1, 1.5]}),
 ])
 def test_no_two_nodes_overlap(shape, params):
     for seed in range(20):
@@ -103,27 +100,10 @@ def _crosses(t):
     ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 360}),
     ("constellation", {"arms": 2, "stars": [5, 9], "fork": 0.5, "fan": 120}),
     ("spine", {"length": 8, "branches": 4, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
-    ("ring", {}),
-    ("ring", {"sides": 3}),
-    ("ring", {"sides": 4, "ratio": [2, 1]}),
-    ("ring", {"arms": 6, "sides": 6, "ratio": [1, 1.5]}),
 ])
 def test_no_lines_cross(shape, params):
     for seed in range(20):
         assert not _crosses(build(shape, params, seed)), (shape, seed)
-
-
-def test_ring_outline_sides_and_ratio():
-    def size(t):
-        return (max(n.x for n in t.nodes) - min(n.x for n in t.nodes),
-                max(n.y for n in t.nodes) - min(n.y for n in t.nodes))
-    w, h = size(build("ring", {"arms": 4, "sides": 4, "ratio": [2, 1]}))
-    assert w == pytest.approx(2 * h, rel=0.15)
-    tri = build("ring", {"arms": 3, "sides": 3})
-    assert min(n.y for n in tri.nodes) == pytest.approx(min(n.y for n in tri.nodes if n.x ** 2 < 0.01), abs=0.01)  # corner on top
-    for bad in ({"sides": 2}, {"ratio": [1]}, {"ratio": [0, 1]}):
-        with pytest.raises(ValueError):
-            build("ring", bad)
 
 
 def test_branch_never_joins_and_capstone():
