@@ -348,37 +348,83 @@ def test_node_shapes_and_ratio():
             build("branch", {"tiers": 2, **bad})
 
 
+def _hand(**k):
+    h = {"move": {}, "place": {}, "joins": [], "add": {}, "remove": [], "cut": [], "name": None}
+    h.update(k)
+    return {"multi": False, "links": [], "trees": [h]}
+
+
 def test_editor_writes_back_and_builds(tmp_path):
     import json as _j
     import threading
     import urllib.request
     from skilltree_gen.editor import serve, write_back
     text = '# my tree\nshape = "branch"\ntiers = 3\nmove = {a1 = [1, 0]}\n\n[notes]\nx = 1\n'
-    out = write_back(text, {"move": {"a1": [0.5, 0.25], "0": [0, 1.0]}, "place": {}, "joins": [["a2", "b2"]]})
+    out = write_back(text, _hand(move={"a1": [0.5, 0.25], "0": [0, 1.0]}, joins=[["a2", "b2"]]))
     assert out.splitlines() == ['# my tree', 'shape = "branch"', 'tiers = 3',
                                 'move = {a1 = [0.5, 0.25], 0 = [0, 1.0]}', 'joins = [["a2", "b2"]]', '', '[notes]', 'x = 1']
     with pytest.raises(ValueError, match="several lines"):
-        write_back('shape = "grid"\njoins = [\n ["a1", "b1"],\n]\n', {"joins": []})
+        write_back('shape = "grid"\njoins = [\n ["a1", "b1"],\n]\n', _hand())
     f = tmp_path / "t.toml"
     f.write_text('shape = "branch"\ntiers = 3\narms = 2\n', encoding="utf-8")
     srv = serve(f, 0, open_page=False)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}"
-    def post(body):
-        req = urllib.request.Request(url + "/build", _j.dumps(body).encode(), method="POST")
+    def post(hand, save=False):
+        req = urllib.request.Request(url + "/build", _j.dumps({"hand": hand, "save": save}).encode(), method="POST")
         return _j.loads(urllib.request.urlopen(req).read())
     try:
         state = _j.loads(urllib.request.urlopen(url + "/state").read())
         a1 = next(n for n in state["tree"]["nodes"] if n["label"] == "a1")
-        r = post({"move": {"a1": [1, 0]}, "joins": [["a2", "b2"]]})
+        r = post(_hand(move={"a1": [1, 0]}, joins=[["a2", "b2"]]))
         moved = next(n for n in r["tree"]["nodes"] if n["label"] == "a1")
         assert moved["x"] == pytest.approx(a1["x"] + 1) and sum(e[2] for e in r["tree"]["edges"]) == 1
-        assert "already linked" in post({"joins": [["0", "a1"]]})["error"]
+        assert "already linked" in post(_hand(joins=[["0", "a1"]]))["error"]
         assert "move" not in f.read_text(encoding="utf-8")            # nothing written until saved
-        post({"move": {"a1": [1, 0]}, "joins": [["a2", "b2"]], "save": True})
+        post(_hand(move={"a1": [1, 0]}, joins=[["a2", "b2"]]), save=True)
         assert 'move = {a1 = [1, 0]}' in f.read_text(encoding="utf-8")
     finally:
         srv.shutdown()
+
+
+def test_new_nodes_numbered_outward_and_their_lines_grey():
+    from skilltree_gen.editor import tree_data
+    cfg = {"shape": "branch", "tiers": 2, "arms": 2}
+    # drawn as in the picture: n1-n2 first, then n3-n1, then 0-n3
+    hand = _hand(add={"n1": [-2, 1], "n2": [-3, 2], "n3": [-1, 0]}, joins=[["n1", "n2"], ["n3", "n1"], ["0", "n3"]])
+    d = tree_data(cfg, hand)
+    assert hand["trees"][0]["joins"] == [["n2", "n3"], ["n1", "n2"], ["0", "n1"]]   # n3 -> n1, n1 -> n2, n2 -> n3
+    assert hand["trees"][0]["add"] == {"n2": [-2, 1], "n3": [-3, 2], "n1": [-1, 0]}
+    by = {n["id"]: n["label"] for n in d["nodes"]}
+    assert not any(join for a, b, join in d["edges"] if by[b].startswith("n"))      # all own lines: grey
+
+
+def test_many_trees_in_one_file(tmp_path):
+    from skilltree_gen.editor import hand_of, tree_data, write_back
+    from skilltree_gen.shapes import build_file
+    text = ('links = [["fire.a2", "ice.b1"]]\n\n[[tree]]\nname = "fire"\nshape = "branch"\ntiers = 2\narms = 2\n\n'
+            '[[tree]]\nname = "ice"\nat = [10, 0]\nshape = "zigzag"\narms = 2\n')
+    import tomllib
+    cfg = tomllib.loads(text)
+    t = build_file(cfg)
+    by = {n.label: n for n in t.nodes}
+    assert {"fire.0", "fire.a1", "ice.0", "ice.b1"} <= set(by) and len(t.starts) == 2
+    alone = build("zigzag", {"arms": 2})
+    assert by["ice.0"].x == pytest.approx(alone.nodes[alone.starts[0]].x + 10) and (by["fire.a2"].id, by["ice.b1"].id) in t.edges
+    for bad, msg in (({"links": [["fire.a1", "fire.b1"]]}, "one tree"), ({"links": [["fire.a1", "x.b1"]]}, "no such"),
+                     ({"seed": 3}, "only links")):
+        with pytest.raises(ValueError, match=msg):
+            build_file({**cfg, **bad})
+    hand = hand_of(cfg)
+    hand["trees"][1]["at"] = [12, 1]
+    hand["trees"][0]["move"] = {"a1": [0.5, 0]}
+    hand["links"] = []
+    d = tree_data(cfg, hand)
+    assert {n["label"]: n["tree"] for n in d["nodes"]}["ice.0"] == 1
+    out = write_back(text, hand)
+    assert out.splitlines()[:2] == ["", "[[tree]]"]                     # links gone, emptied
+    assert "move = {a1 = [0.5, 0]}" in out and "at = [12, 1]" in out and out.count("at = ") == 1   # fire stays at [0, 0]: no line
+    assert tomllib.loads(out)["tree"][1]["at"] == [12, 1]
 
 
 def test_add_remove_cut_by_label():

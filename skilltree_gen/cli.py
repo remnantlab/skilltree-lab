@@ -8,7 +8,7 @@ import tomllib
 from pathlib import Path
 
 from .figures import as_toml, asterism_names, real_names, strokes_of, trace
-from .shapes import SHAPES, build
+from .shapes import SHAPES, build_file
 from .svg import render
 
 
@@ -57,11 +57,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     cfg = tomllib.loads(Path(a.config).read_text(encoding="utf-8"))
-    shape = cfg.pop("shape", None)
-    seed = cfg.pop("seed", 0)
-    if not shape:
-        sys.exit(f"{a.config}: no shape (one of {', '.join(SHAPES)})")
-    t = build(shape, cfg, seed)
+    seed = cfg.get("seed")
+    try:
+        t = build_file(cfg)
+    except ValueError as e:
+        sys.exit(f"{a.config}: {e}")
     for w in t.warnings:
         print(f"warning: {w}", file=sys.stderr)
     out = Path(a.out)
@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
             "edges": [list(e) for e in t.edges], "starts": t.starts}
     (out / "tree.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     (out / "tree.svg").write_text(render(t), encoding="utf-8")
-    print(f"{shape}: {len(t.nodes)} nodes, {len(t.edges)} edges, {max(n.tier for n in t.nodes)} tiers -> {out}")
+    print(f"{t.shape}: {len(t.nodes)} nodes, {len(t.edges)} edges, {max(n.tier for n in t.nodes)} tiers -> {out}")
     return 0
 
 

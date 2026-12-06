@@ -19,6 +19,7 @@
   g.n { cursor: grab; } g.n.picked circle.ring { display: inline; }
   circle.ring { display: none; fill: none; stroke: #ff9a3c; stroke-width: 2; }
   body.connect g.n, body.add svg { cursor: crosshair; }
+  body.movetree g.n { cursor: move; }
   body.delete g.n, body.delete line.hit { cursor: not-allowed; }
   line.hit { stroke: transparent; stroke-width: 14; }
   body.delete line.hit:hover { stroke: rgba(255,107,107,.35); }
@@ -26,12 +27,13 @@
 </head>
 <body>
 <div id="bar">
-  <button id="save" title="write move, place and joins into the file (Ctrl+S)">Save</button>
+  <button id="save" title="write the hand fixes into the file (Ctrl+S)">Save</button>
   <button id="undo" title="Ctrl+Z">Undo</button>
   <button id="reset" title="back to what the file holds">Reset</button>
   <button id="add" class="mode" aria-pressed="false" title="click an empty spot: a new node there (Esc to stop)">Add</button>
   <button id="connect" class="mode" aria-pressed="false" title="click one node, then another: a line between them; the same two again take it away (Esc to stop)">Connect</button>
   <button id="delete" class="mode" aria-pressed="false" title="click a node or a line to take it away (Esc to stop)">Delete</button>
+  <button id="movetree" class="mode" aria-pressed="false" title="drag any node to move its whole tree (Esc to stop)" hidden>Move tree</button>
   <span id="status"></span>
 </div>
 <div id="main">
@@ -42,12 +44,15 @@
 const $ = id => document.getElementById(id);
 const svg = $("view");
 const clone = v => JSON.parse(JSON.stringify(v));
-let base, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
+let file, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
 
 const U = () => tree.unit;
 const byId = id => tree.nodes.find(n => n.id === id);
 const r2 = v => Math.round(v * 100) / 100;
 const same = (p, a, b) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a);
+const H = n => hand.trees[n.tree];                              // the hand fixes of a node's tree
+const at = i => (hand.multi ? hand.trees[i].at : [0, 0]);       // where that tree stands
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 function status(text) { $("status").textContent = text; }
 
@@ -71,8 +76,8 @@ function draw() {
            `<line class="hit" data-a="${a}" data-b="${b}" ${xy}/>`;   // a wide, unseen line that is easy to click
   });
   const nodes = tree.nodes.map(n =>
-    `<g class="n${first === n.label ? " picked" : ""}" data-id="${n.id}" transform="translate(${n.x * U()},${n.y * U()})">` +
-    `<circle class="ring" r="15"/>${n.mark}<text x="11" y="-9" font-size="11" fill="#c8c8d0">${n.label}</text></g>`);
+    `<g class="n${first === n.id ? " picked" : ""}" data-id="${n.id}" transform="translate(${n.x * U()},${n.y * U()})">` +
+    `<circle class="ring" r="15"/>${n.mark}<text x="11" y="-9" font-size="11" fill="#c8c8d0">${esc(n.label)}</text></g>`);
   svg.innerHTML = lines.join("") + nodes.join("");
 }
 
@@ -83,14 +88,15 @@ function toml(v) {
 }
 
 function side(error) {
-  const parts = [];
-  for (const k of ["add", "move", "place", "joins", "cut", "remove"]) {
-    const v = hand[k], empty = Array.isArray(v) ? !v.length : !Object.keys(v).length;
-    if (!empty) parts.push(`${k} = ${toml(v)}`);
+  const empty = v => (Array.isArray(v) ? !v.length : !Object.keys(v).length);
+  let html = "";
+  for (const h of hand.trees) {
+    const keys = ["at", "add", "move", "place", "joins", "cut", "remove"].filter(k => k in h && !empty(h[k]) && !(k === "at" && !h.at[0] && !h.at[1]));
+    html += `<h3>${esc(h.name ?? file)}</h3>` + (esc(keys.map(k => `${k} = ${toml(h[k])}`).join("\n")) || "(no hand fixes)");
   }
-  let html = `<h3>${base.file}</h3>` + (parts.join("\n\n") || "(no hand fixes)").replace(/</g, "&lt;");
-  html += `<h3>Warnings</h3>` + (tree.warnings.length ? tree.warnings.map(w => `<div class="warn">${w}</div>`).join("") : "(none)");
-  if (error) html += `<h3>Error</h3><div class="err">${error.replace(/</g, "&lt;")}</div>`;
+  if (hand.multi) html += `<h3>links</h3>` + (hand.links.length ? esc(toml(hand.links)) : "(none)");
+  html += `<h3>Warnings</h3>` + (tree.warnings.length ? tree.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("") : "(none)");
+  if (error) html += `<h3>Error</h3><div class="err">${esc(error)}</div>`;
   $("side").innerHTML = html;
 }
 
@@ -98,22 +104,22 @@ async function post(body) {
   return (await fetch("/build", { method: "POST", body: JSON.stringify(body) })).json();
 }
 
-// apply a change to hand, rebuild on the server; a refused change is rolled back and its reason shown
+// apply a change to hand and rebuild on the server, which may renumber new nodes; a refused change is rolled back
 async function change(fn) {
   const before = clone(hand);
   fn(hand);
-  const r = await post(hand);
+  const r = await post({ hand });
   if (r.error) { hand = before; draw(); side(r.error); return; }
   undo.push(before);
-  tree = r.tree; dirty = true;
+  hand = r.hand; tree = r.tree; dirty = true;
   fitIfOut(); draw(); side(); status("not saved");
 }
 
 async function load() {
   const r = await (await fetch("/state")).json();
-  if (r.error) { $("side").innerHTML = `<div class="err">${r.error}</div>`; return; }
-  base = { file: r.file, hand: clone(r.hand) };
-  hand = clone(r.hand); tree = r.tree; undo = []; dirty = false;
+  if (r.error) { $("side").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+  file = r.file; hand = r.hand; tree = r.tree; undo = []; dirty = false;
+  $("movetree").hidden = !hand.multi;
   fit(); draw(); side(); status("");
 }
 
@@ -123,29 +129,45 @@ function point(e) {
 }
 
 // forget a node everywhere the page wrote it down
-function drop(h, label) {
-  delete h.add[label]; delete h.move[label]; delete h.place[label];
-  h.joins = h.joins.filter(p => !p.includes(label));
-  h.cut = h.cut.filter(p => !p.includes(label));
+function drop(h, n) {
+  const l = n.local;
+  delete h.add[l]; delete h.move[l]; delete h.place[l];
+  h.joins = h.joins.filter(p => !p.includes(l));
+  h.cut = h.cut.filter(p => !p.includes(l));
+  hand.links = hand.links.filter(p => !p.includes(n.label));
+}
+
+function nearest(px, py) {
+  let best = tree.nodes[0], d = Infinity;
+  for (const n of tree.nodes) { const e = (n.x * U() - px) ** 2 + (n.y * U() - py) ** 2; if (e < d) { d = e; best = n; } }
+  return best;
+}
+
+function toggle(list, a, b) {
+  const i = list.findIndex(p => same(p, a, b));
+  if (i >= 0) list.splice(i, 1); else list.push([a, b]);
 }
 
 svg.addEventListener("pointerdown", e => {
   const g = e.target.closest("g.n");
   if (mode === "add" && !g) {
-    const [px, py] = point(e), used = new Set(tree.nodes.map(n => n.label));
+    const [px, py] = point(e), ti = nearest(px, py).tree;        // a new node belongs to the nearest tree
+    const used = new Set(tree.nodes.filter(n => n.tree === ti).map(n => n.local));
     let k = 1; while (used.has("n" + k)) k++;
-    change(h => { h.add["n" + k] = [r2(px / U()), r2(py / U())]; });
+    const [ax, ay] = at(ti);
+    change(h => { h.trees[ti].add["n" + k] = [r2(px / U() - ax), r2(py / U() - ay)]; });
     return;
   }
   if (mode === "delete") {
     if (g) {
-      const label = byId(+g.dataset.id).label;
-      change(h => { const own = label in h.add; drop(h, label); if (!own) h.remove.push(label); });
+      const n = byId(+g.dataset.id);
+      change(() => { const h = H(n), own = n.local in h.add; drop(h, n); if (!own) h.remove.push(n.local); });
     } else if (e.target.classList.contains("hit")) {
-      const a = byId(+e.target.dataset.a).label, b = byId(+e.target.dataset.b).label;
-      change(h => {
-        const i = h.joins.findIndex(p => same(p, a, b));
-        if (i >= 0) h.joins.splice(i, 1); else h.cut.push([a, b]);   // a line the page made just goes; one the shape made is cut
+      const A = byId(+e.target.dataset.a), B = byId(+e.target.dataset.b);
+      change(() => {
+        if (A.tree !== B.tree) return toggle(hand.links, A.label, B.label);   // between trees: always a link
+        const h = H(A), i = h.joins.findIndex(p => same(p, A.local, B.local));
+        if (i >= 0) h.joins.splice(i, 1); else h.cut.push([A.local, B.local]);   // a line the page made just goes; one the shape made is cut
       });
     }
     return;
@@ -153,40 +175,46 @@ svg.addEventListener("pointerdown", e => {
   if (!g) return;
   const n = byId(+g.dataset.id);
   if (mode === "connect") {
-    if (!first) { first = n.label; draw(); return; }
-    const a = first; first = null;
-    if (a === n.label) { draw(); return; }
-    change(h => {
-      const i = h.joins.findIndex(p => same(p, a, n.label));
-      if (i >= 0) h.joins.splice(i, 1); else h.joins.push([a, n.label]);
+    if (first === null) { first = n.id; draw(); return; }
+    const A = byId(first); first = null;
+    if (A.id === n.id) { draw(); return; }
+    change(() => {
+      if (A.tree === n.tree) toggle(H(n).joins, A.local, n.local);
+      else toggle(hand.links, A.label, n.label);
     });
     return;
   }
+  const ids = mode === "movetree" ? tree.nodes.filter(m => m.tree === n.tree).map(m => m.id) : [n.id];
   const [px, py] = point(e);
-  drag = { n, g, px, py, x: n.x, y: n.y };
+  drag = { n, ids, px, py, from: ids.map(id => [byId(id).x, byId(id).y]) };
   svg.setPointerCapture(e.pointerId);
 });
 
 svg.addEventListener("pointermove", e => {
   if (!drag) return;
-  const [px, py] = point(e), n = drag.n;
-  n.x = drag.x + (px - drag.px) / U(); n.y = drag.y + (py - drag.py) / U();
-  drag.g.setAttribute("transform", `translate(${n.x * U()},${n.y * U()})`);
-  for (const l of svg.querySelectorAll(`line[data-a="${n.id}"]`)) { l.setAttribute("x1", n.x * U()); l.setAttribute("y1", n.y * U()); }
-  for (const l of svg.querySelectorAll(`line[data-b="${n.id}"]`)) { l.setAttribute("x2", n.x * U()); l.setAttribute("y2", n.y * U()); }
+  const [px, py] = point(e), dx = (px - drag.px) / U(), dy = (py - drag.py) / U();
+  drag.ids.forEach((id, i) => {
+    const m = byId(id);
+    m.x = drag.from[i][0] + dx; m.y = drag.from[i][1] + dy;
+    svg.querySelector(`g.n[data-id="${id}"]`).setAttribute("transform", `translate(${m.x * U()},${m.y * U()})`);
+    for (const l of svg.querySelectorAll(`line[data-a="${id}"]`)) { l.setAttribute("x1", m.x * U()); l.setAttribute("y1", m.y * U()); }
+    for (const l of svg.querySelectorAll(`line[data-b="${id}"]`)) { l.setAttribute("x2", m.x * U()); l.setAttribute("y2", m.y * U()); }
+  });
 });
 
 svg.addEventListener("pointerup", () => {
   if (!drag) return;
-  const { n, x, y } = drag; drag = null;
-  const dx = r2(n.x - x), dy = r2(n.y - y);
+  const { n, ids, from } = drag; drag = null;
+  const dx = r2(n.x - from[0][0]), dy = r2(n.y - from[0][1]);
   if (!dx && !dy) return;
-  change(h => {
-    if (n.label in h.add) h.add[n.label] = [r2(n.x), r2(n.y)];          // a new node just stands somewhere else
-    else if (n.label in h.place) h.place[n.label] = [r2(n.x), r2(n.y)];   // a placed node keeps being placed
+  change(() => {
+    const h = H(n), [ax, ay] = at(n.tree), l = n.local;
+    if (ids.length > 1) h.at = [r2(h.at[0] + dx), r2(h.at[1] + dy)];          // the whole tree
+    else if (l in h.add) h.add[l] = [r2(n.x - ax), r2(n.y - ay)];            // a new node just stands somewhere else
+    else if (l in h.place) h.place[l] = [r2(n.x - ax), r2(n.y - ay)];        // a placed node keeps being placed
     else {
-      const [mx, my] = h.move[n.label] || [0, 0];
-      h.move[n.label] = [r2(mx + dx), r2(my + dy)];
+      const [mx, my] = h.move[l] || [0, 0];
+      h.move[l] = [r2(mx + dx), r2(my + dy)];
     }
   });
 });
@@ -199,22 +227,22 @@ function setMode(m) {
 }
 
 async function save() {
-  const r = await post({ ...hand, save: true });
+  const r = await post({ hand, save: true });
   if (r.error) { side(r.error); return; }
-  tree = r.tree; dirty = false; draw(); side(); status("saved");
+  hand = r.hand; tree = r.tree; dirty = false; draw(); side(); status("saved");
 }
 
 async function back() {
   if (!undo.length) return;
   hand = undo.pop();
-  const r = await post(hand);
-  if (!r.error) tree = r.tree;
+  const r = await post({ hand });
+  if (!r.error) { hand = r.hand; tree = r.tree; }
   dirty = true; draw(); side(r.error); status(undo.length ? "not saved" : "");
 }
 
 $("save").onclick = save;
 $("undo").onclick = back;
-$("reset").onclick = async () => { await load(); };
+$("reset").onclick = load;
 for (const b of document.querySelectorAll("button.mode")) b.onclick = () => setMode(mode === b.id ? null : b.id);
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") setMode(null);

@@ -163,6 +163,17 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | `node_gap` | `1.0` | distance between nodes across a tier |
 | `radii` | | every arm tier's distance by hand, e.g. `[1.5, 4, 6, 8]` |
 
+## Several trees in one file
+
+Give each tree a `[[tree]]` block with a `name` and where it stands, `at = [x, y]` (default `[0, 0]`), and its own
+shape and settings. Labels then carry the tree's name (`fire.a3`); hand fixes inside a block use the tree's own
+labels (`a3`). `links = [["fire.a3", "ice.a1"]]`, before the first block, draws lines between trees; inside one
+tree use its `joins`. `skilltree edit` opens every tree at once: Connect across two trees writes `links`, and
+Move tree drags a whole tree. See `examples/trees.toml`.
+
+New nodes from the editor's Add are named `n1`, `n2`… and numbered outward along their lines, nearest the start
+first; drawing them in another order renumbers them, so `n3-n1-n2` out from the start becomes `n1-n2-n3`.
+
 ## Drawn figures from a picture (trial)
 
 `skilltree trace drawing.png` reads round stars joined by thinner lines, light on dark or dark on light,

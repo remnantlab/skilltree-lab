@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -888,7 +889,71 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
         raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")
     t.set_tiers(strict=False)   # only hand edits can leave a node loose: the shape itself was checked above
     t.warnings += [f"{n.label} has no way to a start (tier -1)" for n in t.nodes if n.tier < 0]
+    own_lines_first(t)
     return t
+
+
+def own_lines_first(t: Tree) -> None:
+    """Lines run outward, and each node's own line (from one tier nearer) comes before its joins, so 'a second
+    line in is a join' holds however hand lines were drawn: n1-n2 drawn before n3-n1 must not make n3-n1 a join."""
+    tier = {n.id: n.tier for n in t.nodes}
+    far = lambda i: tier[i] if tier[i] >= 0 else math.inf
+    edges = [(b, a) if far(a) > far(b) else (a, b) for a, b in t.edges]
+    own: dict[int, int] = {}
+    for i, (a, b) in enumerate(edges):
+        if b not in own and tier[b] > 0 and tier[a] == tier[b] - 1:
+            own[b] = i
+    firsts = set(own.values())
+    t.edges = [e for i, e in enumerate(edges) if i in firsts] + [e for i, e in enumerate(edges) if i not in firsts]
+
+
+def build_file(cfg: dict) -> Tree:
+    """A whole settings file: one tree, or [[tree]] blocks (each with a name and an at = [x, y]) joined by
+    links = [["fire.a3", "ice.b2"]]. Labels of a tree in a block carry its name: fire.a3."""
+    cfg = dict(cfg)
+    if "tree" not in cfg:
+        shape, seed = cfg.pop("shape", None), cfg.pop("seed", 0)
+        if not shape:
+            raise ValueError(f"no shape (one of {', '.join(SHAPES)})")
+        return build(shape, cfg, seed)
+    links = cfg.pop("links", [])
+    if set(cfg) - {"tree"}:
+        raise ValueError(f"with [[tree]] blocks only links stays at the top, not {', '.join(sorted(set(cfg) - {'tree'}))}")
+    out = Tree("trees", starts=[])
+    for i, tc in enumerate(cfg["tree"]):
+        tc = dict(tc)
+        name, at = tc.pop("name", None), tc.pop("at", [0, 0])
+        if not isinstance(name, str) or not re.match(r"^[A-Za-z0-9_-]+$", name):
+            raise ValueError(f"tree {i + 1}: give it a name of letters, digits, _ or -")
+        if any(n.label.startswith(name + ".") for n in out.nodes):
+            raise ValueError(f"tree {name}: the name is used twice")
+        if not (isinstance(at, list) and len(at) == 2):
+            raise ValueError(f"tree {name}: at = [x, y]")
+        shape, seed = tc.pop("shape", None), tc.pop("seed", 0)
+        if not shape:
+            raise ValueError(f"tree {name}: no shape (one of {', '.join(SHAPES)})")
+        try:
+            t = build(shape, tc, seed)
+        except ValueError as e:
+            raise ValueError(f"tree {name}: {e}") from None
+        base = len(out.nodes)
+        for n in t.nodes:
+            n.id, n.x, n.y, n.label = n.id + base, n.x + at[0], n.y + at[1], f"{name}.{n.label}"
+        out.nodes += t.nodes
+        out.edges += [(a + base, b + base) for a, b in t.edges]
+        out.starts += [s + base for s in t.starts]
+        out.warnings += [f"{name}: {w}" for w in t.warnings]
+    by = {n.label: n.id for n in out.nodes}
+    for pair in links:
+        if len(pair) != 2 or any(x not in by for x in pair):
+            raise ValueError(f"links {pair}: no such node (labels look like fire.a3)")
+        if pair[0].split(".")[0] == pair[1].split(".")[0]:
+            raise ValueError(f"links {pair}: both in one tree; use that tree's joins")
+        a, b = by[pair[0]], by[pair[1]]
+        if (a, b) in out.edges or (b, a) in out.edges:
+            raise ValueError(f"links {pair}: already linked")
+        out.link(a, b)
+    return out   # tiers stay each tree's own: a link between trees is a join, not a way in
 
 
 class _Seen(dict):
