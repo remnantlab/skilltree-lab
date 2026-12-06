@@ -810,7 +810,7 @@ def hand_looks(t: Tree, look, ratio, per: dict) -> None:
         lk = str(lk)
         if lk not in LOOKS and not (lk.isdigit() and int(lk) >= 3):
             raise ValueError(f"{where}: shape {lk!r}; one of {', '.join(LOOKS)}, or a number of sides (3 or more)")
-        if not isinstance(r, (list, tuple)) or len(r) != 2 or not all(isinstance(v, (int, float)) for v in r) or min(r) <= 0:
+        if not isinstance(r, (list, tuple)) or len(r) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in r) or min(r) <= 0:
             raise ValueError(f"{where}: ratio is two numbers above 0, width and height, e.g. [2, 1]")
         return lk, (float(r[0]), float(r[1]))
     base = check("node_shape", look, ratio)
@@ -894,7 +894,8 @@ def hand_costs(t: Tree, cost, per: dict, every: list) -> None:
     """cost = 1, or a list by tier ([1, 1, 2, 3]: the last goes on); node_costs = {a3 = 5} for some;
     need_all = ["bc1"]: nodes that want every line into them taken first (by default one is enough)."""
     tiers = cost if isinstance(cost, list) else [cost]
-    if not tiers or not all(isinstance(c, (int, float)) and c >= 0 for c in tiers):
+    num = lambda c: isinstance(c, (int, float)) and not isinstance(c, bool)
+    if not tiers or not all(num(c) and c >= 0 for c in tiers):
         raise ValueError("cost: a number of 0 or more, or a list of them by tier")
     by = {n.label: n for n in t.nodes}
     for n in t.nodes:
@@ -902,7 +903,7 @@ def hand_costs(t: Tree, cost, per: dict, every: list) -> None:
     for label, c in per.items():
         if label not in by:
             raise ValueError(f"node_costs {label}: no such node (labels look like 0, a1, b3)")
-        if not isinstance(c, (int, float)) or c < 0:
+        if not num(c) or c < 0:
             raise ValueError(f"node_costs {label}: a number of 0 or more")
         by[label].cost = c
     for label in every:
@@ -928,8 +929,11 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
             add_merges(t, chance, seen.get("merge_from", 2), seen.get("merge_reach", 2.0), rng)
     hand_nodes(t, seen.get("grow", []), seen.get("meet", []))
     hand_add(t, seen.get("add", {}))
-    hand_moves(t, seen.get("move", {}), seen.get("shift", {}), seen.get("place", {}))
+    hand_moves(t, seen.get("move", {}), {}, {})
     hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
+    # shift after the hand lines, so a node added and linked by hand hangs off its node and goes along with it;
+    # place last, so a placed node stays where it was put
+    hand_moves(t, {}, seen.get("shift", {}), seen.get("place", {}))
     hand_looks(t, seen.get("node_shape", "circle"), seen.get("node_ratio", [1, 1]), seen.get("node_shapes", {}))
     hand_remove(t, seen.get("remove", []), seen.get("cut", []))
     cost, node_costs, need_all = seen.get("cost", 1), seen.get("node_costs", {}), seen.get("need_all", [])
@@ -1012,6 +1016,8 @@ def build_file(cfg: dict) -> Tree:
         a, b = by[pair[0]], by[pair[1]]
         if (a, b) in out.edges or (b, a) in out.edges:
             raise ValueError(f"links {pair}: already linked")
+        if b in out.starts and a not in out.starts:   # a start never waits on another tree: the line runs out of it
+            a, b = b, a
         _line_warnings(out, a, b, f"links {pair}")
         out.link(a, b)
     return out   # tiers stay each tree's own: a link between trees is a join, not a way in

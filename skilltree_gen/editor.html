@@ -112,10 +112,11 @@ function side(error) {
   let html = "";
   const n = sel && tree.nodes.find(m => m.label === sel);
   if (n) {
-    const ns = H(n).node_shapes[n.local], look = typeof ns === "object" ? ns.shape : ns, ratio = (typeof ns === "object" && ns.ratio) || [1, 1];
+    const own = n.local in H(n).node_shapes, look = own ? String(n.look) : "";   // what the node shows now
+    const opts = looks.includes(look) || !look ? looks : [...looks, look];      // a shape by its number of sides too
     html += `<h3>Node ${esc(n.label)}</h3><label>shape <select id="nshape"><option value="">tree default</option>` +
-      looks.map(l => `<option${l === look ? " selected" : ""}>${l}</option>`).join("") + `</select></label>\n` +
-      `<label>ratio <input id="nw" size="3" value="${ratio[0]}"> : <input id="nh" size="3" value="${ratio[1]}"></label> <button id="napply">Apply</button>`;
+      opts.map(l => `<option${l === look ? " selected" : ""}>${esc(l)}</option>`).join("") + `</select></label>\n` +
+      `<label>ratio <input id="nw" size="3" value="${n.ratio[0]}"> : <input id="nh" size="3" value="${n.ratio[1]}"></label> <button id="napply">Apply</button>`;
   }
   hand.trees.forEach((h, i) => {
     const keys = ["at", "add", "move", "shift", "place", "joins", "cut", "remove", "node_shapes"].filter(k => k in h && !empty(h[k]) && !(k === "at" && !h.at[0] && !h.at[1]));
@@ -129,10 +130,11 @@ function side(error) {
   for (const el of document.querySelectorAll("#side h3.tree")) el.onclick = () => rename(+el.dataset.i);
   if (n) $("napply").onclick = () => {
     const look = $("nshape").value, w = +$("nw").value, hgt = +$("nh").value;
+    const [dw, dh] = tree.ratios[n.tree];
     change(() => {
       const shapes = H(n).node_shapes;
       if (!look) delete shapes[n.local];
-      else shapes[n.local] = w === hgt ? look : { shape: look, ratio: [w, hgt] };
+      else shapes[n.local] = w * dh === hgt * dw ? look : { shape: look, ratio: [w, hgt] };   // same as the tree's: just the shape
     });
   };
 }
@@ -142,11 +144,12 @@ function rename(i) {
   if (!want || want === old) return;
   if (!/^[A-Za-z0-9_-]+$/.test(want)) { side("a tree name is letters, digits, _ or -"); return; }
   if (hand.trees.some(t => t.name === want)) { side(`a tree is already called ${want}`); return; }
+  const was = sel;
+  if (sel && sel.startsWith(old + ".")) sel = want + sel.slice(old.length);   // so the panel follows the new name
   change(h => {
     h.trees[i].name = want;
     h.links = h.links.map(p => p.map(l => (l.startsWith(old + ".") ? want + l.slice(old.length) : l)));
-    if (sel && sel.startsWith(old + ".")) sel = want + sel.slice(old.length);
-  });
+  }).then(ok => { if (!ok) { sel = was; side(); } });
 }
 
 // the nodes hanging off n by their own lines (grey), n first: what Shift-drag carries along
@@ -168,10 +171,11 @@ async function change(fn) {
   const before = clone(hand);
   fn(hand);
   const r = await post({ hand });
-  if (r.error) { hand = before; draw(); side(r.error); return; }
+  if (r.error) { hand = before; draw(); side(r.error); return false; }
   undo.push(before);
   hand = r.hand; tree = r.tree; dirty = true;
   fitIfOut(); draw(); side(); bar(); status("not saved");
+  return true;
 }
 
 async function load() {

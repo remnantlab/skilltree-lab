@@ -543,3 +543,18 @@ def test_editor_rename_shift_shapes_and_made_with():
     assert fire["name"] == "flame" and out.count("name = ") == 2 and fire["shift"] == {"b1": [1, 0]}
     assert fire["node_shapes"] == {"a1": "square"} and len(fire["made_with"]) == 8
     assert "made_with" not in saved["tree"][1]                      # no hand fixes, no stamp
+
+
+def test_second_review_fixes():
+    from skilltree_gen.shapes import build_file
+    base = {"shape": "branch", "tiers": 2, "arms": 2}
+    t = build_file({"links": [["a.a1", "b.0"]], "tree": [{"name": "a", **base}, {"name": "b", **base, "at": [9, 0]}]})
+    by = {n.label: n.id for n in t.nodes}
+    assert (by["b.0"], by["a.a1"]) in t.edges                       # out of the start, so b.0 needs nothing
+    t = build("branch", {**{k: v for k, v in base.items() if k != "shape"}, "add": {"n1": [3, 3]},
+                         "joins": [["b2", "n1"]], "shift": {"b2": [1, 0]}})
+    by = {n.label: n for n in t.nodes}
+    assert by["n1"].x == pytest.approx(4)                           # hand-linked n1 goes along with b2
+    for bad in ({"cost": True}, {"node_costs": {"a1": False}}, {"node_ratio": [True, 1]}):
+        with pytest.raises(ValueError):
+            build("branch", {"tiers": 2, **bad})

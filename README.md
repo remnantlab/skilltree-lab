@@ -193,11 +193,14 @@ Star figures scattered over the sky, each from its own first star, like devotion
 Give each tree a `[[tree]]` block with a `name` and where it stands, `at = [x, y]` (default `[0, 0]`), and its own
 shape and settings. Labels then carry the tree's name (`fire.a3`); hand fixes inside a block use the tree's own
 labels (`a3`). `links = [["fire.b3", "ice.a2"]]`, before the first block, draws lines between trees; inside one
-tree use its `joins`. `skilltree edit` opens every tree at once: Connect across two trees writes `links`, and
+tree use its `joins`. In tree.json the second label of a link needs the first, except that a start never
+needs anything: a link into a start runs out of it. `skilltree edit` opens every tree at once: Connect across two trees writes `links`, and
 Move tree drags a whole tree. Add tree puts a new tree (a name and a shape, default settings) where you
 click; Import brings in the trees of another file, one tree or many, to the right of what is open; Remove tree takes a
 whole tree away with its links; click a tree's name in the side panel to rename it. A file of one tree that gets a second is saved as blocks, the first named after the
 file. See `examples/trees.toml`.
+
+![trees](docs/trees.svg)
 
 New nodes from the editor's Add are named `n1`, `n2`… and numbered outward along their lines, nearest the start
 first; drawing them in another order renumbers them, so `n3-n1-n2` out from the start becomes `n1-n2-n3`.

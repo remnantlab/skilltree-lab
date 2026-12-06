@@ -153,10 +153,11 @@ def tree_data(cfg: dict, hand: dict) -> dict:
     nodes = []
     for n in t.nodes:
         name, _, local = n.label.rpartition(".") if hand["multi"] else (None, "", n.label)
-        nodes.append({"id": n.id, "x": n.x, "y": n.y, "label": n.label, "local": local,
+        nodes.append({"id": n.id, "x": n.x, "y": n.y, "label": n.label, "local": local, "look": n.look, "ratio": list(n.ratio),
                       "tree": names.index(name) if hand["multi"] else 0,
                       "mark": mark(n.look, n.ratio, 0, 0, colour(n, t, top), f"{n.label} tier {n.tier}")})
-    return {"unit": UNIT, "warnings": t.warnings, "edges": edges, "nodes": nodes}
+    ratios = [list(tc.get("node_ratio", [1, 1])) for tc in m.get("tree", [m])]   # each tree's default, for the node panel
+    return {"unit": UNIT, "warnings": t.warnings, "edges": edges, "nodes": nodes, "ratios": ratios}
 
 
 def _value(v) -> str:
