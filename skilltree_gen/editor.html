@@ -21,6 +21,10 @@
   body.connect g.n, body.add svg { cursor: crosshair; }
   body.movetree g.n { cursor: move; }
   body.delete g.n, body.delete line.hit { cursor: not-allowed; }
+  dialog { background: #1c1c22; color: #e8e8ec; border: 1px solid #3a3a44; border-radius: 6px; }
+  dialog label { display: block; margin-bottom: 8px; }
+  dialog input, dialog select { background: #0c0c0e; color: #e8e8ec; border: 1px solid #3a3a44; font: inherit; }
+  body.addtree svg { cursor: copy; } body.removetree g.n { cursor: not-allowed; }
   line.hit { stroke: transparent; stroke-width: 14; }
   body.delete line.hit:hover { stroke: rgba(255,107,107,.35); }
 </style>
@@ -34,8 +38,19 @@
   <button id="connect" class="mode" aria-pressed="false" title="click one node, then another: a line between them; the same two again take it away (Esc to stop)">Connect</button>
   <button id="delete" class="mode" aria-pressed="false" title="click a node or a line to take it away (Esc to stop)">Delete</button>
   <button id="movetree" class="mode" aria-pressed="false" title="drag any node to move its whole tree (Esc to stop)" hidden>Move tree</button>
+  <button id="addtree" class="mode" aria-pressed="false" title="click an empty spot: a new tree there (Esc to stop)">Add tree</button>
+  <button id="import" title="bring in the trees of another .toml file">Import</button>
+  <button id="removetree" class="mode" aria-pressed="false" title="click a node: its whole tree goes, with its links (Esc to stop)" hidden>Remove tree</button>
+  <input id="file" type="file" accept=".toml" hidden>
   <span id="status"></span>
 </div>
+<dialog id="newtree">
+  <form method="dialog">
+    <label>name <input id="tname" required pattern="[A-Za-z0-9_-]+"></label>
+    <label>shape <select id="tshape"></select></label>
+    <button value="ok">OK</button> <button value="cancel" formnovalidate>Cancel</button>
+  </form>
+</dialog>
 <div id="main">
   <svg id="view"></svg>
   <div id="side"></div>
@@ -44,7 +59,7 @@
 const $ = id => document.getElementById(id);
 const svg = $("view");
 const clone = v => JSON.parse(JSON.stringify(v));
-let file, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
+let file, stem, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
 
 const U = () => tree.unit;
 const byId = id => tree.nodes.find(n => n.id === id);
@@ -112,16 +127,73 @@ async function change(fn) {
   if (r.error) { hand = before; draw(); side(r.error); return; }
   undo.push(before);
   hand = r.hand; tree = r.tree; dirty = true;
-  fitIfOut(); draw(); side(); status("not saved");
+  fitIfOut(); draw(); side(); bar(); status("not saved");
 }
 
 async function load() {
   const r = await (await fetch("/state")).json();
   if (r.error) { $("side").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
-  file = r.file; hand = r.hand; tree = r.tree; undo = []; dirty = false;
-  $("movetree").hidden = !hand.multi;
-  fit(); draw(); side(); status("");
+  file = r.file; stem = r.stem; hand = r.hand; tree = r.tree; undo = []; dirty = false;
+  $("tshape").innerHTML = r.shapes.map(s => `<option>${s}</option>`).join("");
+  fit(); draw(); side(); bar(); status("");
 }
+
+// buttons that only mean something with several trees
+function bar() {
+  $("movetree").hidden = !hand.multi;
+  $("removetree").hidden = !hand.multi || hand.trees.length < 2;
+}
+
+const blank = () => ({ move: {}, place: {}, joins: [], add: {}, remove: [], cut: [], src: null });
+const safe = s => s.replace(/[^A-Za-z0-9_-]/g, "_") || "tree";
+
+function freeName(h, want) {
+  const used = new Set(h.trees.map(t => t.name));
+  let name = safe(want), k = 2;
+  while (used.has(name)) name = `${safe(want)}_${k++}`;
+  return name;
+}
+
+// a file of one tree that gets a second: the first takes the file's name, and labels gain tree names
+function becomeMulti(h) {
+  if (h.multi) return;
+  h.multi = true; h.links = [];
+  h.trees[0].name = safe(stem); h.trees[0].at = h.trees[0].at || [0, 0];
+}
+
+function askTree(px, py) {
+  const box = $("newtree");
+  $("tname").value = freeName(hand.multi ? hand : { trees: [{ name: safe(stem) }] }, "tree");
+  box.onclose = () => {
+    if (box.returnValue !== "ok") return;
+    const shape = $("tshape").value, want = $("tname").value;
+    change(h => {
+      becomeMulti(h);
+      h.trees.push({ ...blank(), name: freeName(h, want), at: [r2(px / U()), r2(py / U())], settings: { shape } });
+    });
+  };
+  box.showModal();
+}
+
+$("import").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  const r = await (await fetch("/parse", { method: "POST", body: JSON.stringify({ text: await f.text(), stem: f.name.replace(/\.toml$/i, "") }) })).json();
+  if (r.error) { side(r.error); return; }
+  const dx = Math.max(...tree.nodes.map(n => n.x)) + 4;        // to the right of everything already open
+  change(h => {
+    becomeMulti(h);
+    const names = {};
+    for (const t of r.trees) {
+      names[t.name] = freeName(h, t.name);
+      h.trees.push({ ...t, name: names[t.name], at: [r2(t.at[0] + dx), t.at[1]] });
+    }
+    const re = l => { const [t, ...rest] = l.split("."); return [names[t] ?? t, ...rest].join("."); };
+    h.links.push(...r.links.map(p => p.map(re)));
+  });
+};
 
 function point(e) {
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -150,6 +222,18 @@ function toggle(list, a, b) {
 
 svg.addEventListener("pointerdown", e => {
   const g = e.target.closest("g.n");
+  if (mode === "addtree" && !g) { const [px, py] = point(e); askTree(px, py); return; }
+  if (mode === "removetree") {
+    if (!g) return;
+    const i = byId(+g.dataset.id).tree, name = hand.trees[i].name;
+    if (hand.trees.length < 2) { side("at least one tree stays"); return; }
+    if (!confirm(`Remove the tree ${name}?`)) return;
+    change(h => {
+      h.trees.splice(i, 1);
+      h.links = h.links.filter(p => !p.some(l => l.startsWith(name + ".")));
+    });
+    return;
+  }
   if (mode === "add" && !g) {
     const [px, py] = point(e), ti = nearest(px, py).tree;        // a new node belongs to the nearest tree
     const used = new Set(tree.nodes.filter(n => n.tree === ti).map(n => n.local));

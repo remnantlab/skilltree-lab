@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
 
-from .shapes import build_file
+from .shapes import SHAPES, build_file
 from .svg import UNIT, colour, mark
 
 KEYS = ("move", "place", "joins", "add", "remove", "cut")      # what the page edits; everything else is left alone
@@ -21,35 +21,71 @@ _BARE = re.compile(r"^[A-Za-z0-9_-]+$")
 _NEW = re.compile(r"^n(\d+)$")                                 # the names the page gives new nodes
 
 
+def _split(cfg: dict, name=None) -> dict:
+    """One tree's settings as the page holds them: its hand fixes apart from the rest."""
+    return {**{k: cfg.get(k, {} if k in DICTS else []) for k in KEYS}, "name": name if name is not None else cfg.get("name"),
+            "at": cfg.get("at", [0, 0]), "settings": None}
+
+
 def hand_of(cfg: dict) -> dict:
-    """The page's part of a file: per tree the KEYS (and at, for blocks), plus links between trees."""
-    def one(c: dict) -> dict:
-        return {k: c.get(k, {} if k in DICTS else []) for k in KEYS}
+    """The page's part of a file: per tree its hand fixes (and at), where it comes from, plus links between trees.
+    src is the tree's block in the file (0 for a file of one tree); a tree added on the page has src None and
+    carries its own settings."""
     if "tree" in cfg:
         return {"multi": True, "links": cfg.get("links", []),
-                "trees": [{**one(tc), "name": tc.get("name"), "at": tc.get("at", [0, 0])} for tc in cfg["tree"]]}
-    return {"multi": False, "links": [], "trees": [{**one(cfg), "name": None}]}
+                "trees": [{**_split(tc), "src": i} for i, tc in enumerate(cfg["tree"])]}
+    return {"multi": False, "links": [], "trees": [{**_split(cfg), "name": None, "src": 0}]}
+
+
+def parse(text: str, stem: str) -> dict:
+    """Another file's trees, ready to join the page's: each with settings of its own, src None."""
+    cfg = tomllib.loads(text)
+    if "tree" in cfg:
+        trees = [dict(tc) for tc in cfg["tree"]]
+        links = cfg.get("links", [])
+    else:
+        trees = [{**{k: v for k, v in cfg.items() if k != "links"}, "name": re.sub(r"[^A-Za-z0-9_-]", "_", stem) or "tree"}]
+        links = []
+    out = []
+    for tc in trees:
+        t = _split(tc)
+        t["settings"] = {k: v for k, v in tc.items() if k not in KEYS + ("name", "at")}
+        t["src"] = None
+        out.append(t)
+    return {"trees": out, "links": links}
 
 
 def merged(cfg: dict, hand: dict) -> dict:
-    """The file's settings with the page's hand fixes in place of the file's."""
+    """The settings the page stands for: the file's trees it kept, the trees it added, with its hand fixes."""
     def put(dst: dict, h: dict, keys) -> None:
         for k in keys:
             if h.get(k):
                 dst[k] = h[k]
             else:
                 dst.pop(k, None)
-    cfg = dict(cfg)
-    if "tree" in cfg:
-        if len(hand["trees"]) != len(cfg["tree"]):
+    blocks = cfg.get("tree")
+
+    def base(h: dict) -> dict:
+        if h.get("settings") is not None:
+            return dict(h["settings"])
+        if blocks is None:
+            return {k: v for k, v in cfg.items() if k != "links"}
+        if not 0 <= h["src"] < len(blocks):
             raise ValueError("the file's trees changed; press Reset")
-        cfg["tree"] = [dict(tc) for tc in cfg["tree"]]
-        for tc, h in zip(cfg["tree"], hand["trees"]):
-            put(tc, h, KEYS + ("at",))
-        put(cfg, hand, ("links",))
-    else:
-        put(cfg, hand["trees"][0], KEYS)
-    return cfg
+        return dict(blocks[h["src"]])
+    if not hand["multi"]:
+        out = base(hand["trees"][0])
+        put(out, hand["trees"][0], KEYS)
+        return out
+    if not hand["trees"]:
+        raise ValueError("at least one tree stays")
+    trees = []
+    for h in hand["trees"]:
+        tc = base(h)
+        tc["name"] = h["name"]
+        put(tc, h, KEYS + ("at",))
+        trees.append(tc)
+    return {"tree": trees, **({"links": hand["links"]} if hand["links"] else {})}
 
 
 def renumber(hand: dict, t) -> bool:
@@ -130,21 +166,38 @@ def _rewrite(seg: list[str], values: dict) -> list[str]:
 
 
 def write_back(text: str, hand: dict) -> str:
-    """The file with the page's lines in place of its own; every other line stays as it was."""
+    """The file with the page's lines in place of its own; every other line stays as it was. Trees the page took
+    away lose their block, trees it added get one, and a file of one tree that got a second becomes blocks."""
     lines = text.splitlines()
     heads = [i for i, ln in enumerate(lines) if re.match(r"\s*\[", ln)]
     blocks = [i for i in heads if re.match(r"\s*\[\[tree\]\]\s*(#.*)?$", lines[i])]
-    if not blocks:   # one tree: its keys must come before any [table]
+    if not hand["multi"]:   # one tree: its keys must come before any [table]
         end = heads[0] if heads else len(lines)
         h = hand["trees"][0]
         return "\n".join(_rewrite(lines[:end], {k: h[k] for k in KEYS}) + lines[end:]) + "\n"
     if blocks != heads:
         raise ValueError("a file of [[tree]] blocks may hold no other [table]; write it inline to save from the editor")
-    out = _rewrite(lines[:blocks[0]], {"links": hand["links"]})
-    for h, s, e in zip(hand["trees"], blocks, blocks[1:] + [len(lines)]):
+    if blocks:
+        top = lines[:blocks[0]]
+        src = {i: (lines[s], lines[s + 1:e]) for i, (s, e) in enumerate(zip(blocks, blocks[1:] + [len(lines)]))}
+    else:   # the one tree's settings move into a block of their own; comments above them stay on top
+        first = next((i for i, ln in enumerate(lines) if re.match(r"\s*[\w\"-]+\s*=", ln)), len(lines))
+        top, src = lines[:first], {0: ("[[tree]]", lines[first:])}
+    out = _rewrite(top, {"links": hand["links"]})
+    for h in hand["trees"]:
+        if h.get("settings") is None:
+            head, body = src[h["src"]]
+            if not blocks:
+                body = [f"name = {json.dumps(h['name'])}"] + body
+        else:
+            head = "[[tree]]"
+            body = [f"name = {json.dumps(h['name'])}"] + [f"{k if _BARE.match(k) else json.dumps(k)} = {_value(v)}"
+                                                         for k, v in h["settings"].items()]
         at = h["at"] if any(h["at"]) else None    # at = [0, 0] is the default: no line for it
-        out += [lines[s]] + _rewrite(lines[s + 1:e], {**{k: h[k] for k in KEYS}, "at": at})
-    return "\n".join(out) + "\n"
+        if out and out[-1].strip():
+            out.append("")
+        out += [head] + _rewrite(body, {**{k: h[k] for k in KEYS}, "at": at})
+    return "\n".join(out).rstrip("\n") + "\n"
 
 
 def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingHTTPServer:
@@ -170,16 +223,19 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
                 try:
                     cfg = tomllib.loads(path.read_text(encoding="utf-8"))
                     hand = hand_of(cfg)
-                    return self.send(200, {"file": path.name, "tree": tree_data(cfg, hand), "hand": hand})
+                    return self.send(200, {"file": path.name, "stem": path.stem, "shapes": list(SHAPES),
+                                           "tree": tree_data(cfg, hand), "hand": hand})
                 except (ValueError, tomllib.TOMLDecodeError) as e:
                     return self.send(200, {"error": str(e)})
             self.send(404, "{}")
 
         def do_POST(self):
-            if self.path != "/build":
+            if self.path not in ("/build", "/parse"):
                 return self.send(404, "{}")
             try:
                 req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                if self.path == "/parse":     # a file the page read from disk, to bring in as more trees
+                    return self.send(200, parse(req["text"], req.get("stem", "tree")))
                 text = path.read_text(encoding="utf-8")
                 cfg, hand = tomllib.loads(text), req["hand"]
                 tree = tree_data(cfg, hand)          # may renumber new nodes in hand

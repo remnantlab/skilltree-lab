@@ -441,3 +441,35 @@ def test_add_remove_cut_by_label():
             build("branch", {"tiers": 2, "arms": 2, **bad})
     t = build("branch", {"tiers": 2, "arms": 2, "add": {"n1": [3, 0]}, "joins": [["a1", "n1"]]})
     assert {n.label: n.tier for n in t.nodes}["n1"] == 2 and not any("no way" in w for w in t.warnings)
+
+
+def test_editor_adds_imports_and_removes_trees():
+    import tomllib
+    from skilltree_gen.editor import hand_of, parse, tree_data, write_back
+    text = '# mine\nshape = "branch"\ntiers = 2\nmove = {a1 = [1, 0]}\n'
+    cfg = tomllib.loads(text)
+    hand = hand_of(cfg)
+    # one tree gets a second: Add tree on the page
+    hand["multi"], hand["links"] = True, []
+    hand["trees"][0].update(name="mine", at=[0, 0])
+    new = {"move": {}, "place": {}, "joins": [], "add": {}, "remove": [], "cut": [], "src": None}
+    hand["trees"].append({**new, "name": "side", "at": [8, 0], "settings": {"shape": "spine", "length": 4}})
+    # and a file brought in: its own trees and settings, nested tables too
+    got = parse('[[tree]]\nname = "far"\nat = [1, 2]\nshape = "branch"\ntiers = 2\nnode_shapes = {a1 = {shape = "square"}}\n'
+                'joins = [["a1", "b1"]]\n', "x")
+    assert got["trees"][0]["joins"] == [["a1", "b1"]] and "joins" not in got["trees"][0]["settings"]
+    hand["trees"].append({**got["trees"][0], "at": [20, 2]})
+    hand["links"] = [["mine.a1", "far.a1"]]
+    d = tree_data(cfg, hand)
+    assert {"mine.a1", "side.0", "far.b1"} <= {n["label"] for n in d["nodes"]}
+    out = write_back(text, hand)
+    saved = tomllib.loads(out)
+    assert out.startswith("# mine\n") and [t["name"] for t in saved["tree"]] == ["mine", "side", "far"]
+    assert saved["tree"][0]["move"] == {"a1": [1, 0]} and saved["tree"][2]["node_shapes"] == {"a1": {"shape": "square"}}
+    assert saved["links"] == [["mine.a1", "far.a1"]] and saved["tree"][1]["at"] == [8, 0]
+    # Remove tree: side goes, and the file says so
+    hand2 = hand_of(saved)
+    hand2["trees"].pop(1)
+    out2 = write_back(out, hand2)
+    assert [t["name"] for t in tomllib.loads(out2)["tree"]] == ["mine", "far"]
+    assert parse('shape = "grid"\n', "my tree!")["trees"][0]["name"] == "my_tree_"

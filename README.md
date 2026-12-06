@@ -169,7 +169,10 @@ Give each tree a `[[tree]]` block with a `name` and where it stands, `at = [x, y
 shape and settings. Labels then carry the tree's name (`fire.a3`); hand fixes inside a block use the tree's own
 labels (`a3`). `links = [["fire.a3", "ice.a1"]]`, before the first block, draws lines between trees; inside one
 tree use its `joins`. `skilltree edit` opens every tree at once: Connect across two trees writes `links`, and
-Move tree drags a whole tree. See `examples/trees.toml`.
+Move tree drags a whole tree. Add tree puts a new tree (a name and a shape, default settings) where you
+click; Import brings in the trees of another file, one tree or many, to the right of what is open; Remove tree takes a
+whole tree away with its links. A file of one tree that gets a second is saved as blocks, the first named after the
+file. See `examples/trees.toml`.
 
 New nodes from the editor's Add are named `n1`, `n2`… and numbered outward along their lines, nearest the start
 first; drawing them in another order renumbers them, so `n3-n1-n2` out from the start becomes `n1-n2-n3`.
