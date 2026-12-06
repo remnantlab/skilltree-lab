@@ -3,7 +3,7 @@
 **English** · [한국어](README.ko.md)
 
 Lay out skill trees from a shape and a few numbers. **Every number is a setting**:
-how many tiers, how many ways one node splits, how many lanes, how far apart
+how many tiers, how many ways one node splits, how many arms, how far apart
 nodes stand. The same seed always gives the same tree.
 
 Six shapes:
@@ -43,7 +43,7 @@ Distances are in node widths.
 
 A join gives a node a second prerequisite: a nearby node one tier above it. Joins are off unless asked for.
 A join never crosses a line, never comes from the far side, never sits next to another join, and never
-links two pieces grown from different starts, so star figures and separate roots stay apart.
+links two arms (the lines out of a start, or separate starts), so arms, star figures and roots stay apart.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -64,10 +64,12 @@ or a changed count does: set the shape first, then the hand joins.
 | Setting | Default | Meaning |
 |---|---|---|
 | `tiers` | `4` | tiers below the root |
+| `arms` | | lines out of the root (sets the first tier of `children`) |
+| `fan` | `0` | `0`: straight down; else degrees the tree spreads around the root (`360`: all round) |
 | `children` | `[1, 3]` | how many ways one node splits; one value for all tiers, or one per tier: `[[3], [2, 3], [1, 2]]` (the last repeats) |
 | `max_width` | `8` | most nodes one tier may hold |
 | `widths` | | nodes in each row by hand, e.g. `[2, 3, 4, 3, 2]`; replaces `tiers` and `children` |
-| `capstone` | `false` | one last node that every node of the last row leads to |
+| `capstone` | `false` | one last node every node of the last row leads to; `true`, `false` or a chance such as `0.15`; not with `fan` |
 | `spacing_x` | `1.0` | distance between neighbouring leaves; every node sits over its own children |
 | `spacing_y` | `1.0` | distance between tiers |
 
@@ -79,7 +81,7 @@ or a changed count does: set the shape first, then the hand joins.
 | `rows` | `6` | rows |
 | `per_row` | `[1, 2]` | skills in each row; emptier columns are picked first |
 | `diagonal` | `0.25` | chance a skill also needs the one up-left or up-right; lines never cross |
-| `capstone` | `false` | one last node that every skill of the last row leads to |
+| `capstone` | `false` | one last node every skill of the last row leads to; `true`, `false` or a chance |
 | `spacing_x` | `1.5` | distance between columns |
 | `spacing_y` | `1.0` | distance between rows |
 
@@ -90,10 +92,14 @@ A skill with nothing above it is a start: open from the beginning.
 | Setting | Default | Meaning |
 |---|---|---|
 | `length` | `8` | nodes in each chain (a range gives each chain its own length) |
-| `lanes` | `1` | chains side by side, all starting from one node |
+| `arms` | `1` | chains out of the start node, side by side or fanned (`fan`) |
 | `swing` | `[0.4, 1.0]` | how far each step swings left or right, picked per step |
 | `lane_gap` | `2 × largest swing + 1.2` | distance between lanes |
 | `step` | `[0.8, 1.2]` | distance down to the next node, picked per step |
+| `fan` | `0` | `0`: arms side by side, all going down; else degrees the arms spread around the start (`360`: all round) |
+| `twigs` | `0` | chance a bend grows a small cluster on its outer side |
+| `twig_leaves` | `[2, 3]` | nodes fanning out at the end of a twig |
+| `twig_stem` | `[0, 1]` | nodes between the bend and that fan |
 
 ### spine
 
@@ -108,7 +114,7 @@ A skill with nothing above it is a start: open from the beginning.
 | `step` | `1.0` | distance between trunk nodes |
 | `branch_step` | `1.0` | sideways distance per branch node |
 | `branch_row` | `0.7` | vertical room one branch tip takes |
-| `capstone` | `false` | one last node below the trunk |
+| `capstone` | `false` | one last node below the trunk; `true`, `false` or a chance |
 
 ### constellation
 
@@ -116,11 +122,12 @@ Star figures scattered over the sky, each from its own first star, like devotion
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `groups` | `5` | figures |
+| `arms` | `5` | figures (with `fan`, each hangs off the start node) |
 | `stars` | `[4, 7]` | stars in one figure |
 | `fork` | `0.3` | chance a star starts a short side chain |
 | `bend` | `60` | most degrees a chain turns at one star |
 | `room` | `5.0` | sky each figure gets |
+| `fan` | `0` | `0`: figures scattered, each its own start; else one start in the middle and figures spread around it over this many degrees |
 | `star_gap` | `1.0` | distance between linked stars |
 
 ### ring

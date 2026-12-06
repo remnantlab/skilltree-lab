@@ -69,6 +69,19 @@ def _span(v) -> tuple[float, float]:
     return (v, v) if isinstance(v, (int, float)) else (float(v[0]), float(v[-1]))
 
 
+def _coin(v, rng: random.Random) -> bool:
+    """true, false, or a chance such as 0.2."""
+    return v is True or (not isinstance(v, bool) and bool(v) and rng.random() < v)
+
+
+def _fan_angles(n: int, fan: float) -> list[float]:
+    """n directions spread over `fan` degrees around straight down (360: all the way round)."""
+    if fan >= 360:
+        return [math.pi / 2 + 2 * math.pi * i / n for i in range(n)]
+    half = math.radians(fan) / 2
+    return [math.pi / 2 + (-half + 2 * half * i / (n - 1) if n > 1 else 0.0) for i in range(n)]
+
+
 def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
     """children = 2, [1, 3], or one of those per tier: [[2, 3], 2, [1, 2]] (the last repeats)."""
     if isinstance(v, list) and v and not (len(v) == 2 and all(isinstance(x, int) for x in v)):
@@ -81,9 +94,11 @@ def branch(p: dict, rng: random.Random) -> Tree:
     """Diablo-style tree on a grid: rows that split, never join, and can end in one capstone."""
     tiers, width = p.get("tiers", 4), p.get("max_width", 8)
     widths = p.get("widths")                       # optional: nodes in each row by hand, e.g. [2, 3, 3, 2]
-    capstone = p.get("capstone", False)            # one last node that every node of the last row leads to
+    capstone = _coin(p.get("capstone", False), rng)  # one last node every node of the last row leads to
     sx, sy = p.get("spacing_x", 1.0), p.get("spacing_y", 1.0)
     per_tier = _per_tier(p.get("children", [1, 3]), tiers)
+    if p.get("arms"):                              # lines out of the first node; the first tier of children
+        per_tier[0] = (p.get("arms"), p.get("arms"))
     t = Tree("branch")
     row = [t.add(0, 0)]
     kids: dict[int, list[int]] = {}               # own children of each node, left to right
@@ -121,6 +136,20 @@ def branch(p: dict, rng: random.Random) -> Tree:
     place(0)
     for nd in t.nodes:
         nd.x -= t.nodes[0].x
+    fan = p.get("fan", 0)                          # 0: straight down; else degrees spread around the first node
+    if fan:
+        if capstone:
+            raise ValueError("branch: capstone needs fan = 0")
+        lo = min(nd.x for nd in t.nodes)
+        width = max(nd.x for nd in t.nodes) - lo
+        span = 2 * math.pi if fan >= 360 else math.radians(fan)
+        slots = width + sx if fan >= 360 else max(width, sx)   # all the way round leaves one slot free
+        per = span * sx / slots                     # angle between neighbouring leaves
+        k = max(sy, 0.9 * sx / per)                 # rings far enough out that neighbours keep apart
+        for nd in t.nodes:
+            a = math.pi / 2 + ((nd.x - lo) / slots * span if fan >= 360 else ((nd.x - lo) / slots - 0.5) * span)
+            r = nd.y / sy * k
+            nd.x, nd.y = r * math.cos(a), r * math.sin(a)
     if capstone:
         cap = t.add(0, (len(widths) if widths else tiers) * sy + sy)
         for nid in row:
@@ -130,16 +159,43 @@ def branch(p: dict, rng: random.Random) -> Tree:
 
 def zigzag(p: dict, rng: random.Random) -> Tree:
     """Chains that swing left and right as they go down; several can run side by side, never joined."""
-    length, lanes = p.get("length", 8), p.get("lanes", 1)
+    length, lanes = p.get("length", 8), p.get("arms", 1)
     swing, step = _span(p.get("swing", [0.4, 1.0])), _span(p.get("step", [0.8, 1.2]))
-    gap = p.get("lane_gap", 2 * swing[1] + 1.2)    # wider than two full swings, so lanes never touch
+    twigs = p.get("twigs", 0.0)                     # chance a bend grows a small cluster on its outer side
+    leaves = _range(p.get("twig_leaves", [2, 3]))   # nodes fanning out at the end of a twig
+    stem = _range(p.get("twig_stem", [0, 1]))       # nodes between the bend and that fan
+    reach = stem[1] * 0.9 + 0.8 if twigs else 0.0
+    gap = p.get("lane_gap", 2 * (swing[1] + reach) + 1.2)   # wider than two full swings, so lanes never touch
+    fan = p.get("fan", 0)                           # 0: lanes side by side; else degrees they spread around 0
     t = Tree("zigzag")
-    start = t.add((lanes - 1) * gap / 2, -1.0)
+    if fan:
+        dirs = _fan_angles(lanes, fan)
+        apart = min(abs(b - a) for a, b in zip(dirs, dirs[1:] + [dirs[0] + 2 * math.pi])) if lanes > 1 else 1.0
+        r0 = max(1.0, gap / apart)                  # lanes begin far enough out to be a lane gap apart
+
+        def at(lane: int, u: float, v: float) -> tuple[float, float]:
+            d = dirs[lane]
+            return (v + r0) * math.cos(d) - u * math.sin(d), (v + r0) * math.sin(d) + u * math.cos(d)
+        start = t.add(0.0, 0.0)
+    else:
+        def at(lane: int, u: float, v: float) -> tuple[float, float]:
+            return lane * gap + u, v
+        start = t.add((lanes - 1) * gap / 2, -1.0)
     for lane in range(lanes):
-        prev, y, side = start, 0.0, rng.choice((-1, 1))
-        for _ in range(rng.randint(*_range(length))):
-            prev = t.add(lane * gap + side * rng.uniform(*swing), y, prev)
-            y += rng.uniform(*step)
+        prev, v, side, last = start, 0.0, rng.choice((-1, 1)), -9
+        for i in range(rng.randint(*_range(length))):
+            u = side * rng.uniform(*swing)
+            prev = t.add(*at(lane, u, v), prev)
+            if twigs and i > 0 and i - last > 2 and rng.random() < twigs:   # never two twigs close on one side
+                last, cu, base = i, u, prev
+                for _ in range(rng.randint(*stem)):
+                    cu += side * 0.9
+                    base = t.add(*at(lane, cu, v), base)
+                k = rng.randint(*leaves)
+                for n in range(k):
+                    f = math.radians(-50 + 100 * n / (k - 1)) if k > 1 else 0.0
+                    t.add(*at(lane, cu + side * 0.8 * math.cos(f), v + 0.8 * math.sin(f)), base)
+            v += rng.uniform(*step)
             side = -side
     return t
 
@@ -153,7 +209,7 @@ def spine(p: dict, rng: random.Random) -> Tree:
     sides = {"left": [-1], "right": [1]}.get(p.get("sides", "both"), [-1, 1])
     step, out = p.get("step", 1.0), p.get("branch_step", 1.0)   # least trunk spacing; sideways per branch node
     row = p.get("branch_row", 0.7)                   # vertical room one branch tip takes
-    capstone = p.get("capstone", False)              # one last node below the trunk
+    capstone = _coin(p.get("capstone", False), rng)  # one last node below the trunk
 
     def grow(left: int) -> list:
         """A branch as nested lists: each node is the list of its children."""
@@ -203,7 +259,7 @@ def grid(p: dict, rng: random.Random) -> Tree:
     """Diablo II-style: skills on a sparse grid, prerequisites mostly straight down, several starts."""
     cols, rows = p.get("columns", 3), p.get("rows", 6)
     per_row = _range(p.get("per_row", [1, 2]))    # skills in one row
-    capstone = p.get("capstone", False)
+    capstone = _coin(p.get("capstone", False), rng)
     sx, sy = p.get("spacing_x", 1.5), p.get("spacing_y", 1.0)
     t = Tree("grid", starts=[])
     cell: dict[tuple[int, int], int] = {}
@@ -242,26 +298,37 @@ def grid(p: dict, rng: random.Random) -> Tree:
 
 def constellation(p: dict, rng: random.Random) -> Tree:
     """Star figures scattered over the sky, each a wandering chain from its own first star."""
-    groups = p.get("groups", 5)
+    groups = p.get("arms", 5)
     lo, hi = _range(p.get("stars", [4, 7]))         # stars in one figure
     fork = p.get("fork", 0.3)                       # chance a star starts a short side chain
     bend = p.get("bend", 60)                        # most degrees a chain turns at one star
     room = p.get("room", 5.0)                       # sky each figure gets
     gap = p.get("star_gap", 1.0)                    # distance between linked stars
+    fan = p.get("fan", 0)                           # 0: figures scattered; else around one first star, 0
     t = Tree("constellation", starts=[])
     side = room * math.ceil(math.sqrt(groups))
+    if fan:
+        hub = t.add(0.0, 0.0)
+        t.starts.append(hub)
+        dirs = _fan_angles(groups, fan)
+        span = 2 * math.pi if fan >= 360 else math.radians(fan)
+        out = max(room * 0.8, room * groups / span)  # first stars a figure's room apart along the arc
 
     def free(x: float, y: float, d: float) -> bool:
         return all((n.x - x) ** 2 + (n.y - y) ** 2 >= d * d for n in t.nodes)
 
-    for _ in range(groups):
-        for _ in range(200):                        # a first star well away from every other star
-            x, y = rng.uniform(0, side), rng.uniform(0, side)
-            if free(x, y, room * 0.6):
-                break
-        head = t.add(x, y)
-        t.starts.append(head)
-        chains = [(head, rng.uniform(0, 2 * math.pi), rng.randint(lo, hi) - 1)]
+    for g in range(groups):
+        if fan:                                     # each figure starts out along its own direction from 0
+            head = t.add(out * math.cos(dirs[g]), out * math.sin(dirs[g]), hub)
+            chains = [(head, dirs[g], rng.randint(lo, hi) - 1)]
+        else:
+            for _ in range(200):                    # a first star well away from every other star
+                x, y = rng.uniform(0, side), rng.uniform(0, side)
+                if free(x, y, room * 0.6):
+                    break
+            head = t.add(x, y)
+            t.starts.append(head)
+            chains = [(head, rng.uniform(0, 2 * math.pi), rng.randint(lo, hi) - 1)]
         while chains:
             prev, ang, left = chains.pop()
             while left > 0:
@@ -269,7 +336,8 @@ def constellation(p: dict, rng: random.Random) -> Tree:
                     na = ang + math.radians(rng.uniform(-bend, bend))
                     nx = t.nodes[prev].x + gap * math.cos(na)
                     ny = t.nodes[prev].y + gap * math.sin(na)
-                    if free(nx, ny, 0.75 * gap):
+                    away = not fan or math.hypot(nx, ny) > math.hypot(t.nodes[prev].x, t.nodes[prev].y)
+                    if away and free(nx, ny, 0.75 * gap):   # around 0, figures only move outward
                         break
                 else:
                     break                           # boxed in: the chain ends here
@@ -393,8 +461,8 @@ def add_merges(t: Tree, chance: float, first: int, reach: float, rng: random.Ran
         touch[b].add(a)
     busy: set[int] = set()                               # joins and the nodes next to them
 
-    def piece(n: int) -> int:                            # the start a node grew from; pieces never join
-        while n in parent:
+    def piece(n: int) -> int:                            # the arm a node grew on; arms never join
+        while n in parent and parent[n] not in t.starts:
             n = parent[n]
         return n
 

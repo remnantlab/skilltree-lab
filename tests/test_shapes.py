@@ -16,9 +16,9 @@ def test_counts_are_obeyed():
     assert len(t.nodes) == 1 + 2 + 4 + 8
     t = build("branch", {"tiers": 5, "children": [2, 3], "max_width": 6})
     assert max(sum(1 for n in t.nodes if n.y == d) for d in range(6)) <= 6
-    t = build("zigzag", {"length": 5, "lanes": 3})
+    t = build("zigzag", {"length": 5, "arms": 3})
     assert len(t.nodes) == 1 + 5 * 3
-    t = build("zigzag", {"length": 6, "lanes": 2})
+    t = build("zigzag", {"length": 6, "arms": 2})
     assert len(t.edges) == 2 * 6                       # lanes are never joined to each other
     t = build("spine", {"length": 6, "branches": 2, "branch_length": 2})
     assert len(t.nodes) == 6 + 2 * 2
@@ -44,12 +44,18 @@ def test_how_many_ways_one_node_splits():
 
 @pytest.mark.parametrize("shape,params", [
     ("branch", {"tiers": 4, "children": [1, 3], "max_width": 9}),
-    ("zigzag", {"lanes": 3}),
+    ("zigzag", {"arms": 3}),
     ("branch", {"widths": [2, 3, 4, 3, 2], "capstone": True}),
     ("spine", {"length": 6, "branches": 5, "per_node": 2, "branch_length": 3, "branch_children": 2, "capstone": True}),
-    ("constellation", {"groups": 5, "stars": [5, 9], "fork": 0.5}),
+    ("constellation", {"arms": 5, "stars": [5, 9], "fork": 0.5}),
     ("grid", {"columns": 4, "rows": 7, "per_row": [1, 3], "capstone": True}),
     ("spine", {"length": 9, "branches": 3, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
+    ("zigzag", {"arms": 3, "twigs": 0.6, "twig_stem": [0, 1]}),
+    ("zigzag", {"arms": 4, "twigs": 0.5, "fan": 360}),
+    ("zigzag", {"arms": 3, "fan": 120}),
+    ("branch", {"tiers": 4, "children": [1, 3], "fan": 360}),
+    ("branch", {"tiers": 4, "children": [2, 3], "fan": 150}),
+    ("constellation", {"arms": 6, "stars": [5, 9], "fork": 0.5, "fan": 360}),
     ("ring", {}),
 ])
 def test_no_two_nodes_overlap(shape, params):
@@ -84,7 +90,13 @@ def _crosses(t):
 @pytest.mark.parametrize("shape,params", [
     ("branch", {"widths": [2, 3, 4, 3, 2], "capstone": True}),
     ("branch", {"tiers": 4, "children": [1, 3]}),
-    ("zigzag", {"lanes": 3}),
+    ("zigzag", {"arms": 3}),
+    ("zigzag", {"arms": 3, "twigs": 0.6, "twig_stem": [0, 1]}),
+    ("zigzag", {"arms": 4, "twigs": 0.5, "fan": 360}),
+    ("zigzag", {"arms": 3, "fan": 120}),
+    ("branch", {"tiers": 4, "children": [1, 3], "fan": 360}),
+    ("branch", {"tiers": 4, "children": [2, 3], "fan": 150}),
+    ("constellation", {"arms": 6, "stars": [5, 9], "fork": 0.5, "fan": 360}),
     ("spine", {"length": 8, "branches": 4, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
 ])
 def test_no_lines_cross(shape, params):
@@ -114,7 +126,7 @@ def test_grid_and_constellation_have_several_starts():
     t = build("grid", {"columns": 3, "rows": 6}, seed=1)
     assert len(t.starts) >= 1 and all(t.nodes[s].tier == 0 for s in t.starts)
     assert all(t.nodes[s].y == 0 or True for s in t.starts)
-    t = build("constellation", {"groups": 4})
+    t = build("constellation", {"arms": 4})
     assert len(t.starts) == 4                     # every figure begins at its own star, no hub
 
 
@@ -129,11 +141,11 @@ def test_merges_start_from_their_tier_and_never_cross(shape):
         assert not _crosses(t), (shape, seed)
         up = {b: a for a, b in plain.edges}
 
-        def piece(n):
-            while n in up:
+        def arm(n):
+            while n in up and up[n] not in plain.starts:
                 n = up[n]
             return n
-        assert all(piece(a) == piece(b) for a, b in extra)   # star figures and grid roots stay apart
+        assert all(arm(a) == arm(b) for a, b in extra)       # two arms are never joined
 
 
 def test_merge_is_off_unless_asked_and_ring_has_none():
@@ -168,3 +180,22 @@ def test_hand_joins():
         build("branch", {"joins": [["a1", "zz9"]]})
     with pytest.raises(ValueError, match="not a join"):
         build("branch", {"no_joins": [["0", "a1"]]})
+
+
+def test_capstone_can_be_a_chance():
+    def capped(t):
+        last = max(n.y for n in t.nodes)
+        return sum(1 for n in t.nodes if n.y == last) == 1    # one node alone below the last row
+    caps = sum(capped(build("branch", {"tiers": 3, "children": 2, "capstone": 0.2}, seed)) for seed in range(200))
+    assert 15 < caps < 70                        # about one in five
+    with pytest.raises(ValueError, match="capstone needs fan"):
+        build("branch", {"capstone": True, "fan": 360})
+
+
+def test_arms_count():
+    t = build("branch", {"arms": 4, "tiers": 3})
+    assert sum(1 for a, _ in t.edges if a == 0) == 4
+    assert sum(1 for a, _ in build("zigzag", {"arms": 5}).edges if a == 0) == 5
+    assert len(build("constellation", {"arms": 3}).starts) == 3
+    t = build("constellation", {"arms": 4, "fan": 360})
+    assert t.starts == [0] and sum(1 for a, _ in t.edges if a == 0) == 4
