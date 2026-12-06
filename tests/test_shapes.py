@@ -14,7 +14,7 @@ def test_every_shape_is_connected_and_repeatable(shape):
 def test_counts_are_obeyed():
     t = build("branch", {"tiers": 3, "children": 2, "max_width": 100})
     assert len(t.nodes) == 1 + 2 + 4 + 8
-    t = build("branch", {"tiers": 5, "children": [2, 3], "max_width": 6})
+    t = build("branch", {"arms": 1, "tiers": 5, "children": [2, 3], "max_width": 6})
     assert max(sum(1 for n in t.nodes if n.y == d) for d in range(6)) <= 6
     t = build("zigzag", {"length": 5, "arms": 3})
     assert len(t.nodes) == 1 + 5 * 3
@@ -111,7 +111,8 @@ def test_branch_never_joins_and_capstone():
         parents.setdefault(b, []).append(a)
     cap = t.nodes[-1]
     assert all(len(v) == 1 for k, v in parents.items() if k != cap.id)   # one parent each, but the capstone
-    assert len(parents[cap.id]) == 2 and cap.tier == max(n.tier for n in t.nodes)
+    ends = [n.id for n in t.nodes if n.id and n.id != cap.id and all(a != n.id for a, _ in t.edges if _ != cap.id)]
+    assert sorted(parents[cap.id]) == sorted(ends) and cap.tier == max(n.tier for n in t.nodes)
 
 
 def test_spine_branches_stay_beside_their_node():
@@ -205,3 +206,34 @@ def test_branch_root_sits_over_its_arms():
     t = build("branch", {"arms": 2, "tiers": 4, "children": [1, 3]}, 1)
     a, b = [t.nodes[y] for x, y in t.edges if x == 0]
     assert abs(t.nodes[0].x - (a.x + b.x) / 2) < 1e-9
+
+
+def test_arms_by_letter_and_per_arm_length():
+    t = build("zigzag", {"arms": "d", "length": {"a": 3, "c": 10}})
+    count = {}
+    for n in t.nodes[1:]:
+        count[n.label[0]] = count.get(n.label[0], 0) + 1
+    assert count == {"a": 3, "b": 8, "c": 10, "d": 8}
+    with pytest.raises(ValueError, match="from 1 to 16"):
+        build("zigzag", {"arms": "q"})
+    t = build("branch", {"arms": 2, "tiers": {"a": 6, "b": 2}})
+    assert max(n.y for n in t.nodes if n.label.startswith("b")) == 2
+    assert max(n.y for n in t.nodes if n.label.startswith("a")) == 6
+
+
+def test_branch_splits_deep():
+    t = build("branch", {"arms": 3, "tiers": 6, "children": [1, 3]}, 2)
+    last = max(n.y for n in t.nodes)
+    assert sum(1 for n in t.nodes if n.y == last) > 8      # more than the old whole-row limit
+
+
+def test_grow_and_meet():
+    base = build("branch", {"arms": 2, "tiers": 3, "children": 2})
+    t = build("branch", {"arms": 2, "tiers": 3, "children": 2,
+                         "grow": [{"at": "a3", "nodes": 2, "side": "left"}], "meet": [["a7", "b7"]]})
+    new = t.nodes[len(base.nodes):]
+    assert [n.label for n in new] == ["a8", "a9", "ab1"]
+    by = {n.label: n.id for n in t.nodes}
+    assert (by["a3"], by["a8"]) in t.edges and (by["a7"], by["ab1"]) in t.edges and (by["b7"], by["ab1"]) in t.edges
+    with pytest.raises(ValueError, match="side is out"):
+        build("branch", {"grow": [{"at": "a1", "side": "up"}]})

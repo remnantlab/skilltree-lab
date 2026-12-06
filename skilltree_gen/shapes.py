@@ -69,6 +69,27 @@ def _span(v) -> tuple[float, float]:
     return (v, v) if isinstance(v, (int, float)) else (float(v[0]), float(v[-1]))
 
 
+MAX_ARMS = 16   # a to p: past that a tree is more tangle than tree
+
+
+def _arms(v) -> int | None:
+    """arms = 5 or arms = "e" (a to e); at most MAX_ARMS."""
+    if v is None:
+        return None
+    if isinstance(v, str):
+        if len(v) != 1 or not "a" <= v <= "z":
+            raise ValueError(f"arms = {v!r}: a number or one letter")
+        v = ord(v) - 96
+    if not 1 <= int(v) <= MAX_ARMS:
+        raise ValueError(f"arms = {v}: from 1 to {MAX_ARMS} (a to {_letters(MAX_ARMS - 1)})")
+    return int(v)
+
+
+def _per_arm(v, arm: int, default):
+    """A setting given once for every arm, or per arm by letter: {a = 12, c = 20}; arms not named keep default."""
+    return v.get(_letters(arm), default) if isinstance(v, dict) else v
+
+
 def _coin(v, rng: random.Random) -> bool:
     """true, false, or a chance such as 0.2."""
     return v is True or (not isinstance(v, bool) and bool(v) and rng.random() < v)
@@ -92,35 +113,44 @@ def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
 
 def branch(p: dict, rng: random.Random) -> Tree:
     """Diablo-style tree on a grid: rows that split, never join, and can end in one capstone."""
-    tiers, width = p.get("tiers", 4), p.get("max_width", 8)
+    tiers_v, width = p.get("tiers", 4), p.get("max_width", 8)   # tiers: 4, or per arm {a = 6, b = 3}
     widths = p.get("widths")                       # optional: nodes in each row by hand, e.g. [2, 3, 3, 2]
-    capstone = _coin(p.get("capstone", False), rng)  # one last node every node of the last row leads to
+    capstone = _coin(p.get("capstone", False), rng)  # one last node every end leads to
     sx, sy = p.get("spacing_x", 1.0), p.get("spacing_y", 1.0)
-    per_tier = _per_tier(p.get("children", [1, 3]), tiers)
-    if p.get("arms"):                              # lines out of the first node; the first tier of children
-        per_tier[0] = (p.get("arms"), p.get("arms"))
+    arms = _arms(p.get("arms"))                    # lines out of the first node
+    deep = max([4, *tiers_v.values()]) if isinstance(tiers_v, dict) else tiers_v
+    per_tier = _per_tier(p.get("children", [1, 3]), deep)
     t = Tree("branch")
     row = [t.add(0, 0)]
     kids: dict[int, list[int]] = {}               # own children of each node, left to right
-    for depth in range(1, (len(widths) if widths else tiers) + 1):
+    arm_of: dict[int, int] = {}
+    for depth in range(1, (len(widths) if widths else deep) + 1):
         if widths:                                 # fixed sizes: each node hangs off the parent at the same share across
             n = widths[depth - 1]
             parents = [row[min(len(row) - 1, i * len(row) // n)] for i in range(n)]
-        else:
+        elif depth == 1:
+            lo, hi = per_tier[0]
+            parents = row * (arms or min(width, rng.randint(lo, hi)))
+        else:                                      # max_width counts each arm on its own, so deep tiers still split
             lo, hi = per_tier[depth - 1]
-            parents, room = [], width
-            for i, parent in enumerate(row):
-                left = len(row) - i - 1            # keep one child for each parent still to come
-                k = max(1, min(rng.randint(lo, hi), room - left))
+            grow = [q for q in row if depth <= _per_arm(tiers_v, arm_of[q], 4)]
+            parents, room = [], {}
+            for i, parent in enumerate(grow):
+                arm = arm_of[parent]
+                room.setdefault(arm, width)
+                left = sum(1 for q in grow[i + 1:] if arm_of[q] == arm)   # one child kept for each still to come
+                k = max(1, min(rng.randint(lo, hi), room[arm] - left))
                 parents += [parent] * k
-                room -= k
-            n = len(parents)
+                room[arm] -= k
         nxt = []
         for parent in parents:
             nid = t.add(0, depth * sy, parent)
             kids.setdefault(parent, []).append(nid)
+            arm_of[nid] = arm_of.get(parent, len(nxt))
             nxt.append(nid)
         row = nxt
+        if not row:
+            break
     # each node sits over its own children, so a lone child hangs straight down; leaves get one slot each
     slot = 0
 
@@ -152,15 +182,16 @@ def branch(p: dict, rng: random.Random) -> Tree:
             r = nd.y / sy * k
             nd.x, nd.y = r * math.cos(a), r * math.sin(a)
     if capstone:
-        cap = t.add(0, (len(widths) if widths else tiers) * sy + sy)
-        for nid in row:
-            t.link(nid, cap)
+        ends = [nd for nd in t.nodes if nd.id and nd.id not in kids]
+        cap = t.add(0, max(nd.y for nd in ends) + sy)
+        for nd in ends:
+            t.link(nd.id, cap)
     return t
 
 
 def zigzag(p: dict, rng: random.Random) -> Tree:
     """Chains that swing left and right as they go down; several can run side by side, never joined."""
-    length, lanes = p.get("length", 8), p.get("arms", 1)
+    length, lanes = p.get("length", 8), _arms(p.get("arms", 1))   # length: 8, [6, 9], or per arm {a = 12}
     swing, step = _span(p.get("swing", [0.4, 1.0])), _span(p.get("step", [0.8, 1.2]))
     twigs = p.get("twigs", 0.0)                     # chance a bend grows a small cluster on its outer side
     leaves = _range(p.get("twig_leaves", [2, 3]))   # nodes fanning out at the end of a twig
@@ -188,7 +219,7 @@ def zigzag(p: dict, rng: random.Random) -> Tree:
         start = t.add((lanes - 1) * gap / 2, -1.0)
     for lane in range(lanes):
         prev, v, side, last = start, 0.0, rng.choice((-1, 1)), -9
-        for i in range(rng.randint(*_range(length))):
+        for i in range(rng.randint(*_range(_per_arm(length, lane, 8)))):
             u = side * rng.uniform(*swing)
             prev = t.add(*at(lane, u, v), prev)
             if twigs and i > 0 and i - last > 2 and (not fan or room(v)) and rng.random() < twigs:   # never two twigs close on one side
@@ -303,8 +334,8 @@ def grid(p: dict, rng: random.Random) -> Tree:
 
 def constellation(p: dict, rng: random.Random) -> Tree:
     """Star figures scattered over the sky, each a wandering chain from its own first star."""
-    groups = p.get("arms", 5)
-    lo, hi = _range(p.get("stars", [4, 7]))         # stars in one figure
+    groups = _arms(p.get("arms", 5))
+    stars = p.get("stars", [4, 7])                  # stars in one figure; or per arm {a = 9}
     fork = p.get("fork", 0.3)                       # chance a star starts a short side chain
     bend = p.get("bend", 60)                        # most degrees a chain turns at one star
     room = p.get("room", 5.0)                       # sky each figure gets
@@ -317,12 +348,14 @@ def constellation(p: dict, rng: random.Random) -> Tree:
         t.starts.append(hub)
         dirs = _fan_angles(groups, fan)
         span = 2 * math.pi if fan >= 360 else math.radians(fan)
-        out = max(2 * gap, 0.5 * room * groups / span)  # figures only move outward, so they start close
+        out = max(2 * gap, 0.5 * room * groups / span)  # figures stay in their own wedge, so they start close
+        wedge = span / groups / 2 * 0.85
 
     def free(x: float, y: float, d: float) -> bool:
         return all((n.x - x) ** 2 + (n.y - y) ** 2 >= d * d for n in t.nodes)
 
     for g in range(groups):
+        lo, hi = _range(_per_arm(stars, g, [4, 7]))
         if fan:                                     # each figure starts out along its own direction from 0
             head = t.add(out * math.cos(dirs[g]), out * math.sin(dirs[g]), hub)
             chains = [(head, dirs[g], rng.randint(lo, hi) - 1)]
@@ -341,8 +374,9 @@ def constellation(p: dict, rng: random.Random) -> Tree:
                     na = ang + math.radians(rng.uniform(-bend, bend))
                     nx = t.nodes[prev].x + gap * math.cos(na)
                     ny = t.nodes[prev].y + gap * math.sin(na)
-                    away = not fan or math.hypot(nx, ny) > math.hypot(t.nodes[prev].x, t.nodes[prev].y)
-                    if away and free(nx, ny, 0.75 * gap):   # around 0, figures only move outward
+                    inside = not fan or (math.hypot(nx, ny) >= 0.9 * out and   # around 0: its own wedge, never back in
+                                         abs((math.atan2(ny, nx) - dirs[g] + math.pi) % (2 * math.pi) - math.pi) <= wedge)
+                    if inside and free(nx, ny, 0.75 * gap):
                         break
                 else:
                     break                           # boxed in: the chain ends here
@@ -525,6 +559,74 @@ def set_labels(t: Tree) -> None:
             todo.extend(kids.get(n, []))
 
 
+def hand_nodes(t: Tree, grow: list, meet: list) -> None:
+    """grow = [{at = "b5", nodes = 2, side = "left"}] adds nodes on b5 (side: out, left or right, as seen on
+    the page when the line runs down); meet = [["c5", "b12"]] adds one node both lead to. New nodes carry on
+    the labels: b5's arm counts on, a meeting node takes both letters (bc1)."""
+    if not grow and not meet:
+        return
+    by = {n.label: n.id for n in t.nodes}
+    pos = {n.id: (n.x, n.y) for n in t.nodes}
+    lengths = sorted(math.dist(pos[a], pos[b]) for a, b in t.edges)
+    unit = lengths[len(lengths) // 2] if lengths else 1.0
+    parent = {b: a for a, b in reversed(t.edges)}
+
+    def node(label: str) -> int:
+        if label not in by:
+            raise ValueError(f"{label!r}: no such node (labels look like 0, a1, b3)")
+        return by[label]
+
+    def heading(n: int) -> tuple[float, float]:   # which way the line into n runs; down for a start
+        if n not in parent:
+            return 0.0, 1.0
+        (px, py), (x, y) = pos[parent[n]], pos[n]
+        d = math.hypot(x - px, y - py) or 1.0
+        return (x - px) / d, (y - py) / d
+
+    def next_label(prefix: str) -> str:
+        used = [int(lb[len(prefix):]) for lb in by if lb.startswith(prefix) and lb[len(prefix):].isdigit()]
+        return f"{prefix}{max(used, default=0) + 1}"
+
+    def put(x: float, y: float, froms: list[int], label: str) -> None:
+        if any(math.dist((x, y), q) < 0.5 * unit for q in pos.values()):
+            t.warnings.append(f"{label} sits on another node")
+        for f in froms:
+            if any(not {f} & {c, d} and _cross(pos[f], (x, y), pos[c], pos[d]) for c, d in t.edges):
+                t.warnings.append(f"the line {t.nodes[f].label}-{label} crosses another")
+        nid = t.add(x, y, froms[0])
+        for f in froms[1:]:
+            t.link(f, nid)
+        t.nodes[nid].label, by[label], pos[nid] = label, nid, (x, y)
+
+    for g in grow:
+        extra = set(g) - {"at", "nodes", "side"}
+        if "at" not in g or extra:
+            raise ValueError(f"grow {g}: needs at, may have nodes and side")
+        n, k, side = node(g["at"]), int(g.get("nodes", 1)), g.get("side", "out")
+        dx, dy = heading(n)
+        turn = {"out": (dx, dy), "left": (-dy, dx), "right": (dy, -dx)}
+        if side not in turn:
+            raise ValueError(f"grow {g}: side is out, left or right")
+        ux, uy = turn[side]
+        base = math.atan2(uy, ux)
+        spread = min(60.0, 25.0 * (k - 1))
+        prefix = g["at"].rstrip("0123456789") or _letters(len({lb.rstrip("0123456789") for lb in by}) - 1)
+        for i in range(k):
+            a = base + math.radians(-spread + 2 * spread * i / (k - 1) if k > 1 else 0.0)
+            x, y = pos[n][0] + unit * math.cos(a), pos[n][1] + unit * math.sin(a)
+            put(x, y, [n], next_label(prefix))
+    for pair in meet:
+        if len(pair) != 2:
+            raise ValueError(f"meet {pair}: two labels, such as [\"c5\", \"b12\"]")
+        a, b = node(pair[0]), node(pair[1])
+        (ax, ay), (bx, by_) = pos[a], pos[b]
+        hx, hy = [(u + v) / 2 for u, v in zip(heading(a), heading(b))]
+        h = math.hypot(hx, hy) or 1.0
+        x, y = (ax + bx) / 2 + unit * hx / h, (ay + by_) / 2 + unit * hy / h
+        prefix = "".join(sorted({c for lb in pair for c in lb.rstrip("0123456789")})) or "m"
+        put(x, y, [a, b], next_label(prefix))
+
+
 def hand_joins(t: Tree, add: list, drop: list) -> None:
     """joins = [["a3", "b2"]] adds a line; no_joins = [["a2", "a5"]] takes away one a join made."""
     if not add and not drop:
@@ -577,6 +679,7 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
         chance = 0.3 if m is True else float(m or 0)
         if chance:
             add_merges(t, chance, seen.get("merge_from", 2), seen.get("merge_reach", 2.0), rng)
+    hand_nodes(t, seen.get("grow", []), seen.get("meet", []))
     hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word

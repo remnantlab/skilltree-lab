@@ -29,7 +29,9 @@ the nearest start (`starts` in the JSON). A misspelt setting is an error, not si
 
 ## Settings
 
-A count can be fixed (`3`) or a range (`[1, 3]`), picked from by the seed.
+A count can be fixed (`3`) or a range (`[1, 3]`), picked from by the seed. `arms` takes a number or the
+last letter (`"p"` means a to p), at most 16. A per-arm count takes letters: `length = {a = 12, c = 20}`;
+arms not named keep the default.
 Distances are in node widths.
 
 ### Every shape
@@ -52,6 +54,8 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 | `merge_reach` | `2.0` | longest join, in typical line lengths |
 | `joins` | `[]` | joins by hand, by label: `[["a3", "b2"]]`; a crossing line gives a warning |
 | `no_joins` | `[]` | joins to take away, by label: `[["a2", "a5"]]`; a node's own line cannot go |
+| `grow` | `[]` | nodes added by hand: `[{at = "b5", nodes = 2, side = "left"}]`; side is `out` (default), `left` or `right` as seen when the line runs down; new nodes count on in that arm (`b13`, `b14`) |
+| `meet` | `[]` | one node two others lead to: `[["c5", "b12"]]`; it takes both letters (`bc1`), so two arms may meet here on purpose |
 
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
 each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
@@ -63,11 +67,11 @@ or a changed count does: set the shape first, then the hand joins.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `tiers` | `4` | tiers below the root |
+| `tiers` | `4` | tiers below the root, or per arm: `{a = 6, b = 3}` |
 | `arms` | | lines out of the root (sets the first tier of `children`) |
 | `fan` | `0` | `0`: straight down; else degrees the tree spreads around the root (`360`: all round) |
 | `children` | `[1, 3]` | how many ways one node splits; one value for all tiers, or one per tier: `[[3], [2, 3], [1, 2]]` (the last repeats) |
-| `max_width` | `8` | most nodes one tier may hold |
+| `max_width` | `8` | most nodes one tier of one arm may hold |
 | `widths` | | nodes in each row by hand, e.g. `[2, 3, 4, 3, 2]`; replaces `tiers` and `children` |
 | `capstone` | `false` | one last node every node of the last row leads to; `true`, `false` or a chance such as `0.15`; not with `fan` |
 | `spacing_x` | `1.0` | distance between neighbouring leaves; every node sits over its own children |
@@ -91,7 +95,7 @@ A skill with nothing above it is a start: open from the beginning.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `length` | `8` | nodes in each chain (a range gives each chain its own length) |
+| `length` | `8` | nodes in each chain: a range gives each its own length, `{a = 12}` sets one arm |
 | `arms` | `1` | chains out of the start node, side by side or fanned (`fan`) |
 | `swing` | `[0.4, 1.0]` | how far each step swings left or right, picked per step |
 | `lane_gap` | `2 × largest swing + 1.2` | distance between lanes |
@@ -123,7 +127,7 @@ Star figures scattered over the sky, each from its own first star, like devotion
 | Setting | Default | Meaning |
 |---|---|---|
 | `arms` | `5` | figures (with `fan`, each hangs off the start node) |
-| `stars` | `[4, 7]` | stars in one figure |
+| `stars` | `[4, 7]` | stars in one figure, or per arm: `{a = 9}` |
 | `fork` | `0.3` | chance a star starts a short side chain |
 | `bend` | `60` | most degrees a chain turns at one star |
 | `room` | `5.0` | sky each figure gets |
