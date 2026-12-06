@@ -72,6 +72,7 @@ def _per_tier(v, tiers: int) -> list[tuple[int, int]]:
 def branch(p: dict, rng: random.Random) -> Tree:
     """Diablo-style tree: a root that splits downwards, tier by tier."""
     tiers, width = p.get("tiers", 4), p.get("max_width", 8)
+    sx, sy = p.get("spacing_x", 1.0), p.get("spacing_y", 1.0)
     per_tier = _per_tier(p.get("children", [1, 3]), tiers)
     t = Tree("branch")
     row = [t.add(0, 0)]
@@ -88,7 +89,7 @@ def branch(p: dict, rng: random.Random) -> Tree:
         nxt, i = [], 0
         for parent, k in kids:
             for _ in range(k):
-                nxt.append(t.add(i - (n - 1) / 2, depth, parent))
+                nxt.append(t.add((i - (n - 1) / 2) * sx, depth * sy, parent))
                 i += 1
         row = nxt
     return t
@@ -98,15 +99,16 @@ def zigzag(p: dict, rng: random.Random) -> Tree:
     """Chains that swing left and right as they go down; several can run side by side."""
     length, swing, lanes = p.get("length", 8), p.get("swing", 0.8), p.get("lanes", 1)
     cross = p.get("cross_every", 0)              # 0: lanes never meet; n: a link every n steps
-    gap = 2 * swing + 1.2
+    gap = p.get("lane_gap", 2 * swing + 1.2)
+    step = p.get("step", 1.0)
     t = Tree("zigzag")
-    start = t.add((lanes - 1) * gap / 2, -1)
+    start = t.add((lanes - 1) * gap / 2, -step)
     lane_nodes = []
     for lane in range(lanes):
         prev, ids = start, []
         for i in range(length):
             x = lane * gap + (swing if i % 2 else -swing)   # every lane swings the same way, so none cross
-            prev = t.add(x, i, prev)
+            prev = t.add(x, i * step, prev)
             ids.append(prev)
         lane_nodes.append(ids)
     if cross:
@@ -123,12 +125,14 @@ def spine(p: dict, rng: random.Random) -> Tree:
     plo, phi = _range(p.get("per_node", 1))          # branches on one trunk node
     clo, chi = _range(p.get("branch_children", 1))   # 1: a plain line; 2+: the branch forks
     sides = {"left": [-1], "right": [1]}.get(p.get("sides", "both"), [-1, 1])
+    step, out = p.get("step", 1.0), p.get("branch_step", 1.0)   # trunk spacing; sideways per branch node
+    drop = p.get("branch_drop", 0.35)                           # how far below its trunk node a branch starts
     t = Tree("spine")
     trunk = [t.add(0, 0)]
     for i in range(1, length):
-        trunk.append(t.add(0, i, trunk[-1]))
+        trunk.append(t.add(0, i * step, trunk[-1]))
     spots = rng.sample(range(1, length), min(count, length - 1))
-    ROW = 0.7                                         # vertical room one leaf of a branch takes
+    ROW = p.get("branch_row", 0.7)                    # vertical room one leaf of a branch takes
 
     def grow(left: int) -> list:
         """A branch as nested lists: each node is the list of its children."""
@@ -143,7 +147,7 @@ def spine(p: dict, rng: random.Random) -> Tree:
         """Each node sits in the middle of the rows its leaves take, so nothing overlaps."""
         for c in sub:
             h = leaves(c) * ROW
-            nid = t.add(side * depth, top + h / 2 - ROW / 2, parent)
+            nid = t.add(side * depth * out, top + h / 2 - ROW / 2, parent)
             place(c, nid, side, depth + 1, top)
             top += h
 
@@ -154,7 +158,7 @@ def spine(p: dict, rng: random.Random) -> Tree:
             side = sides[k % len(sides)]
             k += 1
             branch = [grow(rng.randint(lo, hi) - 1)]
-            top = max(at + 0.35, free[side])
+            top = max(at * step + drop, free[side])
             place(branch, trunk[at], side, 1, top)
             free[side] = top + leaves(branch) * ROW
     return t
@@ -168,12 +172,14 @@ def ring(p: dict, rng: random.Random) -> Tree:
     hang = min(p.get("bridge_from", 2), len(arm_tiers))    # the arm tier a bridge starts beside
     spread = p.get("arm_spread", 0.55)                     # share of an arm's slice the arm itself takes
     slice_ = 2 * math.pi / arms
+    first, gap_r, gap_n = p.get("first_radius", 1.5), p.get("tier_gap", 1.0), p.get("node_gap", 1.0)
+    fixed = p.get("radii")                                 # optional: every arm tier's radius by hand
     t = Tree("ring")
     hub = t.add(0, 0)
 
     def fan(n: int, r: float, mid: float, width: float) -> list[tuple[float, float]]:
         """n spots on radius r across an angle centred on mid, about one unit apart, never wider than width."""
-        step = min(1.0 / r, width / max(n - 1, 1))
+        step = min(gap_n / r, width / max(n - 1, 1))
         return [(r * math.cos(a), r * math.sin(a))
                 for a in (mid + (i - (n - 1) / 2) * step for i in range(n))]
 
@@ -183,15 +189,18 @@ def ring(p: dict, rng: random.Random) -> Tree:
             t.link(prev[min(len(prev) - 1, i * len(prev) // len(cur))], nid)
 
     # each tier goes out far enough for its row to fit its wedge one unit apart, and at least one unit past the last
-    arm_w, bridge_w = slice_ * spread, slice_ * (1 - spread) * 0.8
+    arm_w, bridge_w = slice_ * spread, slice_ * (1 - spread) * p.get("bridge_width", 0.8)
     radii: list[float] = []
     for n in arm_tiers:
-        radii.append(max(radii[-1] + 1 if radii else 1.5, (n - 1) / arm_w))
+        if fixed:
+            radii.append(float(fixed[min(len(radii), len(fixed) - 1)]))
+        else:
+            radii.append(max(radii[-1] + gap_r if radii else first, (n - 1) * gap_n / arm_w))
     b_radii: list[float] = []
     for j, n in enumerate(bridge_tiers):
         k = hang + j                                       # sits between arm tiers k-1 and k
-        base = (radii[k - 1] + radii[k]) / 2 if k < len(radii) else radii[-1] + 0.5 + (k - len(radii) + 1)
-        b_radii.append(max(base, b_radii[-1] + 1 if b_radii else 0, (n - 1) / bridge_w))
+        base = (radii[k - 1] + radii[k]) / 2 if k < len(radii) else radii[-1] + gap_r * (k - len(radii) + 1.5)
+        b_radii.append(max(base, b_radii[-1] + gap_r if b_radii else 0, (n - 1) * gap_n / bridge_w))
 
     arm_rows: list[list[list[int]]] = []
     for a in range(arms):
@@ -226,6 +235,22 @@ SHAPES = {"branch": branch, "zigzag": zigzag, "spine": spine, "ring": ring}
 def build(shape: str, params: dict, seed: int = 0) -> Tree:
     if shape not in SHAPES:
         raise ValueError(f"unknown shape {shape!r}; one of {', '.join(SHAPES)}")
-    t = SHAPES[shape](params, random.Random(seed))
+    seen = _Seen(params)
+    t = SHAPES[shape](seen, random.Random(seed))
+    unknown = sorted(set(params) - seen.asked)
+    if unknown:   # a misspelt setting would otherwise be ignored without a word
+        raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")
     t.set_tiers()
     return t
+
+
+class _Seen(dict):
+    """The settings, remembering which ones the shape asked for."""
+
+    def __init__(self, d: dict):
+        super().__init__(d)
+        self.asked: set[str] = set()
+
+    def get(self, key, default=None):
+        self.asked.add(key)
+        return super().get(key, default)

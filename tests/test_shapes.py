@@ -54,3 +54,8 @@ def test_no_two_nodes_overlap(shape, params):
         for i, a in enumerate(ns):
             for b in ns[i + 1:]:
                 assert (a.x - b.x) ** 2 + (a.y - b.y) ** 2 >= 0.5 ** 2, (shape, seed, a.id, b.id)
+
+
+def test_a_misspelt_setting_is_an_error():
+    with pytest.raises(ValueError, match="unknown setting.*tierz"):
+        build("branch", {"tierz": 3})
