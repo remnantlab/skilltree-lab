@@ -26,6 +26,7 @@ class Tree:
     shape: str
     nodes: list[Node] = field(default_factory=list)
     edges: list[tuple[int, int]] = field(default_factory=list)
+    starts: list[int] = field(default_factory=lambda: [0])   # where a player may begin; tier 0
 
     def add(self, x: float, y: float, parent: int | None = None) -> int:
         n = Node(len(self.nodes), x, y)
@@ -38,12 +39,12 @@ class Tree:
         self.edges.append((a, b))
 
     def set_tiers(self) -> None:
-        """Tier = steps from node 0, the start."""
+        """Tier = steps from the nearest start."""
         near: dict[int, list[int]] = {n.id: [] for n in self.nodes}
         for a, b in self.edges:
             near[a].append(b)
             near[b].append(a)
-        seen, todo = {0: 0}, deque([0])
+        seen, todo = {s: 0 for s in self.starts}, deque(self.starts)
         while todo:
             a = todo.popleft()
             for b in near[a]:
@@ -51,7 +52,7 @@ class Tree:
                     seen[b] = seen[a] + 1
                     todo.append(b)
         if len(seen) != len(self.nodes):
-            raise ValueError(f"{self.shape}: {len(self.nodes) - len(seen)} node(s) not reachable from the start")
+            raise ValueError(f"{self.shape}: {len(self.nodes) - len(seen)} node(s) not reachable from a start")
         for n in self.nodes:
             n.tier = seen[n.id]
 
@@ -182,27 +183,63 @@ def spine(p: dict, rng: random.Random) -> Tree:
     return t
 
 
+def grid(p: dict, rng: random.Random) -> Tree:
+    """Diablo II-style: skills on a sparse grid, prerequisites mostly straight down, several starts."""
+    cols, rows = p.get("columns", 3), p.get("rows", 6)
+    fill = p.get("fill", 0.6)                     # chance a cell holds a skill
+    diagonal = p.get("diagonal", 0.25)             # chance a skill also needs the one up-left or up-right
+    capstone = p.get("capstone", False)
+    sx, sy = p.get("spacing_x", 1.5), p.get("spacing_y", 1.0)
+    t = Tree("grid", starts=[])
+    cell: dict[tuple[int, int], int] = {}
+    for r in range(rows):
+        picked = [c for c in range(cols) if rng.random() < fill] or [rng.randrange(cols)]
+        for c in picked:
+            nid = t.add((c - (cols - 1) / 2) * sx, r * sy)
+            cell[r, c] = nid
+            above = [rr for rr in range(r - 1, -1, -1) if (rr, c) in cell]
+            if above:                              # straight down from the nearest skill in the column
+                t.link(cell[above[0], c], nid)
+            for side in (-1, 1):                   # a diagonal from the row just above, never crossing another
+                src = (r - 1, c + side)
+                crossing = (r - 1, c) in cell and (r, c + side) in cell and \
+                    (cell[r - 1, c], cell[r, c + side]) in t.edges
+                if src in cell and not crossing and (not above or rng.random() < diagonal):
+                    t.link(cell[src], nid)
+                    break
+            if not any(e[1] == nid for e in t.edges):
+                t.starts.append(nid)               # nothing above: a skill open from the start
+    if capstone:
+        cap = t.add(0, rows * sy)
+        last = max(r for r, _ in cell)
+        for (r, c), nid in cell.items():
+            if r == last:
+                t.link(nid, cap)
+    return t
+
+
 def constellation(p: dict, rng: random.Random) -> Tree:
-    """Small star figures, each a wandering chain with a fork or two, around one start."""
-    groups = p.get("groups", 4)
+    """Star figures scattered over the sky, each a wandering chain from its own first star."""
+    groups = p.get("groups", 5)
     lo, hi = _range(p.get("stars", [4, 7]))         # stars in one figure
     fork = p.get("fork", 0.3)                       # chance a star starts a short side chain
     bend = p.get("bend", 60)                        # most degrees a chain turns at one star
-    dist = p.get("distance", 4.0)                   # how far the figures sit from the start
+    room = p.get("room", 5.0)                       # sky each figure gets
     gap = p.get("star_gap", 1.0)                    # distance between linked stars
-    t = Tree("constellation")
-    hub = t.add(0, 0)
+    t = Tree("constellation", starts=[])
+    side = room * math.ceil(math.sqrt(groups))
 
-    def free(x: float, y: float) -> bool:
-        return all((n.x - x) ** 2 + (n.y - y) ** 2 >= (0.75 * gap) ** 2 for n in t.nodes)
+    def free(x: float, y: float, d: float) -> bool:
+        return all((n.x - x) ** 2 + (n.y - y) ** 2 >= d * d for n in t.nodes)
 
-    for g in range(groups):
-        a0 = 2 * math.pi * g / groups - math.pi / 2
-        r = dist
-        while not free(r * math.cos(a0), r * math.sin(a0)):   # a figure grown into this spot: go further out
-            r += gap / 2
-        head = t.add(r * math.cos(a0), r * math.sin(a0), hub)
-        chains = [(head, a0, rng.randint(lo, hi) - 1)]
+    for _ in range(groups):
+        for _ in range(200):                        # a first star well away from every other star
+            x, y = rng.uniform(0, side), rng.uniform(0, side)
+            if free(x, y, room * 0.6):
+                break
+        head = t.add(x, y)
+        t.starts.append(head)
+        chains = [(head, rng.uniform(0, 2 * math.pi), rng.randint(lo, hi) - 1)]
         while chains:
             prev, ang, left = chains.pop()
             while left > 0:
@@ -210,7 +247,7 @@ def constellation(p: dict, rng: random.Random) -> Tree:
                     na = ang + math.radians(rng.uniform(-bend, bend))
                     nx = t.nodes[prev].x + gap * math.cos(na)
                     ny = t.nodes[prev].y + gap * math.sin(na)
-                    if free(nx, ny):
+                    if free(nx, ny, 0.75 * gap):
                         break
                 else:
                     break                           # boxed in: the chain ends here
@@ -286,7 +323,7 @@ def ring(p: dict, rng: random.Random) -> Tree:
     return t
 
 
-SHAPES = {"branch": branch, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
+SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
 def build(shape: str, params: dict, seed: int = 0) -> Tree:

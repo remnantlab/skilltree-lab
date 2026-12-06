@@ -6,14 +6,15 @@ Lay out skill trees from a shape and a few numbers. **Every number is a setting*
 how many tiers, how many ways one node splits, how many lanes, how far apart
 nodes stand. The same seed always gives the same tree.
 
-Five shapes:
+Six shapes:
 
 | Shape | Looks like |
 |---|---|
-| `branch` | a root splitting downwards, tier by tier (Diablo, WoW talents) |
+| `branch` | a root splitting downwards, tier by tier |
+| `grid` | skills on a sparse grid, prerequisites mostly straight down, several starts (Diablo II, WoW talents) |
 | `zigzag` | chains swinging left and right, side by side, never joined |
 | `spine` | a straight trunk with side branches that can fork again |
-| `constellation` | small star figures around one start (Grim Dawn, Skyrim) |
+| `constellation` | star figures scattered over the sky, each with its own first star (Grim Dawn) |
 | `ring` | a hub, arms fanning out like wedges, bridges in the gaps between arms |
 
 ```
@@ -24,7 +25,7 @@ skilltree shapes
 
 `tree.json` holds every node (`id`, `x`, `y`, `tier`) and edge, for any engine
 to read. `tree.svg` is a preview. A node's tier is how many steps it is from
-the start node. A misspelt setting is an error, not silently ignored.
+the nearest start (`starts` in the JSON). A misspelt setting is an error, not silently ignored.
 
 ## Settings
 
@@ -35,7 +36,7 @@ Distances are in node widths.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `shape` | | `branch`, `zigzag`, `spine`, `constellation` or `ring` |
+| `shape` | | `branch`, `grid`, `zigzag`, `spine`, `constellation` or `ring` |
 | `seed` | `0` | same seed, same tree |
 
 ### branch
@@ -50,6 +51,20 @@ Distances are in node widths.
 | `capstone` | `false` | one last node that every node of the last row leads to |
 | `spacing_x` | `1.0` | distance between nodes of a tier |
 | `spacing_y` | `1.0` | distance between tiers |
+
+### grid
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `columns` | `3` | columns |
+| `rows` | `6` | rows |
+| `fill` | `0.6` | chance a cell holds a skill (every row gets at least one) |
+| `diagonal` | `0.25` | chance a skill also needs the one up-left or up-right; lines never cross |
+| `capstone` | `false` | one last node that every skill of the last row leads to |
+| `spacing_x` | `1.5` | distance between columns |
+| `spacing_y` | `1.0` | distance between rows |
+
+A skill with nothing above it is a start: open from the beginning.
 
 ### zigzag
 
@@ -78,15 +93,15 @@ Distances are in node widths.
 
 ### constellation
 
-Small star figures around one start, like devotion constellations.
+Star figures scattered over the sky, each from its own first star, like devotion constellations.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `groups` | `4` | figures |
+| `groups` | `5` | figures |
 | `stars` | `[4, 7]` | stars in one figure |
 | `fork` | `0.3` | chance a star starts a short side chain |
 | `bend` | `60` | most degrees a chain turns at one star |
-| `distance` | `4.0` | how far the figures sit from the start |
+| `room` | `5.0` | sky each figure gets |
 | `star_gap` | `1.0` | distance between linked stars |
 
 ### ring

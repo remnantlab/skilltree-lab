@@ -1,5 +1,5 @@
 shape = "branch"
-seed = 1
-widths = [2, 3, 4, 3, 2]   # nodes in each row
-merge = 0.6                # chance a node also hangs off the parent beside its own
-capstone = true
+seed = 4
+tiers = 4
+children = [[2], [1, 2], [1, 2], [1]]
+merge = 0.15

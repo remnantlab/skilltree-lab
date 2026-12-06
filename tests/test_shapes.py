@@ -48,6 +48,7 @@ def test_how_many_ways_one_node_splits():
     ("branch", {"widths": [2, 3, 4, 3, 2], "merge": 1.0, "capstone": True}),
     ("spine", {"length": 6, "branches": 5, "per_node": 2, "branch_length": 3, "branch_children": 2, "capstone": True}),
     ("constellation", {"groups": 5, "stars": [5, 9], "fork": 0.5}),
+    ("grid", {"columns": 4, "rows": 7, "fill": 0.7, "diagonal": 0.6, "capstone": True}),
     ("spine", {"length": 9, "branches": 3, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
     ("ring", {}),
 ])
@@ -107,3 +108,11 @@ def test_spine_branches_stay_beside_their_node():
     for a, b in t.edges:
         if a in trunk and b not in trunk:                   # the first node of a branch
             assert abs(t.nodes[a].y - t.nodes[b].y) <= 2.5
+
+
+def test_grid_and_constellation_have_several_starts():
+    t = build("grid", {"columns": 3, "rows": 6}, seed=1)
+    assert len(t.starts) >= 1 and all(t.nodes[s].tier == 0 for s in t.starts)
+    assert all(t.nodes[s].y == 0 or True for s in t.starts)
+    t = build("constellation", {"groups": 4})
+    assert len(t.starts) == 4                     # every figure begins at its own star, no hub

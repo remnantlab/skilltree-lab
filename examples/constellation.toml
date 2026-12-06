@@ -1,6 +1,6 @@
 shape = "constellation"
 seed = 3
-groups = 4
+groups = 5
 stars = [5, 8]
 fork = 0.35
 bend = 55

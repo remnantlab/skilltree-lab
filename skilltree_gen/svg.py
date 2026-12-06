@@ -22,7 +22,7 @@ def render(t: Tree) -> str:
                    f'stroke="#55555f" stroke-width="3"/>')
     for n in t.nodes:
         x, y = pos[n.id]
-        if n.id == 0:
+        if n.id in t.starts:
             fill = "#e8e8ec"
         else:  # light blue near the start, deep blue far out
             k = n.tier / top
