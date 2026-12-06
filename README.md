@@ -1,6 +1,6 @@
 # skilltree-gen
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 Lay out skill trees from a shape and a few numbers. **Every number is a setting**:
 how many tiers, how many ways one node splits, how many arms, how far apart
@@ -81,6 +81,7 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 | `need_all` | `[]` | nodes that want every line into them taken first: `["bc1"]` |
 | `node_shapes` | `{}` | a mark for some nodes by label: `{"0" = "hexagon", a3 = "square", b5 = {shape = "diamond", ratio = [1, 2]}}`. Both go into `tree.json` as `shape` and `ratio` |
 | `meet` | `[]` | one node two others lead to: `[["c5", "b12"]]`; it takes both letters (`bc1`), so two arms may meet here on purpose |
+| `made_with` | | written by `skilltree edit` on save: a fingerprint of the settings that decide the labels; leave it alone |
 
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
 each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
@@ -122,7 +123,6 @@ or shape afterwards and `skilltree gen` warns that the hand fixes may now point 
 | `rows` | `6` | rows |
 | `per_row` | `[1, 2]` | skills in each row; emptier columns are picked first |
 | `skip` | `1` | most empty rows a line straight down may jump |
-| `diagonal` | `0.25` | chance a skill also needs the one up-left or up-right; lines never cross |
 | `capstone` | `false` | one last node every skill of the last row leads to; `true`, `false` or a chance |
 | `spacing_x` | `1.5` | distance between columns |
 | `spacing_y` | `1.0` | distance between rows |

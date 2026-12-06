@@ -558,3 +558,15 @@ def test_second_review_fixes():
     for bad in ({"cost": True}, {"node_costs": {"a1": False}}, {"node_ratio": [True, 1]}):
         with pytest.raises(ValueError):
             build("branch", {"tiers": 2, **bad})
+
+
+@pytest.mark.parametrize("readme", ["README.md", "README.ko.md", "README.ja.md", "README.zh-CN.md"])
+def test_readme_settings_match_the_code(readme):
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).parent.parent
+    code = set(re.findall(r'(?:seen|p)\.get\("(\w+)"', (root / "skilltree_gen/shapes.py").read_text(encoding="utf-8")))
+    s = (root / readme).read_text(encoding="utf-8")
+    part = s[s.index("| `shape` |"):s.index("| `radii` |") + 200]
+    doc = set(re.findall(r"^\| `(\w+)` \|", part, re.M))
+    assert doc == code | {"shape", "seed"}, (sorted(doc - code), sorted(code - doc))
