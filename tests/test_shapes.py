@@ -1,6 +1,6 @@
 import pytest
 
-from skilltree_gen.shapes import SHAPES, build
+from skilltree_lab.shapes import SHAPES, build
 
 
 @pytest.mark.parametrize("shape", SHAPES)
@@ -246,7 +246,7 @@ def test_grow_and_meet():
 
 
 def test_real_and_drawn_figures():
-    from skilltree_gen.figures import real_names
+    from skilltree_lab.figures import real_names
     assert len(real_names()) == 88
     t = build("constellation", {"figure": "ori"})
     assert t.starts == [0] and len(t.nodes) > 10
@@ -263,7 +263,7 @@ def test_real_and_drawn_figures():
 def test_trace_reads_a_drawing(tmp_path):
     Image = pytest.importorskip("PIL.Image")
     from PIL import ImageDraw
-    from skilltree_gen.figures import trace
+    from skilltree_lab.figures import trace
     im = Image.new("L", (300, 200), 0)
     d = ImageDraw.Draw(im)
     pts = [(40, 40), (150, 60), (260, 40), (150, 160)]
@@ -286,7 +286,7 @@ def test_grid_lines_jump_few_empty_rows():
 
 def test_real_figures_keep_exactly_their_lines():
     import random as _r
-    from skilltree_gen.figures import pick, real_names
+    from skilltree_lab.figures import pick, real_names
     for name in real_names():
         (stars, strokes, start), = pick(name, _r.Random(0))
         real = {frozenset(ab) for st in strokes for ab in zip(st, st[1:])}
@@ -309,7 +309,7 @@ def test_famous_parts_and_chosen_strokes():
 
 
 def test_asterisms_by_name():
-    from skilltree_gen.figures import asterism_names
+    from skilltree_lab.figures import asterism_names
     assert {"big_dipper", "summer_triangle", "little_dipper"} <= set(asterism_names())
     t = build("constellation", {"figure": "summer_triangle"})
     assert len(t.nodes) == 3 and len(t.edges) == 3
@@ -332,7 +332,7 @@ def test_move_shift_place_by_label():
 
 
 def test_node_shapes_and_ratio():
-    from skilltree_gen.svg import render
+    from skilltree_lab.svg import render
     t = build("branch", {"tiers": 3, "node_shape": "square", "node_ratio": [2, 1],
                          "node_shapes": {"0": "hexagon", "a1": {"shape": "triangle"}, "a2": {"ratio": [1, 3]}, "b1": 5}})
     by = {n.label: n for n in t.nodes}
@@ -359,7 +359,7 @@ def test_editor_writes_back_and_builds(tmp_path):
     import threading
     import urllib.error
     import urllib.request
-    from skilltree_gen.editor import serve, write_back
+    from skilltree_lab.editor import serve, write_back
     text = '# my tree\nshape = "branch"\ntiers = 3\nmove = {a1 = [1, 0]}\n\n[notes]\nx = 1\n'
     out = write_back(text, _hand(move={"a1": [0.5, 0.25], "0": [0, 1.0]}, joins=[["a2", "b2"]]))
     assert out.splitlines() == ['# my tree', 'shape = "branch"', 'tiers = 3',
@@ -402,7 +402,7 @@ def test_editor_writes_back_and_builds(tmp_path):
 
 
 def test_new_nodes_numbered_outward_and_their_lines_grey():
-    from skilltree_gen.editor import tree_data
+    from skilltree_lab.editor import tree_data
     cfg = {"shape": "branch", "tiers": 2, "arms": 2}
     # drawn as in the picture: n1-n2 first, then n3-n1, then 0-n3
     hand = _hand(add={"n1": [-2, 1], "n2": [-3, 2], "n3": [-1, 0]}, joins=[["n1", "n2"], ["n3", "n1"], ["0", "n3"]])
@@ -414,8 +414,8 @@ def test_new_nodes_numbered_outward_and_their_lines_grey():
 
 
 def test_many_trees_in_one_file(tmp_path):
-    from skilltree_gen.editor import hand_of, tree_data, write_back
-    from skilltree_gen.shapes import build_file
+    from skilltree_lab.editor import hand_of, tree_data, write_back
+    from skilltree_lab.shapes import build_file
     text = ('links = [["fire.a2", "ice.b1"]]\n\n[[tree]]\nname = "fire"\nshape = "branch"\ntiers = 2\narms = 2\n\n'
             '[[tree]]\nname = "ice"\nat = [10, 0]\nshape = "zigzag"\narms = 2\n')
     import tomllib
@@ -459,7 +459,7 @@ def test_add_remove_cut_by_label():
 
 def test_editor_adds_imports_and_removes_trees():
     import tomllib
-    from skilltree_gen.editor import hand_of, parse, tree_data, write_back
+    from skilltree_lab.editor import hand_of, parse, tree_data, write_back
     text = '# mine\nshape = "branch"\ntiers = 2\nmove = {a1 = [1, 0]}\n'
     cfg = tomllib.loads(text)
     hand = hand_of(cfg)
@@ -490,7 +490,7 @@ def test_editor_adds_imports_and_removes_trees():
 
 
 def test_review_fixes_renumber_ratio_and_line_warnings():
-    from skilltree_gen.editor import tree_data
+    from skilltree_lab.editor import tree_data
     cfg = {"shape": "branch", "tiers": 2, "arms": 2, "node_costs": {"n2": 3}}
     hand = _hand(add={"n1": [-2, 1], "n2": [-1, 0]}, joins=[["n2", "n1"], ["0", "n2"]])
     tree_data(cfg, hand)
@@ -502,7 +502,7 @@ def test_review_fixes_renumber_ratio_and_line_warnings():
 
 
 def test_costs_needs_stamp_and_overlap():
-    from skilltree_gen.shapes import build_file, stamp
+    from skilltree_lab.shapes import build_file, stamp
     t = build("branch", {"tiers": 3, "arms": 2, "cost": [0, 1, 2], "node_costs": {"a2": 5}, "need_all": ["b2"]})
     by = {n.label: n for n in t.nodes}
     assert (by["0"].cost, by["a1"].cost, by["a2"].cost, by["b3"].cost) == (0, 1, 5, 2) and by["b2"].need_all
@@ -520,7 +520,7 @@ def test_costs_needs_stamp_and_overlap():
 
 def test_cli_writes_cost_and_needs(tmp_path):
     import json as _j
-    from skilltree_gen.cli import main
+    from skilltree_lab.cli import main
     f = tmp_path / "t.toml"
     f.write_text('shape = "branch"\ntiers = 2\narms = 2\njoins = [["a1", "b2"]]\nneed_all = ["b2"]\n', encoding="utf-8")
     main(["gen", str(f), "-o", str(tmp_path)])
@@ -530,7 +530,7 @@ def test_cli_writes_cost_and_needs(tmp_path):
 
 def test_editor_rename_shift_shapes_and_made_with():
     import tomllib
-    from skilltree_gen.editor import hand_of, stamp_trees, write_back
+    from skilltree_lab.editor import hand_of, stamp_trees, write_back
     text = 'links = [["fire.a1", "ice.0"]]\n\n[[tree]]\nname = "fire"\nshape = "branch"\ntiers = 2\n\n[[tree]]\nname = "ice"\nat = [9, 0]\nshape = "spine"\n'
     cfg = tomllib.loads(text)
     hand = hand_of(cfg)
@@ -546,7 +546,7 @@ def test_editor_rename_shift_shapes_and_made_with():
 
 
 def test_second_review_fixes():
-    from skilltree_gen.shapes import build_file
+    from skilltree_lab.shapes import build_file
     base = {"shape": "branch", "tiers": 2, "arms": 2}
     t = build_file({"links": [["a.a1", "b.0"]], "tree": [{"name": "a", **base}, {"name": "b", **base, "at": [9, 0]}]})
     by = {n.label: n.id for n in t.nodes}
@@ -565,7 +565,7 @@ def test_readme_settings_match_the_code(readme):
     import pathlib
     import re
     root = pathlib.Path(__file__).parent.parent
-    code = set(re.findall(r'(?:seen|p)\.get\("(\w+)"', (root / "skilltree_gen/shapes.py").read_text(encoding="utf-8")))
+    code = set(re.findall(r'(?:seen|p)\.get\("(\w+)"', (root / "skilltree_lab/shapes.py").read_text(encoding="utf-8")))
     s = (root / readme).read_text(encoding="utf-8")
     part = s[s.index("| `shape` |"):s.index("| `radii` |") + 200]
     doc = set(re.findall(r"^\| `(\w+)` \|", part, re.M))

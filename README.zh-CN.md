@@ -1,4 +1,4 @@
-# skilltree-gen
+# skilltree-lab
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文**
 
@@ -26,12 +26,12 @@
 手工完成。技能的名称、效果和平衡由你自己填写。
 
 ```
-pip install skilltree-gen
+pip install skilltree-lab
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree edit examples/branch.toml             # 拖动节点。Add、Connect、Delete。Save 把手工修改写回文件
 skilltree shapes
 skilltree figures                               # figure = 可选的 88 个星座
-skilltree trace drawing.png                     # 实验功能：把手绘的星座转成 TOML (pip install skilltree-gen[trace])
+skilltree trace drawing.png                     # 实验功能：把手绘的星座转成 TOML (pip install skilltree-lab[trace])
 ```
 
 `tree.json` 包含所有节点 (`id`、`x`、`y`、`tier`、`label`、`shape`、`ratio`、`cost`、`needs`、`need_all`)
@@ -213,9 +213,9 @@ Add tree 在点击处放一棵新树 (选择名字和形状，设置为默认值
 
 ## 许可证
 
-MIT。但 `skilltree_gen/data/` 中的两个星座文件仍为 CC BY-SA
-(见 `skilltree_gen/data/NOTICE`)。`snt.lines.json` 是 IAU 星座图上使用的 Sky & Telescope
+MIT。但 `skilltree_lab/data/` 中的两个星座文件仍为 CC BY-SA
+(见 `skilltree_lab/data/NOTICE`)。`snt.lines.json` 是 IAU 星座图上使用的 Sky & Telescope
 星座连线 (IAU 本身只规定名称和边界，不规定连线)，取自 Stellarium 的 `western_SnT`。
 `asterisms.lines.json` 是 Stellarium 的西方星群。星星位置取自
-[d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause，`skilltree_gen/data/LICENSE.d3-celestial`)。
+[d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause，`skilltree_lab/data/LICENSE.d3-celestial`)。
 用 `tools/build_figures.py` 可以重新生成这两个文件。距离太近的星星被稍稍拉开，以免节点重叠。

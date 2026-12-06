@@ -1,4 +1,4 @@
-"""Rebuild skilltree_gen/data/{snt,asterisms}.lines.json.
+"""Rebuild skilltree_lab/data/{snt,asterisms}.lines.json.
 
 Inputs (not kept in the repo):
   western_SnT/index.json and western/index.json from github.com/Stellarium/stellarium-skycultures
@@ -52,7 +52,7 @@ for a in western["asterisms"]:
         continue
     slug = re.sub(r"[^a-z0-9]+", "_", re.sub(r"\(.*?\)", "", name).lower()).strip("_")
     asts.append(feature(slug, name, strokes(a["lines"]), skipped))
-out = Path(__file__).resolve().parent.parent / "skilltree_gen" / "data"
+out = Path(__file__).resolve().parent.parent / "skilltree_lab" / "data"
 for fname, feats in (("snt.lines.json", cons), ("asterisms.lines.json", asts)):
     feats = [f for f in feats if f]
     (out / fname).write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")),

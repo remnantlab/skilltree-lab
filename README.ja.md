@@ -1,4 +1,4 @@
-# skilltree-gen
+# skilltree-lab
 
 [English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-CN.md)
 
@@ -27,12 +27,12 @@
 つなぎ、消して、手で仕上げてください。スキルの名前、効果、バランスはご自身で埋めます。
 
 ```
-pip install skilltree-gen
+pip install skilltree-lab
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree edit examples/branch.toml             # ノードをドラッグ。Add、Connect、Delete。Save で手直しをファイルに書きます
 skilltree shapes
 skilltree figures                               # figure = で選べる88の星座
-skilltree trace drawing.png                     # 試験機能: 描いた星座を TOML に (pip install skilltree-gen[trace])
+skilltree trace drawing.png                     # 試験機能: 描いた星座を TOML に (pip install skilltree-lab[trace])
 ```
 
 `tree.json` にはすべてのノード (`id`、`x`、`y`、`tier`、`label`、`shape`、`ratio`、`cost`、`needs`、`need_all`)
@@ -216,10 +216,10 @@ Remove tree はツリーを link ごと消します。横の一覧でツリー�
 
 ## ライセンス
 
-MIT です。ただし `skilltree_gen/data/` の2つの星座ファイルは CC BY-SA のままです
-(`skilltree_gen/data/NOTICE` を参照)。`snt.lines.json` は IAU の星座図に載っている Sky & Telescope の
+MIT です。ただし `skilltree_lab/data/` の2つの星座ファイルは CC BY-SA のままです
+(`skilltree_lab/data/NOTICE` を参照)。`snt.lines.json` は IAU の星座図に載っている Sky & Telescope の
 星座線で (IAU 自体が定めるのは名前と境界だけで、線は定めていません)、Stellarium の `western_SnT` から
 取っています。`asterisms.lines.json` は Stellarium の西洋の星群です。星の位置は
-[d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause、`skilltree_gen/data/LICENSE.d3-celestial`)
+[d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause、`skilltree_lab/data/LICENSE.d3-celestial`)
 から取っています。`tools/build_figures.py` で両方のファイルを作り直せます。近すぎる星は、ノードが重ならない
 ように少し離してあります。

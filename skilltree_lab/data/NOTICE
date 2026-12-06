@@ -11,4 +11,4 @@ Licence: CC BY-SA (https://creativecommons.org/licenses/by-sa/4.0/).
 Changes: the star numbers (Hipparcos) were replaced by star positions taken from d3-celestial
 (https://github.com/ofrohn/d3-celestial, BSD-3-Clause, see LICENSE.d3-celestial), and the lines were
 written as GeoJSON by tools/build_figures.py. These two files stay under their CC BY-SA licences;
-the rest of skilltree-gen is MIT.
+the rest of skilltree-lab is MIT.

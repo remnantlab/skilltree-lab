@@ -24,4 +24,4 @@ jobs:
         run: |
           pip install build
           python -m build --wheel
-          python -c "import zipfile,glob; n=zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist(); need={'skilltree_gen/editor.html','skilltree_gen/data/snt.lines.json','skilltree_gen/data/NOTICE'}; assert need <= set(n), need - set(n); assert any(x.endswith('licenses/LICENSE') for x in n), n"
+          python -c "import zipfile,glob; n=zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist(); need={'skilltree_lab/editor.html','skilltree_lab/data/snt.lines.json','skilltree_lab/data/NOTICE'}; assert need <= set(n), need - set(n); assert any(x.endswith('licenses/LICENSE') for x in n), n"

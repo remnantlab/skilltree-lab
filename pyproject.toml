@@ -1,5 +1,5 @@
 [project]
-name = "skilltree-gen"
+name = "skilltree-lab"
 version = "0.1.0"
 description = "Lay out skill-tree skeletons from a shape and a few numbers, then fix them by hand in a browser editor"
 readme = "README.md"
@@ -17,19 +17,19 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE", "skilltree_gen/data/NOTICE", "skilltree_gen/data/LICENSE.d3-celestial"]
+license-files = ["LICENSE", "skilltree_lab/data/NOTICE", "skilltree_lab/data/LICENSE.d3-celestial"]
 
 [project.urls]
-Homepage = "https://github.com/remnantlab/skilltree-gen"
-Issues = "https://github.com/remnantlab/skilltree-gen/issues"
-Changelog = "https://github.com/remnantlab/skilltree-gen/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/remnantlab/skilltree-lab"
+Issues = "https://github.com/remnantlab/skilltree-lab/issues"
+Changelog = "https://github.com/remnantlab/skilltree-lab/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 trace = ["pillow"]
 dev = ["pytest", "pillow"]
 
 [project.scripts]
-skilltree = "skilltree_gen.cli:main"
+skilltree = "skilltree_lab.cli:main"
 
 [build-system]
 requires = ["hatchling"]

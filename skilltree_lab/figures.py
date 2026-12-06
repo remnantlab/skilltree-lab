@@ -46,7 +46,7 @@ _cache: dict[str, dict[str, list]] = {}
 
 def _real(kind: str = "snt") -> dict[str, list]:
     if kind not in _cache:
-        text = resources.files("skilltree_gen").joinpath(f"data/{kind}.lines.json").read_text("utf-8")
+        text = resources.files("skilltree_lab").joinpath(f"data/{kind}.lines.json").read_text("utf-8")
         _cache[kind] = {}
         for f in json.loads(text)["features"]:
             _cache[kind].setdefault(f["id"].lower(), []).extend(f["geometry"]["coordinates"])
@@ -138,12 +138,12 @@ def trace(path: str, erode: int = 5, threshold: int = 128) -> dict:
 
     Stars are blobs that survive shaving `erode` pixels off every edge; a line is drawn between two
     stars when nearly every pixel on the straight path between them is marked and no third star sits
-    on it. Needs Pillow (pip install skilltree-gen[trace]).
+    on it. Needs Pillow (pip install skilltree-lab[trace]).
     """
     try:
         from PIL import Image, ImageFilter, ImageStat
     except ImportError as e:
-        raise SystemExit("trace needs Pillow: pip install skilltree-gen[trace]") from e
+        raise SystemExit("trace needs Pillow: pip install skilltree-lab[trace]") from e
     img = Image.open(path).convert("L")
     if ImageStat.Stat(img).mean[0] > 128:   # dark marks on a light page
         img = img.point(lambda v: 255 - v)

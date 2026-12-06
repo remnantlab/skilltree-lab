@@ -1,4 +1,4 @@
-# skilltree-gen
+# skilltree-lab
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
@@ -27,12 +27,12 @@
 지우며 손으로 다듬어 씁니다. 스킬 이름, 효과, 밸런스는 직접 채웁니다.
 
 ```
-pip install skilltree-gen
+pip install skilltree-lab
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree edit examples/branch.toml             # 칸 끌기, Add(칸 추가), Connect(잇기), Delete(칸·선 지우기), Save로 파일에 씁니다
 skilltree shapes
 skilltree figures                               # figure = 로 고를 수 있는 별자리 88개
-skilltree trace drawing.png                     # 시험 기능: 그린 별자리를 TOML로 (pip install skilltree-gen[trace])
+skilltree trace drawing.png                     # 시험 기능: 그린 별자리를 TOML로 (pip install skilltree-lab[trace])
 ```
 
 `tree.json`에는 모든 칸(`id`, `x`, `y`, `tier`, `label`, `shape`, `ratio`, `cost`, `needs`, `need_all`)과
@@ -212,8 +212,8 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 
 ## 라이선스
 
-MIT입니다. 다만 `skilltree_gen/data/`의 별자리 파일 두 개는 CC BY-SA로 남습니다(`skilltree_gen/data/NOTICE` 참고).
+MIT입니다. 다만 `skilltree_lab/data/`의 별자리 파일 두 개는 CC BY-SA로 남습니다(`skilltree_lab/data/NOTICE` 참고).
 `snt.lines.json`은 IAU 별자리 도표에 그려진 Sky & Telescope의 선으로, Stellarium의 `western_SnT`에서 가져왔습니다
 (IAU가 공식으로 정한 것은 이름과 경계뿐이고 선은 정하지 않았습니다). `asterisms.lines.json`은 Stellarium 기본 하늘의 성군입니다.
-별 위치는 [d3-celestial](https://github.com/ofrohn/d3-celestial)(BSD-3-Clause, `skilltree_gen/data/LICENSE.d3-celestial`)에서
+별 위치는 [d3-celestial](https://github.com/ofrohn/d3-celestial)(BSD-3-Clause, `skilltree_lab/data/LICENSE.d3-celestial`)에서
 가져왔고, `tools/build_figures.py`로 두 파일을 다시 만들 수 있습니다. 너무 붙은 별은 칸이 겹치지 않도록 조금씩 벌려 놓습니다.

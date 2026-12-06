@@ -1,4 +1,4 @@
-# skilltree-gen
+# skilltree-lab
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
@@ -27,12 +27,12 @@ It makes a skeleton, not a finished tree: generate one, then move, add, link and
 `skilltree edit` until it reads right. Skill names, effects and balance are yours to fill in.
 
 ```
-pip install skilltree-gen
+pip install skilltree-lab
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
 skilltree edit examples/branch.toml             # drag nodes; Add, Connect, Delete; Save writes the hand fixes into the file
 skilltree shapes
 skilltree figures                               # the 88 constellations figure = can name
-skilltree trace drawing.png                     # trial: a drawn figure as TOML (pip install skilltree-gen[trace])
+skilltree trace drawing.png                     # trial: a drawn figure as TOML (pip install skilltree-lab[trace])
 ```
 
 `tree.json` holds every node (`id`, `x`, `y`, `tier`, `label`, `shape`, `ratio`, `cost`, `needs`, `need_all`)
@@ -214,10 +214,10 @@ line that bends or a star touching another is easily misread.
 
 ## License
 
-MIT, except the two figure files in `skilltree_gen/data/`, which stay CC BY-SA (see
-`skilltree_gen/data/NOTICE`): `snt.lines.json` holds Sky & Telescope's figures, the ones on the IAU's
+MIT, except the two figure files in `skilltree_lab/data/`, which stay CC BY-SA (see
+`skilltree_lab/data/NOTICE`): `snt.lines.json` holds Sky & Telescope's figures, the ones on the IAU's
 constellation charts (the IAU itself defines only names and boundaries, not lines), from Stellarium's
 `western_SnT` sky culture; `asterisms.lines.json` holds Stellarium's western asterisms. Star positions
 come from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause,
-`skilltree_gen/data/LICENSE.d3-celestial`). `tools/build_figures.py` rebuilds both files. Tight stars are
+`skilltree_lab/data/LICENSE.d3-celestial`). `tools/build_figures.py` rebuilds both files. Tight stars are
 nudged apart so no two nodes overlap.
