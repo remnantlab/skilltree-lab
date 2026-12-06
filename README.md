@@ -167,7 +167,7 @@ Star figures scattered over the sky, each from its own first star, like devotion
 
 Give each tree a `[[tree]]` block with a `name` and where it stands, `at = [x, y]` (default `[0, 0]`), and its own
 shape and settings. Labels then carry the tree's name (`fire.a3`); hand fixes inside a block use the tree's own
-labels (`a3`). `links = [["fire.a3", "ice.a1"]]`, before the first block, draws lines between trees; inside one
+labels (`a3`). `links = [["fire.b3", "ice.a2"]]`, before the first block, draws lines between trees; inside one
 tree use its `joins`. `skilltree edit` opens every tree at once: Connect across two trees writes `links`, and
 Move tree drags a whole tree. Add tree puts a new tree (a name and a shape, default settings) where you
 click; Import brings in the trees of another file, one tree or many, to the right of what is open; Remove tree takes a

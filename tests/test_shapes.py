@@ -357,6 +357,7 @@ def _hand(**k):
 def test_editor_writes_back_and_builds(tmp_path):
     import json as _j
     import threading
+    import urllib.error
     import urllib.request
     from skilltree_gen.editor import serve, write_back
     text = '# my tree\nshape = "branch"\ntiers = 3\nmove = {a1 = [1, 0]}\n\n[notes]\nx = 1\n'
@@ -370,19 +371,32 @@ def test_editor_writes_back_and_builds(tmp_path):
     srv = serve(f, 0, open_page=False)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}"
-    def post(hand, save=False):
-        req = urllib.request.Request(url + "/build", _j.dumps({"hand": hand, "save": save}).encode(), method="POST")
-        return _j.loads(urllib.request.urlopen(req).read())
+    ver = {}
+    def post(hand, save=False, headers=None):
+        body = _j.dumps({"hand": hand, "save": save, "version": ver["v"]}).encode()
+        req = urllib.request.Request(url + "/build", body, headers or {}, method="POST")
+        try:
+            r = _j.loads(urllib.request.urlopen(req).read())
+        except urllib.error.HTTPError as e:
+            return {"status": e.code}
+        ver["v"] = r.get("version", ver["v"])
+        return r
     try:
         state = _j.loads(urllib.request.urlopen(url + "/state").read())
+        ver["v"] = state["version"]
         a1 = next(n for n in state["tree"]["nodes"] if n["label"] == "a1")
         r = post(_hand(move={"a1": [1, 0]}, joins=[["a2", "b2"]]))
         moved = next(n for n in r["tree"]["nodes"] if n["label"] == "a1")
         assert moved["x"] == pytest.approx(a1["x"] + 1) and sum(e[2] for e in r["tree"]["edges"]) == 1
         assert "already linked" in post(_hand(joins=[["0", "a1"]]))["error"]
         assert "move" not in f.read_text(encoding="utf-8")            # nothing written until saved
+        assert post(_hand(), save=True, headers={"Origin": "https://evil.example"}) == {"status": 403}
+        assert "move" not in f.read_text(encoding="utf-8")            # another site cannot write the file
         post(_hand(move={"a1": [1, 0]}, joins=[["a2", "b2"]]), save=True)
         assert 'move = {a1 = [1, 0]}' in f.read_text(encoding="utf-8")
+        assert "error" not in post(_hand(move={"a1": [2, 0]}))       # the version moved on with the save
+        f.write_text(f.read_text(encoding="utf-8") + "# edited elsewhere\n", encoding="utf-8")
+        assert "changed on disk" in post(_hand(), save=True)["error"]
     finally:
         srv.shutdown()
 
@@ -473,3 +487,15 @@ def test_editor_adds_imports_and_removes_trees():
     out2 = write_back(out, hand2)
     assert [t["name"] for t in tomllib.loads(out2)["tree"]] == ["mine", "far"]
     assert parse('shape = "grid"\n', "my tree!")["trees"][0]["name"] == "my_tree_"
+
+
+def test_review_fixes_renumber_ratio_and_line_warnings():
+    from skilltree_gen.editor import tree_data
+    cfg = {"shape": "branch", "tiers": 2, "arms": 2, "node_shapes": {"n2": "square"}}
+    hand = _hand(add={"n1": [-2, 1], "n2": [-1, 0]}, joins=[["n2", "n1"], ["0", "n2"]])
+    tree_data(cfg, hand)
+    assert set(hand["trees"][0]["add"]) == {"n1", "n2"} and hand["trees"][0]["joins"][1] == ["0", "n2"]  # left alone
+    with pytest.raises(ValueError, match="ratio"):
+        build("branch", {"node_ratio": ["2", "1"]})
+    t = build("branch", {"tiers": 4, "children": [[2], [1, 2], [1, 2], [1]], "joins": [["a8", "b4"]]}, 4)
+    assert any("runs over a9" in w for w in t.warnings)          # the join drawn straight along the bottom row

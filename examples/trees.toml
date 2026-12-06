@@ -1,6 +1,6 @@
 # Several trees in one file: each [[tree]] has a name and stands at `at`.
 # Labels carry the name (fire.a2), and links joins trees. links must come before the first [[tree]].
-links = [["fire.a3", "ice.a1"]]
+links = [["fire.b3", "ice.a2"]]
 
 [[tree]]
 name = "fire"

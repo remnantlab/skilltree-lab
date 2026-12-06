@@ -59,7 +59,7 @@
 const $ = id => document.getElementById(id);
 const svg = $("view");
 const clone = v => JSON.parse(JSON.stringify(v));
-let file, stem, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
+let file, stem, ver, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
 
 const U = () => tree.unit;
 const byId = id => tree.nodes.find(n => n.id === id);
@@ -116,7 +116,9 @@ function side(error) {
 }
 
 async function post(body) {
-  return (await fetch("/build", { method: "POST", body: JSON.stringify(body) })).json();
+  const r = await (await fetch("/build", { method: "POST", body: JSON.stringify({ ...body, version: ver }) })).json();
+  if (r.version) ver = r.version;
+  return r;
 }
 
 // apply a change to hand and rebuild on the server, which may renumber new nodes; a refused change is rolled back
@@ -133,7 +135,7 @@ async function change(fn) {
 async function load() {
   const r = await (await fetch("/state")).json();
   if (r.error) { $("side").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
-  file = r.file; stem = r.stem; hand = r.hand; tree = r.tree; undo = []; dirty = false;
+  file = r.file; stem = r.stem; ver = r.version; hand = r.hand; tree = r.tree; undo = []; dirty = false;
   $("tshape").innerHTML = r.shapes.map(s => `<option>${s}</option>`).join("");
   fit(); draw(); side(); bar(); status("");
 }
@@ -182,7 +184,8 @@ $("file").onchange = async () => {
   if (!f) return;
   const r = await (await fetch("/parse", { method: "POST", body: JSON.stringify({ text: await f.text(), stem: f.name.replace(/\.toml$/i, "") }) })).json();
   if (r.error) { side(r.error); return; }
-  const dx = Math.max(...tree.nodes.map(n => n.x)) + 4;        // to the right of everything already open
+  // the imported group starts just right of everything already open, whatever its own at values
+  const dx = Math.max(...tree.nodes.map(n => n.x)) + 4 - Math.min(...r.trees.map(t => t.at[0]));
   change(h => {
     becomeMulti(h);
     const names = {};

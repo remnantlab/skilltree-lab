@@ -527,6 +527,17 @@ def ring(p: dict, rng: random.Random) -> Tree:
     return t
 
 
+def _line_warnings(t: Tree, a: int, b: int, what: str) -> None:
+    """A new line a-b that crosses another line or runs over a third node reads wrong: say so."""
+    pos = {n.id: (n.x, n.y) for n in t.nodes}
+    for c, d in t.edges:
+        if not {c, d} & {a, b} and _cross(pos[a], pos[b], pos[c], pos[d]):
+            t.warnings.append(f"{what} crosses {t.nodes[c].label}-{t.nodes[d].label}")
+    for n in t.nodes:
+        if n.id not in (a, b) and pos[a] != pos[b] and _off_line(pos[n.id], pos[a], pos[b]) < 0.35:
+            t.warnings.append(f"{what} runs over {n.label}")
+
+
 def _cross(A, B, C, D) -> bool:
     def ccw(P, Q, R):
         return (Q[0] - P[0]) * (R[1] - P[1]) - (Q[1] - P[1]) * (R[0] - P[0])
@@ -782,9 +793,7 @@ def hand_joins(t: Tree, add: list, drop: list) -> None:
         far = lambda i: t.nodes[i].tier if t.nodes[i].tier >= 0 else math.inf   # a loose node is furthest out
         if far(b) < far(a):   # the line runs from the nearer node out, so a loose node's first line is its own, not a join
             a, b = b, a
-        for c, d in t.edges:
-            if not {c, d} & {a, b} and _cross(pos[a], pos[b], pos[c], pos[d]):
-                t.warnings.append(f"joins {pair} crosses {t.nodes[c].label}-{t.nodes[d].label}")
+        _line_warnings(t, a, b, f"joins {pair}")
         t.link(a, b)
 
 
@@ -797,7 +806,7 @@ def hand_looks(t: Tree, look, ratio, per: dict) -> None:
         lk = str(lk)
         if lk not in LOOKS and not (lk.isdigit() and int(lk) >= 3):
             raise ValueError(f"{where}: shape {lk!r}; one of {', '.join(LOOKS)}, or a number of sides (3 or more)")
-        if len(r) != 2 or min(r) <= 0:
+        if not isinstance(r, (list, tuple)) or len(r) != 2 or not all(isinstance(v, (int, float)) for v in r) or min(r) <= 0:
             raise ValueError(f"{where}: ratio is two numbers above 0, width and height, e.g. [2, 1]")
         return lk, (float(r[0]), float(r[1]))
     base = check("node_shape", look, ratio)
@@ -952,6 +961,7 @@ def build_file(cfg: dict) -> Tree:
         a, b = by[pair[0]], by[pair[1]]
         if (a, b) in out.edges or (b, a) in out.edges:
             raise ValueError(f"links {pair}: already linked")
+        _line_warnings(out, a, b, f"links {pair}")
         out.link(a, b)
     return out   # tiers stay each tree's own: a link between trees is a join, not a way in
 

@@ -2,6 +2,7 @@
 A file of [[tree]] blocks opens every tree at once, and lines between trees go to links."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -88,7 +89,15 @@ def merged(cfg: dict, hand: dict) -> dict:
     return {"tree": trees, **({"links": hand["links"]} if hand["links"] else {})}
 
 
-def renumber(hand: dict, t) -> bool:
+def _named(settings: dict) -> set[str]:
+    """Labels a tree's other settings name, which renumbering cannot follow."""
+    out = set(settings.get("node_shapes", {})) | set(settings.get("shift", {}))
+    out |= {g.get("at") for g in settings.get("grow", []) if isinstance(g, dict)}
+    out |= {lb for pair in settings.get("meet", []) for lb in pair}
+    return out
+
+
+def renumber(hand: dict, t, settings: list[dict]) -> bool:
     """New nodes (n1, n2...) numbered outward along their lines, nearest the start first, so a line drawn
     n3-n1-n2 out from the start reads n1-n2-n3. Renames them everywhere in hand; True if any changed."""
     tier = {n.label: n.tier for n in t.nodes}
@@ -100,7 +109,8 @@ def renumber(hand: dict, t) -> bool:
                                      int(_NEW.match(lb).group(1))))
         names = {old: f"n{i}" for i, old in enumerate(new, 1)}
         taken = {lb[len(pre):] for lb in tier if lb.startswith(pre)} - set(h["add"])   # arm n of a 14-arm shape
-        if all(a == b for a, b in names.items()) or taken & set(names.values()):
+        if all(a == b for a, b in names.items()) or taken & set(names.values()) or \
+                _named(settings[hand["trees"].index(h)]) & set(names):   # node_shapes = {n3 = ...} would go astray
             continue
         changed = True
         r = lambda lb: names.get(lb, lb)
@@ -117,8 +127,9 @@ def renumber(hand: dict, t) -> bool:
 
 def tree_data(cfg: dict, hand: dict) -> dict:
     """Build every tree with the page's hand fixes, renumbering new nodes first if their order is off."""
-    t = build_file(merged(cfg, hand))
-    if renumber(hand, t):
+    m = merged(cfg, hand)
+    t = build_file(m)
+    if renumber(hand, t, m.get("tree", [m])):
         t = build_file(merged(cfg, hand))
     top = max(n.tier for n in t.nodes) or 1
     seen: set[int] = set()
@@ -200,6 +211,10 @@ def write_back(text: str, hand: dict) -> str:
     return "\n".join(out).rstrip("\n") + "\n"
 
 
+def version(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
 def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingHTTPServer:
     path = Path(path)
     page = resources.files(__package__).joinpath("editor.html").read_text(encoding="utf-8")
@@ -216,20 +231,35 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
             self.end_headers()
             self.wfile.write(data)
 
+        def foreign(self) -> bool:
+            """A request from another site (or a rebound name) instead of this page: refused, so no web page
+            the user has open can read or rewrite the file."""
+            me = f"127.0.0.1:{self.server.server_port}"
+            origin = self.headers.get("Origin")
+            if self.headers.get("Host") != me or (origin is not None and origin != f"http://{me}"):
+                self.send(403, {"error": "refused: not the editor page"})
+                return True
+            return False
+
         def do_GET(self):
+            if self.foreign():
+                return
             if self.path == "/":
                 return self.send(200, page, "text/html")
             if self.path == "/state":
                 try:
-                    cfg = tomllib.loads(path.read_text(encoding="utf-8"))
+                    text = path.read_text(encoding="utf-8")
+                    cfg = tomllib.loads(text)
                     hand = hand_of(cfg)
-                    return self.send(200, {"file": path.name, "stem": path.stem, "shapes": list(SHAPES),
+                    return self.send(200, {"file": path.name, "stem": path.stem, "shapes": list(SHAPES), "version": version(text),
                                            "tree": tree_data(cfg, hand), "hand": hand})
                 except (ValueError, tomllib.TOMLDecodeError) as e:
                     return self.send(200, {"error": str(e)})
             self.send(404, "{}")
 
         def do_POST(self):
+            if self.foreign():
+                return
             if self.path not in ("/build", "/parse"):
                 return self.send(404, "{}")
             try:
@@ -237,11 +267,14 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
                 if self.path == "/parse":     # a file the page read from disk, to bring in as more trees
                     return self.send(200, parse(req["text"], req.get("stem", "tree")))
                 text = path.read_text(encoding="utf-8")
+                if req.get("version") != version(text):   # the page's trees map to blocks of the text it loaded
+                    raise ValueError(f"{path.name} changed on disk since it was opened; press Reset (unsaved work is lost)")
                 cfg, hand = tomllib.loads(text), req["hand"]
                 tree = tree_data(cfg, hand)          # may renumber new nodes in hand
                 if req.get("save"):
-                    path.write_text(write_back(text, hand), encoding="utf-8")
-                self.send(200, {"tree": tree, "hand": hand, "saved": bool(req.get("save"))})
+                    text = write_back(text, hand)
+                    path.write_text(text, encoding="utf-8")
+                self.send(200, {"tree": tree, "hand": hand, "saved": bool(req.get("save")), "version": version(text)})
             except (ValueError, KeyError, TypeError, tomllib.TOMLDecodeError) as e:
                 self.send(200, {"error": str(e)})
 
