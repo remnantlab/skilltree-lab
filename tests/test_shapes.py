@@ -40,3 +40,17 @@ def test_how_many_ways_one_node_splits():
     assert len(t.nodes) == 6 + 2 * 2 * (1 + 2 + 4)
     t = build("ring", {"centre_links": 6})
     assert sum(1 for a, _ in t.edges if a == 0) == 6
+
+
+@pytest.mark.parametrize("shape,params", [
+    ("branch", {"tiers": 4, "children": [1, 3], "max_width": 9}),
+    ("zigzag", {"lanes": 3, "cross_every": 2}),
+    ("spine", {"length": 9, "branches": 3, "per_node": [1, 2], "branch_length": [2, 3], "branch_children": [1, 2]}),
+    ("ring", {}),
+])
+def test_no_two_nodes_overlap(shape, params):
+    for seed in range(20):
+        ns = build(shape, params, seed).nodes
+        for i, a in enumerate(ns):
+            for b in ns[i + 1:]:
+                assert (a.x - b.x) ** 2 + (a.y - b.y) ** 2 >= 0.5 ** 2, (shape, seed, a.id, b.id)

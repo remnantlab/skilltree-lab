@@ -105,7 +105,7 @@ def zigzag(p: dict, rng: random.Random) -> Tree:
     for lane in range(lanes):
         prev, ids = start, []
         for i in range(length):
-            x = lane * gap + (swing if (i + lane) % 2 else -swing)
+            x = lane * gap + (swing if i % 2 else -swing)   # every lane swings the same way, so none cross
             prev = t.add(x, i, prev)
             ids.append(prev)
         lane_nodes.append(ids)
@@ -128,23 +128,35 @@ def spine(p: dict, rng: random.Random) -> Tree:
     for i in range(1, length):
         trunk.append(t.add(0, i, trunk[-1]))
     spots = rng.sample(range(1, length), min(count, length - 1))
+    ROW = 0.7                                         # vertical room one leaf of a branch takes
 
-    def grow(parent: int, x: float, y: float, side: int, left: int) -> None:
+    def grow(left: int) -> list:
+        """A branch as nested lists: each node is the list of its children."""
         if left <= 0:
-            return
-        k = rng.randint(clo, chi)
-        for c in range(k):
-            dy = (c - (k - 1) / 2) * 0.6
-            nid = t.add(x + side, y + 0.35 + dy, parent)
-            grow(nid, x + side, y + 0.35 + dy, side, left - 1)
+            return []
+        return [grow(left - 1) for _ in range(rng.randint(clo, chi))]
 
+    def leaves(sub: list) -> int:
+        return max(1, sum(leaves(c) for c in sub))
+
+    def place(sub: list, parent: int, side: int, depth: int, top: float) -> None:
+        """Each node sits in the middle of the rows its leaves take, so nothing overlaps."""
+        for c in sub:
+            h = leaves(c) * ROW
+            nid = t.add(side * depth, top + h / 2 - ROW / 2, parent)
+            place(c, nid, side, depth + 1, top)
+            top += h
+
+    free = {-1: 0.0, 1: 0.0}                          # first free row on each side
     k = 0
     for at in sorted(spots):
         for _ in range(rng.randint(plo, phi)):
             side = sides[k % len(sides)]
             k += 1
-            first = t.add(side, at + 0.35, trunk[at])
-            grow(first, side, at + 0.35, side, rng.randint(lo, hi) - 1)
+            branch = [grow(rng.randint(lo, hi) - 1)]
+            top = max(at + 0.35, free[side])
+            place(branch, trunk[at], side, 1, top)
+            free[side] = top + leaves(branch) * ROW
     return t
 
 
