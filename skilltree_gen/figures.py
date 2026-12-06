@@ -15,8 +15,26 @@ from importlib import resources
 Figure = tuple[list[tuple[float, float]], list[list[int]], int]   # stars, strokes (stars in drawing order), start
 
 
+FAMOUS = {"big_dipper": ("uma", [1])}   # well-known parts: a figure and which of its strokes (from 1)
+
+
 def real_names() -> list[str]:
     return sorted(_real())
+
+
+def strokes_of(name: str) -> list[int]:
+    """Stars in each stroke of a real figure, for choosing parts with {name, strokes}."""
+    return [len(st) for st in _project(_real()[name.lower()])[1]]
+
+
+def _keep(stars, strokes, chosen: list[int], name: str):
+    """Only the chosen strokes, numbered from 1, and only the stars they use."""
+    if any(not 1 <= c <= len(strokes) for c in chosen):
+        raise ValueError(f"figure {name}: strokes run from 1 to {len(strokes)}")
+    picked = [strokes[c - 1] for c in chosen]
+    used = sorted({i for st in picked for i in st})
+    new = {old: k for k, old in enumerate(used)}
+    return [stars[i] for i in used], [[new[i] for i in st] for st in picked]
 
 
 _cache: dict[str, list] = {}
@@ -76,6 +94,15 @@ def pick(v, rng: random.Random) -> list[Figure]:
     or a list of those."""
     out = []
     for f in v if isinstance(v, list) else [v]:
+        if isinstance(f, dict) and "name" in f:      # part of a real figure: {name = "ori", strokes = [1, 2]}
+            if set(f) - {"name", "strokes"}:
+                raise ValueError(f"figure {f}: name and strokes only")
+            name = str(f["name"]).lower()
+            if name not in _real():
+                raise ValueError(f"figure {f['name']!r}: not a constellation")
+            stars, strokes = _keep(*_project(_real()[name]), list(f.get("strokes") or range(1, len(strokes_of(name)) + 1)), name)
+            out.append((stars, strokes, _start(strokes)))
+            continue
         if isinstance(f, dict):
             extra = set(f) - {"stars", "lines", "start"}
             if extra or "stars" not in f or "lines" not in f:
@@ -88,10 +115,15 @@ def pick(v, rng: random.Random) -> list[Figure]:
             out.append((stars, strokes, int(f.get("start", _start(strokes)))))
             continue
         name = str(f).lower()
+        if name in FAMOUS:
+            real, chosen = FAMOUS[name]
+            stars, strokes = _keep(*_project(_real()[real]), chosen, name)
+            out.append((stars, strokes, _start(strokes)))
+            continue
         if name == "random":
             name = rng.choice(real_names())
         if name not in _real():
-            raise ValueError(f"figure {f!r}: not a constellation; one of {', '.join(real_names())} or random")
+            raise ValueError(f"figure {f!r}: not a constellation; one of {', '.join(real_names() + sorted(FAMOUS))} or random")
         stars, strokes = _project(_real()[name])
         out.append((stars, strokes, _start(strokes)))
     return out

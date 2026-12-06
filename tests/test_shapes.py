@@ -297,3 +297,12 @@ def test_real_figures_keep_exactly_their_lines():
     assert len(t.starts) == 2                                     # head and tail drawn apart: two starts
     with pytest.raises(ValueError, match="merge is off"):
         build("constellation", {"figure": "ori", "merge": 0.5})
+
+
+def test_famous_parts_and_chosen_strokes():
+    t = build("constellation", {"figure": "big_dipper"})
+    assert len(t.nodes) == 7 and len(t.edges) == 7               # seven stars, the bowl closed
+    t = build("constellation", {"figure": {"name": "ori", "strokes": [4]}})
+    assert len(t.nodes) == 3
+    with pytest.raises(ValueError, match="strokes run from 1"):
+        build("constellation", {"figure": {"name": "ori", "strokes": [9]}})

@@ -7,7 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from .figures import as_toml, real_names, trace
+from .figures import FAMOUS, as_toml, real_names, strokes_of, trace
 from .shapes import SHAPES, build
 from .svg import render
 
@@ -19,7 +19,8 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("config", help="a .toml file: shape = \"branch\", seed, and the shape's counts")
     g.add_argument("-o", "--out", default=".", help="output folder (default: here)")
     sub.add_parser("shapes", help="list the shapes")
-    sub.add_parser("figures", help="list the real constellations figure = can name")
+    fg = sub.add_parser("figures", help="list the real constellations figure = can name, or one figure's strokes")
+    fg.add_argument("name", nargs="?", help="show this figure's strokes (stars in each), to pick parts")
     tr = sub.add_parser("trace", help="trial: read a drawn figure from a picture and print it as TOML")
     tr.add_argument("picture")
     tr.add_argument("--erode", type=int, default=5, help="pixels shaved to tell stars from lines (default 5)")
@@ -31,7 +32,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.cmd == "figures":
-        print(" ".join(real_names()))
+        if a.name:
+            for i, n in enumerate(strokes_of(a.name), 1):
+                print(f"stroke {i}: {n} stars")
+        else:
+            print(" ".join(real_names()), "|", " ".join(sorted(FAMOUS)))
         return 0
     if a.cmd == "trace":
         print(as_toml(trace(a.picture, a.erode)), end="")
