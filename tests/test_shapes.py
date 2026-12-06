@@ -379,3 +379,19 @@ def test_editor_writes_back_and_builds(tmp_path):
         assert 'move = {a1 = [1, 0]}' in f.read_text(encoding="utf-8")
     finally:
         srv.shutdown()
+
+
+def test_add_remove_cut_by_label():
+    t = build("branch", {"tiers": 3, "arms": 2, "add": {"n1": [5, 5]}, "joins": [["n1", "b2"]],
+                         "cut": [["a1", "a2"]], "remove": ["b1"]})
+    by = {n.label: n for n in t.nodes}
+    assert "b1" not in by and [n.id for n in t.nodes] == list(range(len(t.nodes)))
+    assert (by["b2"].id, by["n1"].id) in t.edges                 # from the linked side into the new node: its own line
+    assert by["n1"].tier == -1 and by["a2"].tier == -1             # b2 lost b1, a2 lost its line: loose, warned
+    assert any("a2 has no way" in w for w in t.warnings)
+    for bad, msg in (({"add": {"a1": [0, 0]}}, "taken"), ({"cut": [["a1", "b1"]]}, "no line"),
+                     ({"remove": ["0"]}, "start"), ({"remove": ["zz"]}, "no such node")):
+        with pytest.raises(ValueError, match=msg):
+            build("branch", {"tiers": 2, "arms": 2, **bad})
+    t = build("branch", {"tiers": 2, "arms": 2, "add": {"n1": [3, 0]}, "joins": [["a1", "n1"]]})
+    assert {n.label: n.tier for n in t.nodes}["n1"] == 2 and not any("no way" in w for w in t.warnings)

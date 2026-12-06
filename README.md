@@ -20,7 +20,7 @@ Six shapes:
 ```
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
-skilltree edit examples/branch.toml             # drag nodes, link two with Connect; Save writes move, place and joins
+skilltree edit examples/branch.toml             # drag nodes; Add, Connect, Delete; Save writes the hand fixes into the file
 skilltree shapes
 skilltree figures                               # the 88 constellations figure = can name
 skilltree trace drawing.png                     # trial: a drawn figure as TOML (pip install skilltree-gen[trace])
@@ -61,6 +61,9 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 | `move` | `{}` | nudge nodes by label: `{a3 = [0.5, -0.2]}`, in node widths, y down |
 | `shift` | `{}` | nudge a node with everything hanging off it: `{b2 = [1, 0]}` |
 | `place` | `{}` | put a node at a spot: `{c1 = [4, 2]}` |
+| `add` | `{}` | a new node by label with no line yet: `{n1 = [3, 2]}`; link it with `joins` (its first line is its own, grey, not a join) |
+| `remove` | `[]` | take away nodes with their lines: `["b4"]`; the others keep their labels; a start cannot go |
+| `cut` | `[]` | take away any line: `[["a7", "a11"]]` |
 | `node_shape` | `"circle"` | the mark every node gets: `circle`, `square`, `triangle`, `diamond`, `pentagon`, `hexagon`, `octagon`, or a number of sides (`7`) |
 | `node_ratio` | `[1, 1]` | the mark's width to height: a square with `[2, 1]` is a wide rectangle, a circle an oval |
 | `node_shapes` | `{}` | a mark for some nodes by label: `{"0" = "hexagon", a3 = "square", b5 = {shape = "diamond", ratio = [1, 2]}}`. Both go into `tree.json` as `shape` and `ratio` |
@@ -69,7 +72,7 @@ links two arms (the lines out of a start, or separate starts), so arms, star fig
 Every node has a label, shown in the preview and in `tree.json`. With one start, the start is `0` and
 each line out of it is a letter; with several starts, each start is a letter and is itself `a0`, `b0`...
 Within a letter, nodes count `a1`, `a2`, `a3`... outward. A node a join reaches reads `a3 (+b2)`.
-Generate a shape, then fix what looks off by hand, in `skilltree edit` (drag a node: only it moves and its lines follow; Connect, then two nodes: a join, the same two again take it away; warnings show as you go) or by writing `move`, `shift`, `place`, `grow`, `meet` and `joins`; a moved node that lands on another or makes lines cross gives a warning. Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
+Generate a shape, then fix what looks off by hand, in `skilltree edit` (drag a node: only it moves and its lines follow; Connect, then two nodes: a join, the same two again take it away; Add, then an empty spot: a new node; Delete, then a node or a line; a node left without a way to a start turns grey and gets tier -1 in tree.json; warnings show as you go) or by writing `move`, `shift`, `place`, `grow`, `meet` and `joins`; a moved node that lands on another or makes lines cross gives a warning. Labels come from the shape alone, so adding or taking away joins never renames a node, but a new seed
 or a changed count does: set the shape first, then the hand joins.
 
 ### branch

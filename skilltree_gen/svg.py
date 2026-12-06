@@ -12,6 +12,8 @@ def colour(n, t: Tree, top: int) -> str:
     """The start in white; light blue near it, deep blue far out."""
     if n.id in t.starts:
         return "#e8e8ec"
+    if n.tier < 0:      # loose: no way to a start yet
+        return "#77777f"
     k = n.tier / top
     return f"rgb({int(140 - 100 * k)},{int(200 - 90 * k)},255)"
 

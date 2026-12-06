@@ -20,7 +20,7 @@
 ```
 pip install -e .
 skilltree gen examples/ring.toml -o out/ring     # out/ring/tree.json, out/ring/tree.svg
-skilltree edit examples/branch.toml             # 칸을 끌어 옮기고, Connect로 두 칸을 잇고, Save로 move/place/joins를 파일에 씁니다
+skilltree edit examples/branch.toml             # 칸 끌기, Add(칸 추가), Connect(잇기), Delete(칸·선 지우기), Save로 파일에 씁니다
 skilltree shapes
 skilltree figures                               # figure = 로 고를 수 있는 별자리 88개
 skilltree trace drawing.png                     # 시험 기능: 그린 별자리를 TOML로 (pip install skilltree-gen[trace])
@@ -61,6 +61,9 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 | `move` | `{}` | 번호로 칸을 옮깁니다: `{a3 = [0.5, -0.2]}`. 칸 폭 단위, y는 아래로 |
 | `shift` | `{}` | 칸과 거기 매달린 칸들을 함께 옮깁니다: `{b2 = [1, 0]}` |
 | `place` | `{}` | 칸을 정한 자리에 놓습니다: `{c1 = [4, 2]}` |
+| `add` | `{}` | 선 없는 새 칸을 번호로 놓습니다: `{n1 = [3, 2]}`. `joins`로 이으면 그 첫 선은 합류(주황)가 아니라 제 선(회색)입니다 |
+| `remove` | `[]` | 칸을 선과 함께 지웁니다: `["b4"]`. 다른 칸 번호는 그대로이고, 시작 칸은 지울 수 없습니다 |
+| `cut` | `[]` | 어떤 선이든 지웁니다: `[["a7", "a11"]]` |
 | `node_shape` | `"circle"` | 모든 칸의 도형입니다: `circle`(원), `square`(정사각형), `triangle`(삼각형), `diamond`(마름모), `pentagon`, `hexagon`, `octagon`, 또는 변의 수(`7`) |
 | `node_ratio` | `[1, 1]` | 도형의 가로 대 세로 비율입니다. 정사각형에 `[2, 1]`을 주면 옆으로 긴 직사각형, 원은 타원이 됩니다 |
 | `node_shapes` | `{}` | 번호로 일부 칸만 다른 도형을 줍니다: `{"0" = "hexagon", a3 = "square", b5 = {shape = "diamond", ratio = [1, 2]}}`. `tree.json`에 `shape`, `ratio`로 들어갑니다 |
@@ -69,7 +72,7 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 모든 칸에는 번호가 있고, 미리보기와 `tree.json`에 나옵니다. 시작 칸이 하나면 시작 칸이 `0`이고,
 거기서 나가는 선마다 글자가 붙습니다. 시작 칸이 여럿이면 시작 칸마다 글자가 붙고, 시작 칸 자신은 `a0`, `b0`…입니다.
 한 글자 안에서는 바깥으로 갈수록 `a1`, `a2`, `a3`…으로 셉니다. 합류가 들어온 칸은 `a3 (+b2)`처럼 보입니다.
-모양을 만든 다음 어색한 곳은 `skilltree edit`(칸을 끌면 그 칸만 움직이고 선이 따라옵니다. Connect를 누르고 두 칸을 누르면 합류, 같은 두 칸을 다시 누르면 지워집니다. 경고는 바로 보입니다)에서 고치거나, `move`, `shift`, `place`, `grow`, `meet`, `joins`로 손봅니다. 옮긴 칸이 다른 칸에 겹치거나 선이 엇갈리면 경고를 냅니다. 번호는 모양만으로 정해지므로 합류를 넣거나 빼도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라지므로,
+모양을 만든 다음 어색한 곳은 `skilltree edit`(칸을 끌면 그 칸만 움직이고 선이 따라옵니다. Connect를 누르고 두 칸을 누르면 합류, 같은 두 칸을 다시 누르면 지워집니다. Add를 누르고 빈 곳을 누르면 새 칸, Delete를 누르고 칸이나 선을 누르면 지워집니다. 시작 칸까지 이어지지 않은 칸은 회색이 되고 tree.json에서 tier가 -1입니다. 경고는 바로 보입니다)에서 고치거나, `move`, `shift`, `place`, `grow`, `meet`, `joins`로 손봅니다. 옮긴 칸이 다른 칸에 겹치거나 선이 엇갈리면 경고를 냅니다. 번호는 모양만으로 정해지므로 합류를 넣거나 빼도 칸 번호는 바뀌지 않습니다. 다만 시드나 칸 수를 바꾸면 달라지므로,
 모양을 먼저 정한 다음 직접 합류를 넣으세요.
 
 ### branch

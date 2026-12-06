@@ -45,8 +45,8 @@ class Tree:
     def link(self, a: int, b: int) -> None:
         self.edges.append((a, b))
 
-    def set_tiers(self) -> None:
-        """Tier = steps from the nearest start."""
+    def set_tiers(self, strict: bool = True) -> None:
+        """Tier = steps from the nearest start; a node no start reaches is an error, or tier -1 when not strict."""
         near: dict[int, list[int]] = {n.id: [] for n in self.nodes}
         for a, b in self.edges:
             near[a].append(b)
@@ -58,10 +58,10 @@ class Tree:
                 if b not in seen:
                     seen[b] = seen[a] + 1
                     todo.append(b)
-        if len(seen) != len(self.nodes):
+        if strict and len(seen) != len(self.nodes):
             raise ValueError(f"{self.shape}: {len(self.nodes) - len(seen)} node(s) not reachable from a start")
         for n in self.nodes:
-            n.tier = seen[n.id]
+            n.tier = seen.get(n.id, -1)
 
 
 def _range(v) -> tuple[int, int]:
@@ -753,7 +753,7 @@ def hand_joins(t: Tree, add: list, drop: list) -> None:
     """joins = [["a3", "b2"]] adds a line; no_joins = [["a2", "a5"]] takes away one a join made."""
     if not add and not drop:
         return
-    t.set_tiers()
+    t.set_tiers(strict=False)
     by = {n.label: n.id for n in t.nodes}
     pos = {n.id: (n.x, n.y) for n in t.nodes}
 
@@ -778,7 +778,8 @@ def hand_joins(t: Tree, add: list, drop: list) -> None:
         a, b = ids(pair)
         if (a, b) in t.edges or (b, a) in t.edges:
             raise ValueError(f"joins {pair}: already linked")
-        if t.nodes[b].tier < t.nodes[a].tier:   # the line runs from the nearer node out
+        far = lambda i: t.nodes[i].tier if t.nodes[i].tier >= 0 else math.inf   # a loose node is furthest out
+        if far(b) < far(a):   # the line runs from the nearer node out, so a loose node's first line is its own, not a join
             a, b = b, a
         for c, d in t.edges:
             if not {c, d} & {a, b} and _cross(pos[a], pos[b], pos[c], pos[d]):
@@ -814,6 +815,50 @@ def hand_looks(t: Tree, look, ratio, per: dict) -> None:
         by[label].look, by[label].ratio = v
 
 
+def hand_add(t: Tree, add: dict) -> None:
+    """add = {n1 = [3, 2]} puts a new node there with no line yet; joins = [["a3", "n1"]] then links it."""
+    by = {n.label for n in t.nodes}
+    for label, xy in add.items():
+        if label in by:
+            raise ValueError(f"add {label}: that label is taken")
+        if not (isinstance(xy, list) and len(xy) == 2):
+            raise ValueError(f"add {label} = {xy!r}: give [x, y]")
+        t.nodes[t.add(float(xy[0]), float(xy[1]))].label = label
+        by.add(label)
+
+
+def hand_remove(t: Tree, remove: list, cut: list) -> None:
+    """cut = [["a2", "a3"]] takes away any line; remove = ["b4"] takes away a node with its lines.
+    The other nodes keep their labels; one left without a way to a start is warned about, not dropped."""
+    if not remove and not cut:
+        return
+    by = {n.label: n.id for n in t.nodes}
+
+    def node(label: str) -> int:
+        if label not in by:
+            raise ValueError(f"{label!r}: no such node (labels look like 0, a1, b3)")
+        return by[label]
+
+    for pair in cut:
+        if len(pair) != 2:
+            raise ValueError(f"cut {pair}: two labels, such as [\"a2\", \"a3\"]")
+        a, b = node(pair[0]), node(pair[1])
+        e = (a, b) if (a, b) in t.edges else (b, a)
+        if e not in t.edges:
+            raise ValueError(f"cut {pair}: no line there")
+        t.edges.remove(e)
+    gone = {node(lb) for lb in remove}
+    if gone & set(t.starts):
+        raise ValueError("remove: a start cannot be taken away")
+    keep = [n for n in t.nodes if n.id not in gone]
+    new = {n.id: i for i, n in enumerate(keep)}
+    for n in keep:
+        n.id = new[n.id]
+    t.edges = [(new[a], new[b]) for a, b in t.edges if a in new and b in new]
+    t.starts = [new[s] for s in t.starts]
+    t.nodes = keep
+
+
 SHAPES = {"branch": branch, "grid": grid, "zigzag": zigzag, "spine": spine, "constellation": constellation, "ring": ring}
 
 
@@ -823,6 +868,7 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
     seen = _Seen(params)
     rng = random.Random(seed)
     t = SHAPES[shape](seen, rng)
+    t.set_tiers()   # a shape that leaves a node unreachable is a bug: stop here
     set_labels(t)
     if shape == "constellation" and params.get("figure") is not None and params.get("merge"):
         raise ValueError("constellation: a figure keeps its own lines only; merge is off")
@@ -832,13 +878,16 @@ def build(shape: str, params: dict, seed: int = 0) -> Tree:
         if chance:
             add_merges(t, chance, seen.get("merge_from", 2), seen.get("merge_reach", 2.0), rng)
     hand_nodes(t, seen.get("grow", []), seen.get("meet", []))
+    hand_add(t, seen.get("add", {}))
     hand_moves(t, seen.get("move", {}), seen.get("shift", {}), seen.get("place", {}))
     hand_joins(t, seen.get("joins", []), seen.get("no_joins", []))
     hand_looks(t, seen.get("node_shape", "circle"), seen.get("node_ratio", [1, 1]), seen.get("node_shapes", {}))
+    hand_remove(t, seen.get("remove", []), seen.get("cut", []))
     unknown = sorted(set(params) - seen.asked)
     if unknown:   # a misspelt setting would otherwise be ignored without a word
         raise ValueError(f"{shape}: unknown setting(s) {', '.join(unknown)}")
-    t.set_tiers()
+    t.set_tiers(strict=False)   # only hand edits can leave a node loose: the shape itself was checked above
+    t.warnings += [f"{n.label} has no way to a start (tier -1)" for n in t.nodes if n.tier < 0]
     return t
 
 

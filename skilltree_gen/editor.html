@@ -18,7 +18,10 @@
   .warn { color: #ffcc66; } .err { color: #ff6b6b; }
   g.n { cursor: grab; } g.n.picked circle.ring { display: inline; }
   circle.ring { display: none; fill: none; stroke: #ff9a3c; stroke-width: 2; }
-  body.connect g.n { cursor: crosshair; }
+  body.connect g.n, body.add svg { cursor: crosshair; }
+  body.delete g.n, body.delete line.hit { cursor: not-allowed; }
+  line.hit { stroke: transparent; stroke-width: 14; }
+  body.delete line.hit:hover { stroke: rgba(255,107,107,.35); }
 </style>
 </head>
 <body>
@@ -26,7 +29,9 @@
   <button id="save" title="write move, place and joins into the file (Ctrl+S)">Save</button>
   <button id="undo" title="Ctrl+Z">Undo</button>
   <button id="reset" title="back to what the file holds">Reset</button>
-  <button id="connect" aria-pressed="false" title="click one node, then another: a line between them; the same two again take it away (Esc to stop)">Connect</button>
+  <button id="add" class="mode" aria-pressed="false" title="click an empty spot: a new node there (Esc to stop)">Add</button>
+  <button id="connect" class="mode" aria-pressed="false" title="click one node, then another: a line between them; the same two again take it away (Esc to stop)">Connect</button>
+  <button id="delete" class="mode" aria-pressed="false" title="click a node or a line to take it away (Esc to stop)">Delete</button>
   <span id="status"></span>
 </div>
 <div id="main">
@@ -37,7 +42,7 @@
 const $ = id => document.getElementById(id);
 const svg = $("view");
 const clone = v => JSON.parse(JSON.stringify(v));
-let base, hand, tree, undo = [], connect = false, first = null, drag = null, dirty = false;
+let base, hand, tree, undo = [], mode = null, first = null, drag = null, dirty = false;
 
 const U = () => tree.unit;
 const byId = id => tree.nodes.find(n => n.id === id);
@@ -52,10 +57,18 @@ function fit() {
   svg.setAttribute("viewBox", `${x0} ${y0} ${Math.max(...xs) - x0 + pad} ${Math.max(...ys) - y0 + pad}`);
 }
 
+// widen the view only when a node (with its label) would fall outside it, so the picture does not jump while working
+function fitIfOut() {
+  const [x0, y0, w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
+  if (tree.nodes.some(n => n.x * U() < x0 + 20 || n.y * U() < y0 + 20 || n.x * U() > x0 + w - 40 || n.y * U() > y0 + h - 20)) fit();
+}
+
 function draw() {
   const lines = tree.edges.map(([a, b, join]) => {
     const A = byId(a), B = byId(b);
-    return `<line data-a="${a}" data-b="${b}" x1="${A.x * U()}" y1="${A.y * U()}" x2="${B.x * U()}" y2="${B.y * U()}" stroke="${join ? "#ff9a3c" : "#55555f"}" stroke-width="3"/>`;
+    const xy = `x1="${A.x * U()}" y1="${A.y * U()}" x2="${B.x * U()}" y2="${B.y * U()}"`;
+    return `<line data-a="${a}" data-b="${b}" ${xy} stroke="${join ? "#ff9a3c" : "#55555f"}" stroke-width="3"/>` +
+           `<line class="hit" data-a="${a}" data-b="${b}" ${xy}/>`;   // a wide, unseen line that is easy to click
   });
   const nodes = tree.nodes.map(n =>
     `<g class="n${first === n.label ? " picked" : ""}" data-id="${n.id}" transform="translate(${n.x * U()},${n.y * U()})">` +
@@ -71,7 +84,7 @@ function toml(v) {
 
 function side(error) {
   const parts = [];
-  for (const k of ["move", "place", "joins"]) {
+  for (const k of ["add", "move", "place", "joins", "cut", "remove"]) {
     const v = hand[k], empty = Array.isArray(v) ? !v.length : !Object.keys(v).length;
     if (!empty) parts.push(`${k} = ${toml(v)}`);
   }
@@ -93,7 +106,7 @@ async function change(fn) {
   if (r.error) { hand = before; draw(); side(r.error); return; }
   undo.push(before);
   tree = r.tree; dirty = true;
-  draw(); side(); status("not saved");
+  fitIfOut(); draw(); side(); status("not saved");
 }
 
 async function load() {
@@ -109,11 +122,37 @@ function point(e) {
   return [p.x, p.y];
 }
 
+// forget a node everywhere the page wrote it down
+function drop(h, label) {
+  delete h.add[label]; delete h.move[label]; delete h.place[label];
+  h.joins = h.joins.filter(p => !p.includes(label));
+  h.cut = h.cut.filter(p => !p.includes(label));
+}
+
 svg.addEventListener("pointerdown", e => {
   const g = e.target.closest("g.n");
+  if (mode === "add" && !g) {
+    const [px, py] = point(e), used = new Set(tree.nodes.map(n => n.label));
+    let k = 1; while (used.has("n" + k)) k++;
+    change(h => { h.add["n" + k] = [r2(px / U()), r2(py / U())]; });
+    return;
+  }
+  if (mode === "delete") {
+    if (g) {
+      const label = byId(+g.dataset.id).label;
+      change(h => { const own = label in h.add; drop(h, label); if (!own) h.remove.push(label); });
+    } else if (e.target.classList.contains("hit")) {
+      const a = byId(+e.target.dataset.a).label, b = byId(+e.target.dataset.b).label;
+      change(h => {
+        const i = h.joins.findIndex(p => same(p, a, b));
+        if (i >= 0) h.joins.splice(i, 1); else h.cut.push([a, b]);   // a line the page made just goes; one the shape made is cut
+      });
+    }
+    return;
+  }
   if (!g) return;
   const n = byId(+g.dataset.id);
-  if (connect) {
+  if (mode === "connect") {
     if (!first) { first = n.label; draw(); return; }
     const a = first; first = null;
     if (a === n.label) { draw(); return; }
@@ -143,7 +182,8 @@ svg.addEventListener("pointerup", () => {
   const dx = r2(n.x - x), dy = r2(n.y - y);
   if (!dx && !dy) return;
   change(h => {
-    if (n.label in h.place) h.place[n.label] = [r2(n.x), r2(n.y)];   // a placed node keeps being placed
+    if (n.label in h.add) h.add[n.label] = [r2(n.x), r2(n.y)];          // a new node just stands somewhere else
+    else if (n.label in h.place) h.place[n.label] = [r2(n.x), r2(n.y)];   // a placed node keeps being placed
     else {
       const [mx, my] = h.move[n.label] || [0, 0];
       h.move[n.label] = [r2(mx + dx), r2(my + dy)];
@@ -151,10 +191,10 @@ svg.addEventListener("pointerup", () => {
   });
 });
 
-function setConnect(on) {
-  connect = on; first = null;
-  $("connect").setAttribute("aria-pressed", on);
-  document.body.classList.toggle("connect", on);
+function setMode(m) {
+  mode = m; first = null;
+  for (const b of document.querySelectorAll("button.mode")) b.setAttribute("aria-pressed", b.id === m);
+  document.body.className = m || "";
   if (tree) draw();
 }
 
@@ -175,9 +215,9 @@ async function back() {
 $("save").onclick = save;
 $("undo").onclick = back;
 $("reset").onclick = async () => { await load(); };
-$("connect").onclick = () => setConnect(!connect);
+for (const b of document.querySelectorAll("button.mode")) b.onclick = () => setMode(mode === b.id ? null : b.id);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") setConnect(false);
+  if (e.key === "Escape") setMode(null);
   if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); back(); }
   if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); }
 });

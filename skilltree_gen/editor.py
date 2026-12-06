@@ -13,7 +13,8 @@ from pathlib import Path
 from .shapes import build
 from .svg import UNIT, colour, mark
 
-KEYS = ("move", "place", "joins")      # what the page edits; everything else in the file is left alone
+KEYS = ("move", "place", "joins", "add", "remove", "cut")      # what the page edits; everything else in the file is left alone
+DICTS = ("move", "place", "add")
 _BARE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
@@ -94,7 +95,7 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
             if self.path == "/state":
                 try:
                     cfg = tomllib.loads(path.read_text(encoding="utf-8"))
-                    hand = {"move": cfg.get("move", {}), "place": cfg.get("place", {}), "joins": cfg.get("joins", [])}
+                    hand = {k: cfg.get(k, {} if k in DICTS else []) for k in KEYS}
                     return self.send(200, json.dumps({"file": path.name, "hand": hand, "tree": tree_data(cfg, hand)}))
                 except (ValueError, tomllib.TOMLDecodeError) as e:
                     return self.send(200, json.dumps({"error": str(e)}))
@@ -105,7 +106,7 @@ def serve(path: str | Path, port: int = 0, open_page: bool = True) -> ThreadingH
                 return self.send(404, "{}")
             try:
                 req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-                hand = {k: req.get(k) or ({} if k != "joins" else []) for k in KEYS}
+                hand = {k: req.get(k) or ({} if k in DICTS else []) for k in KEYS}
                 text = path.read_text(encoding="utf-8")
                 tree = tree_data(tomllib.loads(text), hand)
                 if req.get("save"):
