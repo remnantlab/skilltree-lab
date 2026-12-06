@@ -1,5 +1,7 @@
 # skilltree-lab
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 모양과 숫자 몇 개로 스킬 트리를 배치합니다. **모든 수치를 설정할 수 있습니다.**

@@ -1,5 +1,7 @@
 # skilltree-lab
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 Lay out skill trees from a shape and a few numbers. **Every number is a setting**:

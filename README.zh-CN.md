@@ -1,5 +1,7 @@
 # skilltree-lab
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"><img src="docs/logo.png" alt="skilltree-lab" width="320"></picture></p>
+
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文**
 
 根据一种形状和几个数字排布技能树。**每个数字都可以在设置里修改**：层数、一个节点分出几条、
