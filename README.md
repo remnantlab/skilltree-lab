@@ -4,6 +4,8 @@
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
+> **Work in progress.** skilltree-lab is not finished yet: settings, file formats and the editor may still change between versions.
+
 Lay out skill trees from a shape and a few numbers. **Every number is a setting**:
 how many tiers, how many ways one node splits, how many arms, how far apart
 nodes stand. The same seed always gives the same tree.
