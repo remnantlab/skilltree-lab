@@ -40,6 +40,14 @@ skilltree trace drawing.png                     # 시험 기능: 그린 별자�
 하나만 찍으면 되며 `need_all`이 true면 모두 찍어야 합니다. `tree.svg`는 미리 보기 그림입니다. 칸의 단(tier)은 가장 가까운 시작
 칸(JSON의 `starts`)에서 몇 걸음 떨어졌는지입니다. 설정 이름을 잘못 쓰면 조용히 무시하지 않고 오류로 알려 줍니다.
 
+## 게임 엔진에서
+
+`tree.json`은 그냥 JSON이라 어느 엔진에서나 읽을 수 있습니다. 이 파일로 트리를 그리는 작은 예제가 둘 있습니다:
+[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4, Node2D에 붙임)와
+[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity, LineRenderer 사용).
+노드를 `x`, `y`에 칸 크기를 곱한 자리에 놓고, `shape`와 `ratio`로 모양을 그리고, `needs`의 노드마다
+선을 긋습니다. 아이콘, 이름, 배우기 규칙은 게임 쪽에서 붙입니다.
+
 ## 설정
 
 개수는 고정값(`3`)이나 범위(`[1, 3]`)로 줄 수 있습니다. 범위면 시드에 따라 그 안에서

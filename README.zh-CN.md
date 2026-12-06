@@ -40,6 +40,14 @@ skilltree trace drawing.png                     # 实验功能：把手绘的星
 节点的层 (tier) 是它离最近的起点 (JSON 中的 `starts`) 有几步。
 设置名写错时会报错，而不会被悄悄忽略。
 
+## 在游戏引擎中
+
+`tree.json` 是普通的 JSON，任何引擎都能读取。有两个用它画树的小例子：
+[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4，挂在 Node2D 上) 和
+[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity，使用 LineRenderer)。
+它们把节点放在 `x`、`y` 乘以格子大小的位置，按 `shape` 和 `ratio` 画出图形，并从 `needs` 中的每个节点
+画一条线。图标、名称和解锁规则由你的游戏来加。
+
 ## 设置
 
 数量可以是固定值 (`3`)，也可以是范围 (`[1, 3]`)，范围由种子来选。`arms` 用数字或最后一个字母

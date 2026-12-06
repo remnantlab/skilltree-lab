@@ -40,6 +40,14 @@ and edge, for any engine to read. `needs` lists the nodes with a line into it; b
 to take it, all of them when `need_all` is true. `tree.svg` is a preview. A node's tier is how many steps it is from
 the nearest start (`starts` in the JSON). A misspelt setting is an error, not silently ignored.
 
+## In a game engine
+
+`tree.json` is plain JSON, so any engine can read it. Two small examples draw a tree from it:
+[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4, on a Node2D) and
+[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity, with LineRenderer).
+Each places a node at `x`, `y` times a cell size, draws its mark from `shape` and `ratio`, and a line
+from every node in `needs`. Icons, names and unlocking are left to your game.
+
 ## Settings
 
 A count can be fixed (`3`) or a range (`[1, 3]`), picked from by the seed. `arms` takes a number or the

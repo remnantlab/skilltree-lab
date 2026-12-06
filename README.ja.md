@@ -41,6 +41,14 @@ skilltree trace drawing.png                     # 試験機能: 描いた星座�
 ノードの段 (tier) は、いちばん近い開始ノード (JSON の `starts`) から何歩離れているかです。
 設定名を書き間違えると、黙って無視せずにエラーになります。
 
+## ゲームエンジンで
+
+`tree.json` はただの JSON なので、どのエンジンでも読めます。これからツリーを描く小さな例が2つあります:
+[`examples/godot/skill_tree.gd`](examples/godot/skill_tree.gd) (Godot 4、Node2D に付けます) と
+[`examples/unity/SkillTreeView.cs`](examples/unity/SkillTreeView.cs) (Unity、LineRenderer を使います)。
+ノードを `x`、`y` にセルの大きさを掛けた位置に置き、`shape` と `ratio` で図形を描き、`needs` のノードごとに
+線を引きます。アイコン、名前、習得の規則はゲーム側で付けてください。
+
 ## 設定
 
 数は固定 (`3`) でも範囲 (`[1, 3]`) でもよく、範囲ならシードで選ばれます。`arms` は数か最後の文字で
