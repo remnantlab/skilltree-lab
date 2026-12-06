@@ -1,7 +1,5 @@
 shape = "ring"
-rings = 2
-ring_nodes = 6
-arms = 3
-arm_length = 4
-bridge_lanes = 2
-bridge_steps = 3
+arms = 5
+arm_tiers = [3, 6, 6, 9, 9, 9]
+bridge_tiers = [1, 1, 2, 3]
+bridge_from = 2

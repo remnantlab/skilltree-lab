@@ -22,8 +22,10 @@ def test_counts_are_obeyed():
     assert len(t.edges) == 2 * 6 + 3
     t = build("spine", {"length": 6, "branches": 2, "branch_length": 2})
     assert len(t.nodes) == 6 + 2 * 2
-    t = build("ring", {"rings": 2, "ring_nodes": 4, "arms": 4, "arm_length": 3, "bridge_lanes": 2, "bridge_steps": 2})
-    assert len(t.nodes) == 1 + 4 + 8 + 4 * 3 + 4 * 2 * 2
+    t = build("ring", {"arms": 4, "arm_tiers": [2, 4, 4], "bridge_tiers": [1, 2]})
+    assert len(t.nodes) == 1 + 4 * (2 + 4 + 4) + 4 * (1 + 2)
+    t = build("ring", {"arms": 5, "arm_tiers": [3], "bridge_tiers": []})
+    assert len(t.nodes) == 1 + 15 and sum(1 for a, _ in t.edges if a == 0) == 15
 
 
 def test_unknown_shape():
@@ -38,8 +40,6 @@ def test_how_many_ways_one_node_splits():
     assert len(t.nodes) == 1 + 4 + 4
     t = build("spine", {"length": 6, "branches": 2, "per_node": 2, "branch_length": 3, "branch_children": 2})
     assert len(t.nodes) == 6 + 2 * 2 * (1 + 2 + 4)
-    t = build("ring", {"centre_links": 6})
-    assert sum(1 for a, _ in t.edges if a == 0) == 6
 
 
 @pytest.mark.parametrize("shape,params", [

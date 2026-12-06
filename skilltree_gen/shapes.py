@@ -161,53 +161,62 @@ def spine(p: dict, rng: random.Random) -> Tree:
 
 
 def ring(p: dict, rng: random.Random) -> Tree:
-    """Rings round a centre, arms reaching out from the outer ring, and bridges
-    of parallel lanes between neighbouring arms."""
-    rings, per = p.get("rings", 2), p.get("ring_nodes", 6)
-    arms, arm_len = p.get("arms", 3), p.get("arm_length", 4)
-    lanes, steps = min(p.get("bridge_lanes", 2), arm_len), p.get("bridge_steps", 3)
+    """A hub with arms fanning out like wedges, and bridges filling the gaps between neighbouring arms."""
+    arms = p.get("arms", 5)
+    arm_tiers = p.get("arm_tiers", [3, 6, 6, 9, 9, 9])     # nodes across an arm, tier by tier
+    bridge_tiers = p.get("bridge_tiers", [1, 1, 2, 3])     # nodes across a bridge, tier by tier ([] for none)
+    hang = min(p.get("bridge_from", 2), len(arm_tiers))    # the arm tier a bridge starts beside
+    spread = p.get("arm_spread", 0.55)                     # share of an arm's slice the arm itself takes
+    slice_ = 2 * math.pi / arms
     t = Tree("ring")
-    centre = t.add(0, 0)
-    ring_ids: list[list[int]] = []
-    for r in range(1, rings + 1):
-        n = per * r                                  # outer rings hold more nodes
-        ids = [t.add(r * math.cos(a), r * math.sin(a))
-               for a in (2 * math.pi * i / n - math.pi / 2 for i in range(n))]
-        for i in range(n):
-            t.link(ids[i], ids[(i + 1) % n])
-        if r == 1:
-            spokes = min(p.get("centre_links", arms), n)
-            for i in range(spokes):
-                t.link(centre, ids[i * n // spokes])
-        else:
-            inner = ring_ids[-1]
-            for i, node in enumerate(inner):
-                t.link(node, ids[i * n // len(inner)])
-        ring_ids.append(ids)
-    outer = ring_ids[-1]
-    arm_ids: list[list[int]] = []
+    hub = t.add(0, 0)
+
+    def fan(n: int, r: float, mid: float, width: float) -> list[tuple[float, float]]:
+        """n spots on radius r across an angle centred on mid, about one unit apart, never wider than width."""
+        step = min(1.0 / r, width / max(n - 1, 1))
+        return [(r * math.cos(a), r * math.sin(a))
+                for a in (mid + (i - (n - 1) / 2) * step for i in range(n))]
+
+    def join(prev: list[int], cur: list[int]) -> None:
+        """Each node links back to the node of the row before that stands at the same share of the way across."""
+        for i, nid in enumerate(cur):
+            t.link(prev[min(len(prev) - 1, i * len(prev) // len(cur))], nid)
+
+    # each tier goes out far enough for its row to fit its wedge one unit apart, and at least one unit past the last
+    arm_w, bridge_w = slice_ * spread, slice_ * (1 - spread) * 0.8
+    radii: list[float] = []
+    for n in arm_tiers:
+        radii.append(max(radii[-1] + 1 if radii else 1.5, (n - 1) / arm_w))
+    b_radii: list[float] = []
+    for j, n in enumerate(bridge_tiers):
+        k = hang + j                                       # sits between arm tiers k-1 and k
+        base = (radii[k - 1] + radii[k]) / 2 if k < len(radii) else radii[-1] + 0.5 + (k - len(radii) + 1)
+        b_radii.append(max(base, b_radii[-1] + 1 if b_radii else 0, (n - 1) / bridge_w))
+
+    arm_rows: list[list[list[int]]] = []
     for a in range(arms):
-        ang = 2 * math.pi * a / arms - math.pi / 2
-        prev = outer[round(a * len(outer) / arms) % len(outer)]
-        ids = []
-        for j in range(arm_len):
-            r = rings + 1 + j
-            prev = t.add(r * math.cos(ang), r * math.sin(ang), prev)
-            ids.append(prev)
-        arm_ids.append(ids)
-    if arms > 1:
+        mid = a * slice_ - math.pi / 2
+        rows, prev = [], [hub]
+        for k, n in enumerate(arm_tiers):
+            row = [t.add(x, y) for x, y in fan(n, radii[k], mid, arm_w)]
+            join(prev, row)
+            rows.append(row)
+            prev = row
+        arm_rows.append(rows)
+    if arms > 1 and bridge_tiers:
         for a in range(arms):
             b = (a + 1) % arms
-            a0 = 2 * math.pi * a / arms - math.pi / 2
-            span = 2 * math.pi / arms
-            for lane in range(lanes):
-                j = arm_len - lanes + lane              # lanes hang off the outer part of the arms
-                r = rings + 1 + j
-                prev = arm_ids[a][j]
-                for s in range(1, steps + 1):
-                    ang = a0 + span * s / (steps + 1)
-                    prev = t.add(r * math.cos(ang), r * math.sin(ang), prev)
-                t.link(prev, arm_ids[b][j])
+            mid = (a + 0.5) * slice_ - math.pi / 2
+            prev = None
+            for j, n in enumerate(bridge_tiers):
+                row = [t.add(x, y) for x, y in fan(n, b_radii[j], mid, bridge_w)]
+                if prev is None:                           # the first bridge node touches both arms' facing edges
+                    for nid in row:
+                        t.link(arm_rows[a][hang - 1][-1], nid)
+                        t.link(arm_rows[b][hang - 1][0], nid)
+                else:
+                    join(prev, row)
+                prev = row
     return t
 
 
